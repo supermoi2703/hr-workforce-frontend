@@ -23,7 +23,7 @@ import { OverviewTab } from "./overview-tab";
 import { ProjectTimelineTab } from "./project-timeline-tab";
 import { SprintTab } from "./sprint-tab";
 import { TaskFormDialog } from "./task-form-dialog";
-import { TaskSheet } from "./task-sheet";
+import { TaskDetailDialog } from "./task-detail-dialog";
 import { TasksTab } from "./tasks-tab";
 
 const TABS = ["overview", "list", "board", "timeline", "sprint", "capacity", "overtime", "members", "info"] as const;
@@ -197,7 +197,7 @@ function Workspace({ project, info, members, overtime, renderTaskActions }: Proj
         </Tabs>
       </div>
       {creating && <TaskFormDialog project={project} onClose={() => setCreating(false)} />}
-      <TaskSheet
+      <TaskDetailDialog
         taskKey={params.get("task")}
         project={project}
         onClose={() => openTask(null)}
