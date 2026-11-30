@@ -5029,6 +5029,9 @@
     "late": "Trễ {days} ngày",
     "fromSprint": "theo sprint",
     "unassigned": "Chưa giao",
+    "personFilter": "Chỉ xem việc của {name}",
+    "personFilterUnknown": "Chỉ xem việc của một người (người này không có trong lịch của dự án)",
+    "personFilterClear": "Xem cả dự án",
     "cardAssignee": "Người làm",
     "cardPeriod": "Thời gian",
     "cardLogged": "Đã log",
@@ -5071,6 +5074,8 @@
       "thinking": "Trợ lý đang đọc câu hỏi…",
       "fallback": "Bạn vẫn dùng được nút \"Gợi ý người\" trong từng việc.",
       "retry": "Hỏi lại",
+      "interrupted": "Câu này chưa có câu trả lời vì trang đã tải lại khi trợ lý đang xử lý.",
+      "answeredAt": "Kết quả lúc {time}. Tải có thể đã đổi, hỏi lại để xem số mới.",
       "placeholder": "Ví dụ: Cần 2 người biết React mức 3 tuần sau, khoảng 20 giờ",
       "inputLabel": "Câu hỏi cho trợ lý",
       "send": "Gửi",
@@ -5111,7 +5116,7 @@
       },
       "team": {
         "empty": "Dự án chưa có ai đang làm.",
-        "hint": "{count} người trong dự án, nặng nhất trước. Bấm một người để xem lịch."
+        "hint": "{count} người trong dự án, nặng nhất trước. Bấm một người để xem việc của họ trong dự án."
       },
       "risks": {
         "empty": "Không thấy việc nào có nguy cơ trong khoảng này.",

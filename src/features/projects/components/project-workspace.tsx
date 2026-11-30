@@ -9,10 +9,12 @@ import { LoadingState } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { AssistantSheet } from "../ai/assistant-sheet";
 import { useAssistantConversation, useAssistantStatus } from "../ai/hooks";
 import type { Project } from "../types";
 import type { Task } from "../work-types";
+import { timelineWindow } from "../timeline/timeline-scale";
 import { setSprintMode } from "../work-api";
 import { useWorkErrorMessage, useWorkMutation } from "../work-hooks";
 import { BoardTab } from "./board-tab";
@@ -59,11 +61,13 @@ function Workspace({ project, info, members, overtime, renderTaskActions }: Proj
   const params = useSearchParams();
   const [creating, setCreating] = useState(false);
   const { can } = project;
-  // Trợ lý phân bổ AI (workload bước 6): chỉ người điều phối dự án, khi backend bật. Hội thoại giữ ở đây.
+  // Trợ lý phân bổ AI (workload bước 6): chỉ người điều phối dự án, khi backend bật. Hội thoại giữ ở đây, lưu trong
+  // sessionStorage tới khi đăng xuất.
   const tAi = useTranslations("AllocationAi.assistant");
   const aiEnabled = useAssistantStatus();
   const showAssistant = aiEnabled && can.editAnyTask;
-  const conversation = useAssistantConversation(project.id);
+  const { user } = useCurrentUser();
+  const conversation = useAssistantConversation(project.id, user?.id ?? null);
   const [assistant, setAssistant] = useState<{ open: boolean; task: { id: string; key: string } | null }>({
     open: false,
     task: null,
@@ -82,6 +86,16 @@ function Workspace({ project, info, members, overtime, renderTaskActions }: Proj
     [params, pathname, router],
   );
   const openTask = useCallback((key: string | null) => setQuery({ task: key }), [setQuery]);
+  // Trợ lý bấm một người: tab Lịch của dự án lọc theo người đó, như lịch mặc định (từ thứ Hai tuần trước) nhưng tính theo
+  // ngày đầu của khoảng đã hỏi, để thấy cả việc vừa quá hạn. Không mở /allocations vì PM không phải cấp trên thì không xem
+  // được lịch phân bổ của thành viên trên mọi dự án (403).
+  const openPersonTimeline = useCallback(
+    (employeeId: string, from: string | null) => {
+      setAssistant({ open: false, task: null });
+      setQuery({ tab: "timeline", person: employeeId, from: from ? timelineWindow("month", null, from).from : null, zoom: null, task: null });
+    },
+    [setQuery],
+  );
   const taskActions = useCallback(
     (task: Task) => (
       <>
@@ -118,7 +132,7 @@ function Workspace({ project, info, members, overtime, renderTaskActions }: Proj
   return (
     <>
       <div>
-        <Tabs value={tab} onValueChange={(value) => setQuery({ tab: value as string })}>
+        <Tabs value={tab} onValueChange={(value) => setQuery({ tab: value as string, person: null })}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <TabsList className="max-w-full overflow-x-auto overflow-y-hidden">
               {tabs.map((value) => (
@@ -198,6 +212,7 @@ function Workspace({ project, info, members, overtime, renderTaskActions }: Proj
           conversation={conversation}
           task={assistant.task}
           onOpenTask={openTask}
+          onOpenPerson={openPersonTimeline}
         />
       )}
     </>

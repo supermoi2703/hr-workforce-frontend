@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { RotateCcwIcon, SendIcon, SparklesIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
+import { formatDateTime, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { SuggestAssigneeDialog } from "../components/suggest-assignee-dialog";
 import { TaskFormDialog } from "../components/task-form-dialog";
@@ -19,12 +19,18 @@ import type { Understood } from "./types";
 
 type Conversation = ReturnType<typeof useAssistantConversation>;
 
+/** Câu trả lời trong ngày chỉ ghi giờ; hôm trước (tab mở qua đêm) ghi cả ngày. */
+function answeredTime(iso: string) {
+  return new Date(iso).toDateString() === new Date().toDateString() ? formatTime(iso) : formatDateTime(iso);
+}
+
 /**
  * Bảng "Trợ lý AI" bên phải trang dự án (workload bước 6, phần B): PM hỏi bằng câu, trợ lý hiểu thành điều kiện rồi hiện
- * kết quả của lõi luật. Chỉ người điều phối dự án mở được (người gọi kiểm tra). Hội thoại do trang giữ, đóng mở lại vẫn
- * còn.
+ * kết quả của lõi luật. Chỉ người điều phối dự án mở được (người gọi kiểm tra). Hội thoại do trang giữ và lưu trong
+ * sessionStorage (`useAssistantConversation`): đóng mở lại, F5, sang trang khác rồi quay lại vẫn còn; đăng xuất thì xoá.
  *
  * @param task việc đang mở khi bấm "Hỏi trợ lý" trong task (ngữ cảnh "việc này"); null = cả dự án
+ * @param onOpenPerson bấm một người ở câu "Ai còn trống": trang mở lịch của người đó trong dự án (from = ngày đầu đã hỏi)
  */
 export function AssistantSheet({
   project,
@@ -33,6 +39,7 @@ export function AssistantSheet({
   conversation,
   task,
   onOpenTask,
+  onOpenPerson,
 }: {
   project: Project;
   open: boolean;
@@ -40,10 +47,10 @@ export function AssistantSheet({
   conversation: Conversation;
   task: { id: string; key: string } | null;
   onOpenTask: (key: string) => void;
+  onOpenPerson: (employeeId: string, from: string | null) => void;
 }) {
   const t = useTranslations("AllocationAi.assistant");
   const errorMessage = useAiErrorMessage();
-  const router = useRouter();
   const [text, setText] = useState("");
   const [suggesting, setSuggesting] = useState<Understood | null>(null);
   const [creating, setCreating] = useState<Understood | null>(null);
@@ -68,7 +75,7 @@ export function AssistantSheet({
       onOpenChange(false);
       onOpenTask(key);
     },
-    onOpenPerson: (employeeId: string) => router.push(`/allocations?employeeId=${encodeURIComponent(employeeId)}`),
+    onOpenPerson,
     onAsk: submit,
   };
 
@@ -101,6 +108,14 @@ export function AssistantSheet({
                       <Spinner /> {t("thinking")}
                     </p>
                   )}
+                  {entry.status === "interrupted" && (
+                    <div className="grid gap-2 rounded-lg border bg-muted/40 p-3 text-sm">
+                      <p className="text-muted-foreground">{t("interrupted")}</p>
+                      <Button size="sm" variant="outline" className="justify-self-start" disabled={pending} onClick={() => retry(entry.id)}>
+                        <RotateCcwIcon /> {t("retry")}
+                      </Button>
+                    </div>
+                  )}
                   {entry.status === "error" && (
                     <div role="alert" className="grid gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm">
                       <p className="text-destructive">{errorMessage(entry.error)}</p>
@@ -110,7 +125,14 @@ export function AssistantSheet({
                       </Button>
                     </div>
                   )}
-                  {entry.status === "done" && entry.answer && <AssistantAnswerView answer={entry.answer} actions={actions} />}
+                  {entry.status === "done" && entry.answer && (
+                    <>
+                      <AssistantAnswerView answer={entry.answer} actions={actions} />
+                      {entry.answeredAt && (
+                        <p className="text-xs text-muted-foreground">{t("answeredAt", { time: answeredTime(entry.answeredAt) })}</p>
+                      )}
+                    </>
+                  )}
                 </div>
               ))
             )}

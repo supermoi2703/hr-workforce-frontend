@@ -19,7 +19,8 @@ type Actions = {
   /** Mở form tạo việc điền sẵn từ việc chưa tạo. */
   onCreateTask: (understood: Understood) => void;
   onOpenTask: (key: string) => void;
-  onOpenPerson: (employeeId: string) => void;
+  /** Mở lịch của một người trong dự án, từ ngày đầu của khoảng đã hỏi. */
+  onOpenPerson: (employeeId: string, from: string | null) => void;
   /** Hỏi một câu mẫu (câu chưa hỗ trợ / chưa rõ). */
   onAsk: (question: string) => void;
 };
@@ -58,7 +59,11 @@ export function AssistantAnswerView({ answer, actions }: { answer: AssistantAnsw
           <div className="grid gap-2">
             <p className="text-xs text-muted-foreground">{t("team.hint", { count: answer.team.total })}</p>
             <div className="overflow-hidden rounded-md border">
-              <HeatTable rows={answer.team.people} onOpenPerson={actions.onOpenPerson} compact />
+              <HeatTable
+                rows={answer.team.people}
+                onOpenPerson={(employeeId) => actions.onOpenPerson(employeeId, answer.understood.from)}
+                compact
+              />
             </div>
           </div>
         )

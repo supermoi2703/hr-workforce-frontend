@@ -76,7 +76,10 @@ export type AssistantEntry = {
   id: number;
   question: string;
   taskId: string | null;
-  status: "pending" | "done" | "error";
+  /** interrupted: đang chờ hoặc lỗi thì trang tải lại (khôi phục từ sessionStorage), chưa có câu trả lời. */
+  status: "pending" | "done" | "error" | "interrupted";
   answer?: AssistantAnswer;
+  /** Giờ nhận câu trả lời (ISO). Câu trả lời là ảnh chụp tải lúc đó. */
+  answeredAt?: string;
   error?: unknown;
 };

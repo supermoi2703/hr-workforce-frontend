@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { isApiError } from "@/lib/api/errors";
+import { readSessionData, writeSessionData } from "@/lib/auth/session-data";
 import { useWorkErrorMessage } from "../work-hooks";
 import { askAssistant, getAssistantStatus, getTaskProfile } from "./api";
 import { historyFor } from "./assistant-rules";
+import { assistantStorageKey, nextEntryId, parseEntries, serializeEntries } from "./assistant-storage";
 import type { AssistantEntry, AssistantTurn, TaskProfileInput } from "./types";
 
 /** Trợ lý đang bật không. Lỗi khi hỏi trạng thái thì coi như tắt (ẩn nút), không báo lỗi. */
@@ -40,32 +42,56 @@ export function useAiErrorMessage() {
 }
 
 /**
- * Hội thoại với trợ lý phân bổ của một dự án. State nằm ở trang dự án nên đóng / mở lại bảng vẫn giữ các lượt. Mỗi
- * câu hỏi gửi kèm điều kiện 2 lượt trả lời gần nhất để hỏi nối tiếp.
+ * Hội thoại với trợ lý phân bổ của một dự án. Mỗi câu hỏi gửi kèm điều kiện 2 lượt trả lời gần nhất để hỏi nối tiếp.
+ *
+ * Lưu trong sessionStorage theo người dùng + dự án: F5, sang trang khác (bấm một người để xem phân bổ) rồi quay lại vẫn
+ * còn; đăng xuất hoặc hết phiên thì xoá (`clearSessionData` trong auth-provider), đóng tab cũng mất.
+ *
+ * @param userId người đang đăng nhập; null = không lưu
  */
-export function useAssistantConversation(projectId: string) {
-  const [entries, setEntries] = useState<AssistantEntry[]>([]);
-  const nextId = useRef(1);
+export function useAssistantConversation(projectId: string, userId: string | null) {
+  const key = userId ? assistantStorageKey(userId, projectId) : null;
+  const [state, setState] = useState(() => load(key));
+  // Đổi dự án / người dùng mà trang không dựng lại: đọc hội thoại của khoá mới
+  if (state.key !== key) setState(load(key));
+  const { entries } = state;
+  const nextId = useRef(nextEntryId(entries));
   const pending = entries.some((entry) => entry.status === "pending");
+
+  useEffect(() => {
+    if (state.key) writeSessionData(state.key, serializeEntries(state.entries));
+  }, [state]);
+
+  /** Chỉ sửa hội thoại của khoá đã gửi câu hỏi (câu trả lời về muộn sau khi đổi dự án thì bỏ). */
+  const update = useCallback((forKey: string | null, change: (list: AssistantEntry[]) => AssistantEntry[]) => {
+    setState((current) => (current.key === forKey ? { ...current, entries: change(current.entries) } : current));
+  }, []);
 
   const run = useCallback(
     (id: number, question: string, taskId: string | null, history: AssistantTurn[]) => {
       askAssistant(projectId, { question, taskId, history }).then(
-        (answer) => setEntries((list) => list.map((entry) => (entry.id === id ? { ...entry, status: "done", answer } : entry))),
-        (error: unknown) => setEntries((list) => list.map((entry) => (entry.id === id ? { ...entry, status: "error", error } : entry))),
+        (answer) =>
+          update(key, (list) =>
+            list.map((entry) =>
+              entry.id === id ? { ...entry, status: "done", answer, answeredAt: new Date().toISOString() } : entry,
+            ),
+          ),
+        (error: unknown) =>
+          update(key, (list) => list.map((entry) => (entry.id === id ? { ...entry, status: "error", error } : entry))),
       );
     },
-    [projectId],
+    [projectId, key, update],
   );
 
   const ask = useCallback(
     (question: string, taskId: string | null) => {
-      const id = nextId.current++;
+      const id = Math.max(nextId.current, nextEntryId(entries));
+      nextId.current = id + 1;
       const history = historyFor(entries);
-      setEntries((list) => [...list, { id, question, taskId, status: "pending" }]);
+      update(key, (list) => [...list, { id, question, taskId, status: "pending" }]);
       run(id, question, taskId, history);
     },
-    [entries, run],
+    [entries, key, run, update],
   );
 
   const retry = useCallback(
@@ -73,12 +99,16 @@ export function useAssistantConversation(projectId: string) {
       const entry = entries.find((item) => item.id === id);
       if (!entry) return;
       const history = historyFor(entries.slice(0, entries.indexOf(entry)));
-      setEntries((list) => list.map((item) => (item.id === id ? { ...item, status: "pending", error: undefined } : item)));
+      update(key, (list) => list.map((item) => (item.id === id ? { ...item, status: "pending", error: undefined } : item)));
       run(id, entry.question, entry.taskId, history);
     },
-    [entries, run],
+    [entries, key, run, update],
   );
 
-  const clear = useCallback(() => setEntries([]), []);
+  const clear = useCallback(() => update(key, () => []), [key, update]);
   return { entries, pending, ask, retry, clear };
+}
+
+function load(key: string | null): { key: string | null; entries: AssistantEntry[] } {
+  return { key, entries: key ? parseEntries(readSessionData(key)) : [] };
 }

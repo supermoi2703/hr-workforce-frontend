@@ -15,6 +15,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { setAuthAdapter } from "./auth-adapter";
 import { createMockUser } from "./mock-users";
 import { canAccess, hasPermission, hasRole } from "./permissions";
+import { clearSessionData } from "./session-data";
 import { subscribeSession, broadcastSession } from "./session-channel";
 import { getAccessToken, logoutRequest, refreshSession, setAccessToken, type RefreshFailureReason } from "./token-store";
 import { ROLES, type Access, type AuthResponse, type AuthStatus, type CurrentUser, type RoleCode } from "./types";
@@ -120,6 +121,7 @@ function BackendAuthProvider({ children }: { children: ReactNode }) {
       statusRef.current = "unauthenticated";
       // Xóa dữ liệu đã tải để người đăng nhập sau (máy dùng chung) không thấy dữ liệu của người trước.
       queryClient.clear();
+      clearSessionData();
       setSession({ status: "unauthenticated", user: null, endReason: reason });
       if (notifyOtherTabs) broadcastSession({ type: "signed-out" });
     },
@@ -132,7 +134,12 @@ function BackendAuthProvider({ children }: { children: ReactNode }) {
     void refreshSession().then((result) => {
       if (cancelled) return;
       if (result.ok) startSession(result.response);
-      else setSession((current) => (current.status === "loading" ? { ...current, status: "unauthenticated" } : current));
+      else {
+        // Phiên đã hết (cookie hết hạn, đã đăng xuất ở nơi khác): dữ liệu tạm của phiên cũ trong tab không còn dùng.
+        // Mất mạng thì chưa chắc phiên đã hết: giữ lại.
+        if (result.reason !== "network") clearSessionData();
+        setSession((current) => (current.status === "loading" ? { ...current, status: "unauthenticated" } : current));
+      }
     });
     return () => {
       cancelled = true;
