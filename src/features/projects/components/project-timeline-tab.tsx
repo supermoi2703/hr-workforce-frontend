@@ -2,9 +2,10 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CalendarRangeIcon } from "lucide-react";
+import { CalendarRangeIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { todayIsoDate } from "@/lib/format";
 import { useProjectTimeline, useWorkErrorMessage } from "../work-hooks";
@@ -32,7 +33,9 @@ type Props = {
 
 /**
  * Tab "Lịch" của dự án (Gantt, workload bước 5): việc lá theo ngày hiệu lực, nhóm theo người, tô theo giai đoạn, vạch hôm
- * nay, dải sprint. Chỉ xem: bấm thanh để mở chi tiết việc. Mức phóng to và ngày đầu nằm trên URL (?zoom=&from=).
+ * nay, dải sprint. Chỉ xem: bấm thanh để mở chi tiết việc. Mức phóng to, ngày đầu và người đang lọc nằm trên URL
+ * (?zoom=&from=&person=). Trợ lý AI mở tab này với ?person= khi PM bấm một người: PM xem được việc của thành viên trong
+ * dự án dù không xem được lịch phân bổ của họ trên mọi dự án.
  */
 export function ProjectTimelineTab({ project, onOpenTask, onShowList }: Props) {
   const t = useTranslations("Timeline");
@@ -45,6 +48,7 @@ export function ProjectTimelineTab({ project, onOpenTask, onShowList }: Props) {
   const window = timelineWindow(zoom, params.get("from"), today);
   const timeline = useProjectTimeline(project.id, window.from, window.to);
   const [showDone, setShowDone] = useState(true);
+  const person = params.get("person");
 
   const update = useCallback(
     (changes: Record<string, string | null>) => {
@@ -78,7 +82,24 @@ export function ProjectTimelineTab({ project, onOpenTask, onShowList }: Props) {
         ) : timeline.isError ? (
           <ErrorState error={timeline.error} title={errorMessage(timeline.error)} onRetry={() => timeline.refetch()} className="m-4" />
         ) : (
-          <TimelineBody data={timeline.data} window={window} zoom={zoom} today={today} showDone={showDone} onOpenTask={onOpenTask} onShowList={onShowList} />
+          <>
+            {person && (
+              <PersonFilter
+                name={timeline.data.people.find((p) => p.person.id === person)?.person.fullName ?? null}
+                onClear={() => update({ person: null })}
+              />
+            )}
+            <TimelineBody
+              data={timeline.data}
+              window={window}
+              zoom={zoom}
+              today={today}
+              showDone={showDone}
+              person={person}
+              onOpenTask={onOpenTask}
+              onShowList={onShowList}
+            />
+          </>
         )}
       </div>
       <TimelineLegend />
@@ -88,12 +109,26 @@ export function ProjectTimelineTab({ project, onOpenTask, onShowList }: Props) {
 
 type Group = { key: string; person: TimelinePerson | null; tasks: TimelineTask[] };
 
+/** Dải "Chỉ xem việc của …" khi lọc theo một người, kèm nút về cả dự án. */
+function PersonFilter({ name, onClear }: { name: string | null; onClear: () => void }) {
+  const t = useTranslations("Timeline");
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-primary/5 px-4 py-2 text-sm">
+      <span>{name ? t("personFilter", { name }) : t("personFilterUnknown")}</span>
+      <Button size="sm" variant="ghost" onClick={onClear}>
+        <XIcon /> {t("personFilterClear")}
+      </Button>
+    </div>
+  );
+}
+
 function TimelineBody({
   data,
   window,
   zoom,
   today,
   showDone,
+  person,
   onOpenTask,
   onShowList,
 }: {
@@ -102,11 +137,13 @@ function TimelineBody({
   zoom: Zoom;
   today: string;
   showDone: boolean;
+  /** Chỉ hiện việc của người này (null = cả dự án). */
+  person: string | null;
   onOpenTask: (key: string) => void;
   onShowList: () => void;
 }) {
   const t = useTranslations("Timeline");
-  const groups = useMemo(() => groupByPerson(data, showDone), [data, showDone]);
+  const groups = useMemo(() => groupByPerson(data, showDone, person), [data, showDone, person]);
   const names = useMemo(() => new Map(data.people.map((p) => [p.person.id, p.person.fullName])), [data.people]);
   const empty = groups.every((group) => group.tasks.length === 0);
 
@@ -204,8 +241,11 @@ function GroupLabel({ group }: { group: Group }) {
   );
 }
 
-/** Nhóm việc theo người theo thứ tự backend trả (thành viên trước, theo tên); việc chưa giao ở cuối. */
-function groupByPerson(data: ProjectTimeline, showDone: boolean): Group[] {
+/**
+ * Nhóm việc theo người theo thứ tự backend trả (thành viên trước, theo tên); việc chưa giao ở cuối. Có `person` thì chỉ
+ * giữ nhóm của người đó.
+ */
+export function groupByPerson(data: ProjectTimeline, showDone: boolean, person: string | null = null): Group[] {
   const tasks = showDone ? data.tasks : data.tasks.filter((task) => task.status !== "DONE");
   const known = new Set(data.people.map((p) => p.person.id));
   const groups: Group[] = data.people.map((person) => ({
@@ -214,6 +254,7 @@ function groupByPerson(data: ProjectTimeline, showDone: boolean): Group[] {
     tasks: tasks.filter((task) => task.assigneeId === person.person.id),
   }));
   const rest = tasks.filter((task) => task.assigneeId === null || !known.has(task.assigneeId));
+  if (person) return groups.filter((group) => group.key === person);
   if (rest.length > 0) groups.push({ key: "unassigned", person: null, tasks: rest });
   return groups;
 }

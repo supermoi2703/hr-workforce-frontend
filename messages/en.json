@@ -5029,6 +5029,9 @@
     "late": "{days} days late",
     "fromSprint": "from the sprint",
     "unassigned": "Unassigned",
+    "personFilter": "Showing only {name}'s tasks",
+    "personFilterUnknown": "Showing one person's tasks (not in this project's schedule)",
+    "personFilterClear": "Show whole project",
     "cardAssignee": "Assignee",
     "cardPeriod": "Dates",
     "cardLogged": "Logged",
@@ -5071,6 +5074,8 @@
       "thinking": "The assistant is reading your question…",
       "fallback": "You can still use \"Suggest people\" in each task.",
       "retry": "Ask again",
+      "interrupted": "No answer yet: the page reloaded while the assistant was working.",
+      "answeredAt": "Answer from {time}. Load may have changed since; ask again for current numbers.",
       "placeholder": "For example: Need 2 people with React level 3 next week, about 20 hours",
       "inputLabel": "Question for the assistant",
       "send": "Send",
@@ -5111,7 +5116,7 @@
       },
       "team": {
         "empty": "Nobody is working in this project yet.",
-        "hint": "{count} people in the project, busiest first. Click a person to see their schedule."
+        "hint": "{count} people in the project, busiest first. Click a person to see their work in this project."
       },
       "risks": {
         "empty": "No task at risk in this period.",
