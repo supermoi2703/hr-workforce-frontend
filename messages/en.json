@@ -3056,6 +3056,9 @@
     }
   },
   "ProjectWork": {
+    "descriptionTitle": "Description",
+    "noDescription": "No description.",
+    "detailTitle": "Task details",
     "description": "Projects you take part in or may view.",
     "code": "Code",
     "name": "Name",

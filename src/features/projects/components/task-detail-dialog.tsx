@@ -10,8 +10,8 @@ import { TintChip } from "@/components/shared/tint-chip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isApiError } from "@/lib/api/errors";
@@ -28,8 +28,12 @@ import { SimpleSelect } from "./simple-select";
 import { TaskBaselineSection } from "./task-baseline";
 import { TaskFormDialog } from "./task-form-dialog";
 
-/** S10: panel chi tiết việc, mở từ List, Board, Tổng quan bằng ?task=HRM-12. */
-export function TaskSheet({
+/**
+ * S10: chi tiết việc trong hộp lớn ở giữa, mở từ Danh sách, Board, Lịch, Tổng quan, trợ lý bằng ?task=HRM-12. Màn rộng
+ * (≥ lg) chia 2 cột cuộn riêng: trái là mô tả, liên kết, log giờ, bình luận, lịch sử; phải là trạng thái, nút, thuộc
+ * tính, mốc KPI. Màn hẹp một cột (thuộc tính trước); điện thoại toàn màn hình.
+ */
+export function TaskDetailDialog({
   taskKey,
   project,
   onClose,
@@ -43,19 +47,25 @@ export function TaskSheet({
   /** Nút thêm do feature khác gắn vào (vd "Giao làm thêm giờ"), đặt cạnh các nút của task. */
   renderActions?: (task: Task) => ReactNode;
 }) {
+  const t = useTranslations("ProjectWork");
   const task = useTask(taskKey);
   return (
-    <Sheet open={!!taskKey} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
-        {task.isPending ? (
-          <LoadingState />
-        ) : task.isError ? (
-          <ErrorState error={task.error} onRetry={() => task.refetch()} />
+    <Dialog open={!!taskKey} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(64rem,calc(100%-2rem))] max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-full max-sm:rounded-none">
+        {task.isPending || task.isError ? (
+          <>
+            <DialogTitle className="sr-only">{t("detailTitle")}</DialogTitle>
+            {task.isPending ? (
+              <LoadingState />
+            ) : (
+              <ErrorState error={task.error} onRetry={() => task.refetch()} className="m-4" />
+            )}
+          </>
         ) : (
           <TaskDetail task={task.data} project={project} onClose={onClose} onOpenTask={onOpenTask} renderActions={renderActions} />
         )}
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -87,118 +97,134 @@ function TaskDetail({
   const skillNames = new Map((useSkillOptions().data ?? []).map((skill) => [skill.id, skill.name]));
 
   return (
-    <div className="grid gap-4 p-4">
-      <SheetHeader className="p-0">
-        <SheetDescription className="flex items-center gap-2 font-mono">
+    <>
+      <DialogHeader className="gap-1 border-b p-4 pr-12">
+        <DialogDescription className="flex items-center gap-2 font-mono">
           <TypeIcon type={card.type} /> {card.key}
           <PriorityIcon priority={card.priority} />
-        </SheetDescription>
-        <SheetTitle>{card.title}</SheetTitle>
-      </SheetHeader>
+        </DialogDescription>
+        <DialogTitle className="text-lg leading-snug break-words">{card.title}</DialogTitle>
+      </DialogHeader>
 
-      <div className="flex flex-wrap items-center gap-2">
-        {can.transition ? (
-          <SimpleSelect
-            size="sm"
-            className="w-40"
-            value={card.status}
-            onChange={(to) => transition.mutate(to as TaskStatus, fail)}
-            options={statuses.map((value) => ({ value, label: t(`status.${value}`) }))}
-          />
-        ) : (
-          <TaskStatusBadge status={card.status} />
-        )}
-        {card.blocked && (
-          <Badge variant="destructive">
-            <BanIcon /> {t("blocked")}
-          </Badge>
-        )}
-        {can.edit && (
-          <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
-            <PencilIcon /> {t("edit")}
-          </Button>
-        )}
-        {project.can.editAnyTask && (
-          <Button size="sm" variant="outline" onClick={() => setReassigning(true)}>
-            <UserRoundSearchIcon /> {t("suggestPeople")}
-          </Button>
-        )}
-        {renderActions?.(task)}
-        {can.delete && (
-          <Button size="icon-sm" variant="ghost" aria-label={t("delete")} onClick={() => setDeleting(true)}>
-            <Trash2Icon />
-          </Button>
-        )}
-      </div>
+      {/* Màn hẹp: cả thân cuộn, thuộc tính (cột phải) lên trước. Màn rộng: hai cột cuộn riêng. */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_20rem] lg:overflow-hidden">
+        <aside className="grid content-start gap-4 border-b bg-muted/30 p-4 lg:order-last lg:min-h-0 lg:overflow-y-auto lg:border-b-0 lg:border-l">
+          <div className="flex flex-wrap items-center gap-2">
+            {can.transition ? (
+              <SimpleSelect
+                size="sm"
+                className="w-40"
+                value={card.status}
+                onChange={(to) => transition.mutate(to as TaskStatus, fail)}
+                options={statuses.map((value) => ({ value, label: t(`status.${value}`) }))}
+              />
+            ) : (
+              <TaskStatusBadge status={card.status} />
+            )}
+            {card.blocked && (
+              <Badge variant="destructive">
+                <BanIcon /> {t("blocked")}
+              </Badge>
+            )}
+          </div>
 
-      <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-2 text-sm">
-        <dt className="text-muted-foreground">{t("assignee")}</dt>
-        <dd>
-          <PersonChip person={card.assignee} emptyLabel={t("unassigned")} />
-        </dd>
-        <dt className="text-muted-foreground">{t("reporter")}</dt>
-        <dd>
-          <PersonChip person={task.reporter} />
-        </dd>
-        <dt className="text-muted-foreground">{t("workCategory")}</dt>
-        <dd>
-          {task.workCategory ? (
-            <TintChip icon={ShapesIcon} tone="project">
-              {task.workCategory.name}
-            </TintChip>
-          ) : (
-            "—"
-          )}
-        </dd>
-        <dt className="text-muted-foreground">{t("startDate")}</dt>
-        <dd>
-          {formatDate(schedule.start)}
-          {schedule.startFromSprint && <span className="text-muted-foreground"> {t("fromSprint")}</span>}
-        </dd>
-        <dt className="text-muted-foreground">{t("dueDate")}</dt>
-        <dd className={card.overdue ? "text-destructive" : undefined}>
-          {formatDate(schedule.end)}
-          {schedule.endFromSprint && <span className="text-muted-foreground"> {t("fromSprint")}</span>}
-        </dd>
-        <dt className="text-muted-foreground">{t("estimate")}</dt>
-        <dd className="tabular-nums">
-          {t("timeRow", {
-            estimate: formatMinutes(card.estimateMinutes),
-            logged: formatMinutes(card.loggedMinutes),
-            remaining: formatMinutes(card.remainingMinutes),
-          })}
-        </dd>
-        {task.skills.length > 0 && (
-          <>
-            <dt className="text-muted-foreground">{t("requiredSkills")}</dt>
-            <dd className="flex flex-wrap gap-1.5">
-              {task.skills.map((skill) => (
-                <Badge key={skill.id} variant="outline">
-                  {skillNames.get(skill.id) ?? t("unknownSkill")}
-                  {skill.minLevel != null && <span className="text-muted-foreground tabular-nums">≥ {skill.minLevel}</span>}
-                </Badge>
-              ))}
+          <div className="flex flex-wrap items-center gap-2">
+            {can.edit && (
+              <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
+                <PencilIcon /> {t("edit")}
+              </Button>
+            )}
+            {project.can.editAnyTask && (
+              <Button size="sm" variant="outline" onClick={() => setReassigning(true)}>
+                <UserRoundSearchIcon /> {t("suggestPeople")}
+              </Button>
+            )}
+            {renderActions?.(task)}
+            {can.delete && (
+              <Button size="icon-sm" variant="ghost" aria-label={t("delete")} onClick={() => setDeleting(true)}>
+                <Trash2Icon />
+              </Button>
+            )}
+          </div>
+
+          <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
+            <dt className="text-muted-foreground">{t("assignee")}</dt>
+            <dd>
+              <PersonChip person={card.assignee} emptyLabel={t("unassigned")} />
             </dd>
-          </>
-        )}
-      </dl>
-      {spent > 0 && (
-        <div className="bg-muted h-1.5 overflow-hidden rounded-full">
-          <div className="bg-primary h-full" style={{ width: `${percent(card.loggedMinutes, spent)}%` }} />
+            <dt className="text-muted-foreground">{t("reporter")}</dt>
+            <dd>
+              <PersonChip person={task.reporter} />
+            </dd>
+            <dt className="text-muted-foreground">{t("workCategory")}</dt>
+            <dd>
+              {task.workCategory ? (
+                <TintChip icon={ShapesIcon} tone="project">
+                  {task.workCategory.name}
+                </TintChip>
+              ) : (
+                "—"
+              )}
+            </dd>
+            <dt className="text-muted-foreground">{t("startDate")}</dt>
+            <dd>
+              {formatDate(schedule.start)}
+              {schedule.startFromSprint && <span className="text-muted-foreground"> {t("fromSprint")}</span>}
+            </dd>
+            <dt className="text-muted-foreground">{t("dueDate")}</dt>
+            <dd className={card.overdue ? "text-destructive" : undefined}>
+              {formatDate(schedule.end)}
+              {schedule.endFromSprint && <span className="text-muted-foreground"> {t("fromSprint")}</span>}
+            </dd>
+            <dt className="text-muted-foreground">{t("estimate")}</dt>
+            <dd className="tabular-nums">
+              {t("timeRow", {
+                estimate: formatMinutes(card.estimateMinutes),
+                logged: formatMinutes(card.loggedMinutes),
+                remaining: formatMinutes(card.remainingMinutes),
+              })}
+            </dd>
+            {task.skills.length > 0 && (
+              <>
+                <dt className="text-muted-foreground">{t("requiredSkills")}</dt>
+                <dd className="flex flex-wrap gap-1.5">
+                  {task.skills.map((skill) => (
+                    <Badge key={skill.id} variant="outline">
+                      {skillNames.get(skill.id) ?? t("unknownSkill")}
+                      {skill.minLevel != null && <span className="text-muted-foreground tabular-nums">≥ {skill.minLevel}</span>}
+                    </Badge>
+                  ))}
+                </dd>
+              </>
+            )}
+          </dl>
+          {spent > 0 && (
+            <div className="bg-muted h-1.5 overflow-hidden rounded-full">
+              <div className="bg-primary h-full" style={{ width: `${percent(card.loggedMinutes, spent)}%` }} />
+            </div>
+          )}
+
+          <TaskBaselineSection key={card.id} task={task} />
+        </aside>
+
+        <div className="grid content-start gap-4 p-4 lg:min-h-0 lg:overflow-y-auto">
+          <section className="grid gap-2">
+            <h3 className="text-sm font-medium">{t("descriptionTitle")}</h3>
+            {task.description ? (
+              <p className="text-sm break-words whitespace-pre-wrap">{task.description}</p>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t("noDescription")}</p>
+            )}
+          </section>
+          <Links task={task} onOpenTask={onOpenTask} />
+          <Separator />
+          <WorklogSection task={task} />
+          <Separator />
+          <CommentSection task={task} />
+          <Separator />
+          <History task={task} />
         </div>
-      )}
-
-      <TaskBaselineSection key={card.id} task={task} />
-
-      {task.description && <p className="text-sm whitespace-pre-wrap">{task.description}</p>}
-
-      <Links task={task} onOpenTask={onOpenTask} />
-      <Separator />
-      <WorklogSection task={task} />
-      <Separator />
-      <CommentSection task={task} />
-      <Separator />
-      <History task={task} />
+      </div>
 
       {editing && <TaskFormDialog project={project} task={task} onClose={() => setEditing(false)} />}
       {reassigning && (
@@ -218,7 +244,7 @@ function TaskDetail({
           })
         }
       />
-    </div>
+    </>
   );
 }
 

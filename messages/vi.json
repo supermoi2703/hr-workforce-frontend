@@ -3056,6 +3056,9 @@
     }
   },
   "ProjectWork": {
+    "descriptionTitle": "Mô tả",
+    "noDescription": "Chưa có mô tả.",
+    "detailTitle": "Chi tiết việc",
     "description": "Dự án bạn tham gia hoặc được xem.",
     "code": "Mã",
     "name": "Tên",
