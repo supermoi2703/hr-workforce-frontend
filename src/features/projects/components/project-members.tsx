@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarXIcon, PencilIcon, UserMinusIcon, UserPlusIcon } from "lucide-react";
+import { CalendarXIcon, CrownIcon, EyeIcon, PencilIcon, UserIcon, UserMinusIcon, UserPlusIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState, ErrorState } from "@/components/shared/states";
+import { IconTile } from "@/components/shared/icon-tile";
+import { TintChip } from "@/components/shared/tint-chip";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { cn } from "@/lib/utils";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { formatDate, todayIsoDate } from "@/lib/format";
 import { isRunningMember } from "../allocation-rules";
@@ -18,10 +21,9 @@ import { removeProjectObserver } from "../api";
 import { useProjectErrorMessage, useProjectMutation } from "../hooks";
 import { hasHiddenLoad } from "../rules";
 import { hoursText } from "../work-rules";
-import type { Project, ProjectMember } from "../types";
+import type { Project, ProjectMember, ProjectRole } from "../types";
+import type { WorkloadZone } from "../work-types";
 import { EndAllocationDialog, ProposeAllocationDialog } from "./allocation-dialogs";
-import { ZoneDot } from "./load-summary";
-import { ProjectRoleBadge } from "./project-badges";
 import { AddObserverDialog } from "./project-edit-dialogs";
 
 type ProjectMembersProps = {
@@ -52,9 +54,19 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
   const canManage = canObserve || canStaff;
   const today = todayIsoDate();
   const profileLinks = hasPermission("employee:read");
+  const tRoles = useTranslations("Projects.roles");
+  const tZone = useTranslations("Timeline.zone");
+  const current = (members ?? []).filter((member) => member.toDate === null || member.toDate >= today);
+  const workers = new Set(current.filter((member) => member.role !== "OBSERVER").map((member) => member.employee.id));
+  const observers = new Set(current.filter((member) => member.role === "OBSERVER").map((member) => member.employee.id));
+  const zones = { GREEN: 0, YELLOW: 0, RED: 0 } as Record<WorkloadZone, number>;
+  current.forEach((member) => {
+    if (member.role !== "OBSERVER" && member.zone) zones[member.zone] += 1;
+  });
+  const showZones = current.some((member) => member.zone !== null);
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-heading text-lg font-semibold">{t("title")}</h2>
@@ -66,6 +78,35 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
           </Button>
         )}
       </div>
+
+      {!isPending && !error && (members?.length ?? 0) > 0 && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <SummaryTile icon={UsersIcon} label={t("summaryWorkers")} value={workers.size} />
+          <SummaryTile icon={EyeIcon} label={t("summaryObservers")} value={observers.size} />
+          {showZones && (
+            <div className="flex items-center gap-3 rounded-xl border bg-card p-3">
+              <IconTile icon={UserIcon} tone="project" />
+              <div className="grid gap-1">
+                <p className="text-xs text-muted-foreground">{t("summaryLoad")}</p>
+                <p className="flex flex-wrap gap-1.5">
+                  {(["GREEN", "YELLOW", "RED"] as const).map((zone) => (
+                    <span
+                      key={zone}
+                      className={cn(
+                        "inline-flex h-5 items-center gap-1 rounded-full px-2 text-xs font-medium",
+                        zones[zone] > 0 ? ZONE_CHIP[zone] : "bg-muted text-muted-foreground",
+                      )}
+                    >
+                      <span className={cn("size-1.5 rounded-full", zones[zone] > 0 ? ZONE_DOT[zone] : "bg-muted-foreground/40")} aria-hidden />
+                      {zones[zone]} {tZone(zone)}
+                    </span>
+                  ))}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {isPending ? (
         <div className="space-y-2" aria-hidden>
@@ -81,8 +122,8 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
         <>
           <div className="overflow-x-auto rounded-xl border bg-card">
             <Table>
-              <TableHeader>
-                <TableRow>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
                   <TableHead>{t("person")}</TableHead>
                   <TableHead>{t("role")}</TableHead>
                   <TableHead className="text-right" title={t("loadHint")}>
@@ -115,20 +156,35 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
                       </span>
                     </TableCell>
                     <TableCell>
-                      <ProjectRoleBadge role={member.role} />
+                      <RoleChip role={member.role} label={tRoles(member.role)} />
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {member.projectMinutesPerWeek === null || member.zone === null ? (
                         "—"
                       ) : (
-                        <span className="inline-flex items-center justify-end gap-1.5">
-                          <ZoneDot zone={member.zone} />
+                        <span
+                          title={tZone(member.zone)}
+                          className={cn("inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium", ZONE_CHIP[member.zone])}
+                        >
+                          <span className={cn("size-1.5 rounded-full", ZONE_DOT[member.zone])} aria-hidden />
                           {t("perWeek", { hours: hoursText(member.projectMinutesPerWeek) })}
                         </span>
                       )}
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
-                      {formatDate(member.fromDate)} – {member.toDate ? formatDate(member.toDate) : t("noEnd")}
+                      <span className="inline-flex flex-wrap items-center gap-2">
+                        <span className="tabular-nums">
+                          {formatDate(member.fromDate)} – {member.toDate ? formatDate(member.toDate) : t("noEnd")}
+                        </span>
+                        {member.toDate && member.toDate >= today && member.role !== "PM" && (
+                          <span className="inline-flex h-5 items-center rounded-full bg-warning/10 px-2 text-xs font-medium text-warning">
+                            {t("leaving", { date: formatDate(member.toDate).slice(0, 5) })}
+                          </span>
+                        )}
+                        {member.toDate && member.toDate < today && (
+                          <span className="inline-flex h-5 items-center rounded-full bg-muted px-2 text-xs text-muted-foreground">{t("left")}</span>
+                        )}
+                      </span>
                     </TableCell>
                     {canManage && (
                       <TableCell>
@@ -207,5 +263,37 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
       />
       <EndAllocationDialog project={project} member={ending} onClose={() => setEnding(null)} />
     </section>
+  );
+}
+
+const ZONE_CHIP: Record<WorkloadZone, string> = {
+  GREEN: "bg-success/10 text-success",
+  YELLOW: "bg-pending/20 text-warning",
+  RED: "bg-destructive/10 text-destructive",
+};
+const ZONE_DOT: Record<WorkloadZone, string> = { GREEN: "bg-success", YELLOW: "bg-pending", RED: "bg-destructive" };
+
+/** Vai trò trong dự án: PM vương miện màu chính, thành viên xám, người quan sát viền nét đứt. */
+function RoleChip({ role, label }: { role: ProjectRole; label: string }) {
+  if (role === "PM") return <TintChip icon={CrownIcon} tone="project">{label}</TintChip>;
+  if (role === "OBSERVER") {
+    return (
+      <TintChip icon={EyeIcon} tone="neutral" className="border border-dashed border-muted-foreground/40 bg-transparent">
+        {label}
+      </TintChip>
+    );
+  }
+  return <TintChip icon={UserIcon} tone="neutral">{label}</TintChip>;
+}
+
+function SummaryTile({ icon, label, value }: { icon: typeof UsersIcon; label: string; value: number }) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl border bg-card p-3">
+      <IconTile icon={icon} tone="project" />
+      <div>
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="text-xl font-semibold tabular-nums">{value}</p>
+      </div>
+    </div>
   );
 }

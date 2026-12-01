@@ -2875,6 +2875,22 @@
     "contracts": "Hợp đồng và lương"
   },
   "Projects": {
+    "Hero": {
+      "path": "Dự án",
+      "pm": "PM {name}",
+      "progress": "tiến độ · {done}/{total} việc xong",
+      "open": "{count} việc đang mở",
+      "overdue": "{count} việc trễ hạn",
+      "members": "{count} người",
+      "sprint": "{name}: xong {done}/{total}",
+      "avatars": "{count} người đang làm"
+    },
+    "health": {
+      "ON_TRACK": "Đúng tiến độ",
+      "AT_RISK": "Cần chú ý",
+      "OFF_TRACK": "Chậm tiến độ",
+      "rule": "Tính từ việc trễ hạn: không có việc trễ là đúng tiến độ; trễ dưới 25% số việc đang mở là cần chú ý; từ 25% là chậm tiến độ."
+    },
     "List": {
       "metaTitle": "Dự án",
       "title": "Dự án",
@@ -2934,6 +2950,9 @@
       "OBSERVER": "Quan sát"
     },
     "Detail": {
+      "sprintHint": "Bật Backlog và Sprint; tắt thì làm liên tục kiểu Kanban.",
+      "sprintTitle": "Dùng sprint",
+      "dangerTitle": "Vùng nguy hiểm",
       "metaTitle": "Chi tiết dự án",
       "back": "Danh sách dự án",
       "notFound": "Không tìm thấy dự án",
@@ -2957,6 +2976,11 @@
       "closed": "Đã đóng dự án {name}"
     },
     "Members": {
+      "summaryWorkers": "Người đang làm",
+      "summaryObservers": "Người quan sát",
+      "summaryLoad": "Tải 4 tuần tới",
+      "leaving": "Rời {date}",
+      "left": "Đã rời",
       "title": "Người tham gia",
       "onClosedDate": "Những người còn trong dự án vào ngày đóng.",
       "addObserver": "Thêm người quan sát",
@@ -3061,6 +3085,19 @@
     }
   },
   "ProjectWork": {
+    "thisWeek": "Tuần này",
+    "weekOf": "Tuần",
+    "offWeek": "Nghỉ",
+    "leaveShort": "nghỉ {days}n",
+    "capacityLegend": {"normal": "Ổn (≤ 100%)", "high": "Cần thỏa thuận (100–125%)", "over": "Quá tải", "off": "Không có giờ làm", "notPlanned": "Chưa có việc"},
+    "sprintEmpty": "Chưa có việc trong sprint này",
+    "backlogEmpty": "Backlog trống",
+    "filterByPerson": "Lọc theo người",
+    "emptyColumn": "Kéo việc vào đây",
+    "emptyColumnReadOnly": "Chưa có việc",
+    "clearFilters": "Xoá lọc",
+    "taskCount": "{count} việc",
+    "lateDays": "trễ {count} ngày",
     "descriptionTitle": "Mô tả",
     "noDescription": "Chưa có mô tả.",
     "detailTitle": "Chi tiết việc",
@@ -3085,6 +3122,14 @@
     "billable": "Tính phí khách hàng",
     "save": "Lưu",
     "newTask": "Việc mới",
+    "hoursEstimate": "Ước lượng",
+    "hoursLogged": "Đã log",
+    "hoursRemaining": "Còn lại",
+    "progressDone": "đã xong",
+    "viewSprint": "Xem sprint",
+    "sprintDaysLeft": "còn {count} ngày",
+    "sprintLate": "quá {count} ngày",
+    "workloadHint": "Bấm một người để xem lịch việc của họ trong dự án.",
     "cardUnassigned": "Chưa giao",
     "cardHigh": "Ưu tiên cao",
     "cardOverdue": "Trễ hạn",
@@ -3100,6 +3145,7 @@
     "noWorkload": "Chưa có việc đang mở được giao.",
     "workloadRow": "{tasks} việc · {hours}",
     "metricsTitle": "Chỉ số giao việc",
+    "metricsWindow": "12 tuần gần nhất, từ {from}",
     "metricCycle": "Thời gian hoàn thành TB",
     "metricOnTime": "Tỉ lệ đúng hạn",
     "metricEstimate": "Sai số ước lượng",
@@ -3219,6 +3265,7 @@
       "INTERNAL": "Nội bộ"
     },
     "tabs": {
+      "settings": "Cài đặt",
       "overview": "Tổng quan",
       "list": "Việc",
       "board": "Board",

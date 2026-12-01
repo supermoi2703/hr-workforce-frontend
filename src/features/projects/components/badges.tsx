@@ -2,22 +2,42 @@
 
 import { ArrowDownIcon, ArrowUpIcon, BookmarkIcon, BugIcon, ChevronsUpIcon, EqualIcon, SquareCheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { cn } from "@/lib/utils";
 import type { Person, TaskPriority, TaskStatus, TaskType } from "../work-types";
 
-const STATUS_VARIANT: Record<TaskStatus, "secondary" | "info" | "warning" | "success" | "outline"> = {
-  TODO: "secondary",
-  IN_PROGRESS: "info",
-  IN_REVIEW: "warning",
-  DONE: "success",
-  CANCELLED: "outline",
+/**
+ * Màu cố định của trạng thái việc, dùng chung cho chip, đầu cột Board, thanh / donut tiến độ, Sprint (kiểu "lozenge" của
+ * Jira: xám → xanh → vàng cam → xanh lá). `dot`: mảng màu (chấm, thanh), `chip`: nền nhạt + chữ cùng tông, `chart`: màu
+ * cho biểu đồ. Chờ review dùng token `pending` cho mảng màu, chữ dùng `warning` (đọc được trên nền sáng).
+ */
+export const TASK_STATUS_TONE: Record<TaskStatus, { dot: string; chip: string; chart: string }> = {
+  TODO: { dot: "bg-muted-foreground/50", chip: "bg-muted text-muted-foreground", chart: "var(--muted-foreground)" },
+  IN_PROGRESS: { dot: "bg-info", chip: "bg-info/10 text-info", chart: "var(--info)" },
+  IN_REVIEW: { dot: "bg-pending", chip: "bg-pending/20 text-warning", chart: "var(--pending)" },
+  DONE: { dot: "bg-success", chip: "bg-success/10 text-success", chart: "var(--success)" },
+  CANCELLED: { dot: "bg-muted-foreground/30", chip: "bg-muted text-muted-foreground line-through", chart: "var(--border)" },
 };
 
-export function TaskStatusBadge({ status }: { status: TaskStatus }) {
+export function StatusDot({ status, className }: { status: TaskStatus; className?: string }) {
+  return <span aria-hidden className={cn("inline-block size-2 shrink-0 rounded-full", TASK_STATUS_TONE[status].dot, className)} />;
+}
+
+/** Chip trạng thái: chấm màu + chữ cùng tông trên nền nhạt (chip xám đặc dễ bị bỏ qua). */
+export function TaskStatusBadge({ status, className }: { status: TaskStatus; className?: string }) {
   const t = useTranslations("ProjectWork.status");
-  return <Badge variant={STATUS_VARIANT[status]}>{t(status)}</Badge>;
+  return (
+    <span
+      className={cn(
+        "inline-flex h-5 w-fit shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-medium whitespace-nowrap",
+        TASK_STATUS_TONE[status].chip,
+        className,
+      )}
+    >
+      <StatusDot status={status} className="size-1.5" />
+      {t(status)}
+    </span>
+  );
 }
 
 const PRIORITY_ICON = { URGENT: ChevronsUpIcon, HIGH: ArrowUpIcon, MEDIUM: EqualIcon, LOW: ArrowDownIcon };

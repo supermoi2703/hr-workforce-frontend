@@ -46,8 +46,9 @@ const INSIGHT_POLL_MS = 5_000;
 // Cùng gốc "projects" với hooks.ts để thao tác ghi làm mới cả hai phần.
 const key = (...parts: unknown[]) => ["projects", "work", ...parts];
 
-export const useOverview = (projectId: string) =>
-  useQuery({ queryKey: key("overview", projectId), queryFn: () => getOverview(projectId), refetchInterval: INSIGHT_POLL_MS });
+/** enabled = false khi người xem không được xem tổng quan (băng đầu trang gọi chung query này với tab Tổng quan). */
+export const useOverview = (projectId: string, enabled = true) =>
+  useQuery({ queryKey: key("overview", projectId), queryFn: () => getOverview(projectId), enabled, refetchInterval: INSIGHT_POLL_MS });
 export const useRisks = (projectId: string, enabled: boolean) =>
   useQuery({ queryKey: key("risks", projectId), queryFn: () => getRisks(projectId), enabled, refetchInterval: INSIGHT_POLL_MS });
 export const useCapacity = (projectId: string) => useQuery({ queryKey: key("capacity", projectId), queryFn: () => getCapacity(projectId) });

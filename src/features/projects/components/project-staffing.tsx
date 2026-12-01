@@ -30,15 +30,18 @@ export function ProjectStaffing({ project }: { project: Project }) {
     <section className="grid gap-3">
       {canPropose && (
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="outline" onClick={() => setProposing(true)}>
+          <Button onClick={() => setProposing(true)}>
             <UserPlusIcon /> {t("propose")}
           </Button>
           <p className="text-sm text-muted-foreground">{t("proposeShortHint")}</p>
         </div>
       )}
       {pending.length > 0 && (
-        <div className="rounded-lg border">
-          <h3 className="px-3 pt-3 text-sm font-medium">{t("pendingTitle", { count: pending.length })}</h3>
+        <div className="rounded-xl border border-pending/50 bg-pending/5">
+          <h3 className="flex items-center gap-2 px-3 pt-3 text-sm font-semibold">
+            <span className="size-2 rounded-full bg-pending" aria-hidden />
+            {t("pendingTitle", { count: pending.length })}
+          </h3>
           <ul className="divide-y px-3">
             {pending.map((request) => (
               <li key={request.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">

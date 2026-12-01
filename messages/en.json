@@ -2875,6 +2875,22 @@
     "contracts": "Contracts and salary"
   },
   "Projects": {
+    "Hero": {
+      "path": "Projects",
+      "pm": "PM {name}",
+      "progress": "progress · {done}/{total} tasks done",
+      "open": "{count} open tasks",
+      "overdue": "{count} overdue",
+      "members": "{count} people",
+      "sprint": "{name}: {done}/{total} done",
+      "avatars": "{count} people working"
+    },
+    "health": {
+      "ON_TRACK": "On track",
+      "AT_RISK": "At risk",
+      "OFF_TRACK": "Off track",
+      "rule": "Based on overdue tasks: none overdue is on track; under 25% of open tasks overdue is at risk; 25% or more is off track."
+    },
     "List": {
       "metaTitle": "Projects",
       "title": "Projects",
@@ -2934,6 +2950,9 @@
       "OBSERVER": "Observer"
     },
     "Detail": {
+      "sprintHint": "Turns on Backlog and Sprints; off means continuous Kanban flow.",
+      "sprintTitle": "Use sprints",
+      "dangerTitle": "Danger zone",
       "metaTitle": "Project details",
       "back": "All projects",
       "notFound": "Project not found",
@@ -2957,6 +2976,11 @@
       "closed": "{name} closed"
     },
     "Members": {
+      "summaryWorkers": "Working",
+      "summaryObservers": "Observers",
+      "summaryLoad": "Load, next 4 weeks",
+      "leaving": "Leaves {date}",
+      "left": "Left",
       "title": "Participants",
       "onClosedDate": "People who were in the project on the day it closed.",
       "addObserver": "Add observer",
@@ -3061,6 +3085,19 @@
     }
   },
   "ProjectWork": {
+    "thisWeek": "This week",
+    "weekOf": "Week",
+    "offWeek": "Off",
+    "leaveShort": "{days}d off",
+    "capacityLegend": {"normal": "OK (≤ 100%)", "high": "Needs agreement (100–125%)", "over": "Overloaded", "off": "No working hours", "notPlanned": "No tasks yet"},
+    "sprintEmpty": "No tasks in this sprint yet",
+    "backlogEmpty": "The backlog is empty",
+    "filterByPerson": "Filter by person",
+    "emptyColumn": "Drag tasks here",
+    "emptyColumnReadOnly": "No tasks",
+    "clearFilters": "Clear filters",
+    "taskCount": "{count} tasks",
+    "lateDays": "{count} days late",
     "descriptionTitle": "Description",
     "noDescription": "No description.",
     "detailTitle": "Task details",
@@ -3085,6 +3122,14 @@
     "billable": "Billable to the client",
     "save": "Save",
     "newTask": "New task",
+    "hoursEstimate": "Estimated",
+    "hoursLogged": "Logged",
+    "hoursRemaining": "Remaining",
+    "progressDone": "done",
+    "viewSprint": "View sprint",
+    "sprintDaysLeft": "{count} days left",
+    "sprintLate": "{count} days over",
+    "workloadHint": "Click a person to see their tasks in this project's timeline.",
     "cardUnassigned": "Unassigned",
     "cardHigh": "High priority",
     "cardOverdue": "Overdue",
@@ -3100,6 +3145,7 @@
     "noWorkload": "No open assigned tasks.",
     "workloadRow": "{tasks, plural, one {# task} other {# tasks}} · {hours}",
     "metricsTitle": "Delivery metrics",
+    "metricsWindow": "Last 12 weeks, since {from}",
     "metricCycle": "Average cycle time",
     "metricOnTime": "On-time rate",
     "metricEstimate": "Estimate error",
@@ -3219,6 +3265,7 @@
       "INTERNAL": "Internal"
     },
     "tabs": {
+      "settings": "Settings",
       "overview": "Overview",
       "list": "Tasks",
       "board": "Board",

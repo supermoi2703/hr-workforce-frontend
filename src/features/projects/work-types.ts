@@ -334,7 +334,9 @@ export type Overview = {
   recentEvents: TaskEvent[];
 };
 
+/** Chỉ số giao việc trong 12 tuần gần nhất, từ ngày `from` (thứ Hai) tới nay. */
 export type Metrics = {
+  from: string;
   avgCycleHours: number | null;
   onTimeRate: number | null;
   estimateErrorRate: number | null;

@@ -2,7 +2,7 @@
 
 import { useState, type DragEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { BanIcon } from "lucide-react";
+import { BanIcon, CalendarIcon, TimerIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ErrorState, LoadingState } from "@/components/shared/states";
@@ -15,12 +15,15 @@ import { useBoard, useWorkErrorMessage, useWorkMutation, useSprints } from "../w
 import { formatMinutes, toColumns } from "../work-rules";
 import type { Project } from "../types";
 import { BOARD_STATUSES, type TaskCard, type TaskStatus } from "../work-types";
-import { PriorityIcon, TypeIcon } from "./badges";
+import { PriorityIcon, StatusDot, TASK_STATUS_TONE, TypeIcon } from "./badges";
 import { SimpleSelect } from "./simple-select";
 
 const ALL_SPRINTS = "ALL";
 
-/** S5: bảng 4 cột. Kéo bằng HTML5, không cần thư viện; tự tải lại 3 giây nên trình duyệt khác thấy thay đổi. */
+/**
+ * S5: bảng 4 cột. Kéo bằng HTML5, không cần thư viện; tự tải lại 3 giây nên trình duyệt khác thấy thay đổi. Đầu cột có dải
+ * màu trạng thái (cùng bộ màu với chip); thẻ việc: mã + ưu tiên, tiêu đề, chip hạn (đỏ khi trễ), giờ còn lại, người làm.
+ */
 export function BoardTab({ project, onOpenTask }: { project: Project; onOpenTask: (key: string) => void }) {
   const t = useTranslations("ProjectWork");
   const errorMessage = useWorkErrorMessage();
@@ -55,18 +58,27 @@ export function BoardTab({ project, onOpenTask }: { project: Project; onOpenTask
   return (
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1">
-          {people.map((member) => (
-            <button
-              key={member.employee.id}
-              type="button"
-              title={member.employee.fullName}
-              className={cn("rounded-full ring-offset-2", assigneeId === member.employee.id && "ring-primary ring-2")}
-              onClick={() => setAssigneeId(assigneeId === member.employee.id ? undefined : member.employee.id)}
-            >
-              <UserAvatar name={member.employee.fullName} seed={member.employee.id} size="sm" />
-            </button>
-          ))}
+        {/* Lọc theo người: bấm avatar để chỉ xem việc của người đó, bấm lại để bỏ */}
+        <div className="flex items-center -space-x-1" role="group" aria-label={t("filterByPerson")}>
+          {people.map((member) => {
+            const selected = assigneeId === member.employee.id;
+            return (
+              <button
+                key={member.employee.id}
+                type="button"
+                title={member.employee.fullName}
+                aria-pressed={selected}
+                className={cn(
+                  "relative rounded-full ring-2 ring-background transition-[transform,opacity] hover:z-10 hover:-translate-y-0.5",
+                  selected && "z-10 ring-primary",
+                  assigneeId && !selected && "opacity-50 hover:opacity-100",
+                )}
+                onClick={() => setAssigneeId(selected ? undefined : member.employee.id)}
+              >
+                <UserAvatar name={member.employee.fullName} seed={member.employee.id} />
+              </button>
+            );
+          })}
         </div>
         {project.sprintEnabled && (
           <SimpleSelect
@@ -79,14 +91,20 @@ export function BoardTab({ project, onOpenTask }: { project: Project; onOpenTask
             ]}
           />
         )}
-        <span className="text-muted-foreground ml-auto text-xs">{t("boardLive")}</span>
+        <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="size-1.5 animate-pulse rounded-full bg-success" aria-hidden />
+          {t("boardLive")}
+        </span>
       </div>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         {toColumns(BOARD_STATUSES, board.data).map((column) => (
           <section
             key={column.status}
             aria-label={t(`status.${column.status}`)}
-            className={cn("bg-muted/40 min-h-64 rounded-lg p-2", dragOver === column.status && "ring-primary ring-2")}
+            className={cn(
+              "flex min-h-72 flex-col overflow-hidden rounded-xl border border-transparent bg-muted/50 transition-colors",
+              dragOver === column.status && "border-dashed border-primary bg-primary/5",
+            )}
             onDragOver={(event) => {
               event.preventDefault();
               setDragOver(column.status);
@@ -94,39 +112,85 @@ export function BoardTab({ project, onOpenTask }: { project: Project; onOpenTask
             onDragLeave={() => setDragOver(null)}
             onDrop={(event) => drop(event, column.status)}
           >
-            <h3 className="text-muted-foreground mb-2 flex items-center justify-between px-1 text-sm font-medium">
-              {t(`status.${column.status}`)} <span className="tabular-nums">{column.cards.length}</span>
+            <div className={cn("h-1", TASK_STATUS_TONE[column.status].dot)} aria-hidden />
+            <h3 className="flex items-center gap-2 px-3 pt-2.5 pb-2 text-sm font-semibold">
+              <StatusDot status={column.status} />
+              {t(`status.${column.status}`)}
+              <span className="ml-auto rounded-full bg-background px-2 text-xs font-semibold text-muted-foreground tabular-nums">
+                {column.cards.length}
+              </span>
             </h3>
-            <div className="grid gap-2">
+            <div className="grid flex-1 content-start gap-2 px-2 pb-2">
+              {column.cards.length === 0 && (
+                <p className="rounded-lg border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">
+                  {project.can.createTask ? t("emptyColumn") : t("emptyColumnReadOnly")}
+                </p>
+              )}
               {column.cards.map((card) => (
-                <button
-                  key={card.id}
-                  type="button"
-                  draggable={project.can.createTask}
-                  onDragStart={(event) => event.dataTransfer.setData("text/plain", card.id)}
-                  onClick={() => onOpenTask(card.key)}
-                  className="bg-card hover:border-primary/50 grid gap-2 rounded-md border p-2.5 text-left text-sm shadow-xs"
-                >
-                  <span className="line-clamp-2">{card.title}</span>
-                  <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
-                    <TypeIcon type={card.type} />
-                    <span className="font-mono">{card.key}</span>
-                    <PriorityIcon priority={card.priority} />
-                    {card.blocked && (
-                      <span title={t("blocked")} className="text-destructive inline-flex">
-                        <BanIcon className="size-3.5" />
-                      </span>
-                    )}
-                    <span className={cn("ml-auto", card.overdue && "text-destructive")}>{formatDate(card.dueDate, "")}</span>
-                    {card.remainingMinutes != null && card.status !== "DONE" && <span className="tabular-nums">{formatMinutes(card.remainingMinutes)}</span>}
-                    {card.assignee && <UserAvatar name={card.assignee.fullName} seed={card.assignee.id} size="sm" />}
-                  </span>
-                </button>
+                <BoardCard key={card.id} card={card} draggable={project.can.createTask} onOpen={() => onOpenTask(card.key)} />
               ))}
             </div>
           </section>
         ))}
       </div>
     </div>
+  );
+}
+
+function BoardCard({ card, draggable, onOpen }: { card: TaskCard; draggable: boolean; onOpen: () => void }) {
+  const t = useTranslations("ProjectWork");
+  const done = card.status === "DONE";
+  return (
+    <button
+      type="button"
+      draggable={draggable}
+      onDragStart={(event) => event.dataTransfer.setData("text/plain", card.id)}
+      onClick={onOpen}
+      className={cn(
+        "group/card grid gap-2 rounded-lg border bg-card p-3 text-left text-sm shadow-xs transition-[border-color,box-shadow,transform]",
+        "hover:-translate-y-px hover:border-primary/40 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        card.blocked && "border-l-[3px] border-l-destructive",
+      )}
+    >
+      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <TypeIcon type={card.type} />
+        <span className="font-mono group-hover/card:text-primary">{card.key}</span>
+        <PriorityIcon priority={card.priority} />
+        {card.blocked && (
+          <span className="ml-auto inline-flex h-5 items-center gap-1 rounded-full bg-destructive/10 px-1.5 font-medium text-destructive">
+            <BanIcon className="size-3" aria-hidden /> {t("blocked")}
+          </span>
+        )}
+      </span>
+      <span className={cn("line-clamp-2 font-medium", done && "text-muted-foreground")}>{card.title}</span>
+      <span className="flex items-center gap-2 text-xs text-muted-foreground">
+        {card.dueDate && (
+          <span
+            className={cn(
+              "inline-flex h-5 items-center gap-1 rounded-full px-1.5 tabular-nums",
+              card.overdue && !done ? "bg-destructive/10 font-medium text-destructive" : "bg-muted",
+            )}
+          >
+            <CalendarIcon className="size-3" aria-hidden />
+            {formatDate(card.dueDate)}
+          </span>
+        )}
+        {card.remainingMinutes != null && !done && (
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <TimerIcon className="size-3" aria-hidden />
+            {formatMinutes(card.remainingMinutes)}
+          </span>
+        )}
+        <span className="ml-auto">
+          {card.assignee ? (
+            <UserAvatar name={card.assignee.fullName} seed={card.assignee.id} size="sm" />
+          ) : (
+            <span title={t("unassigned")} className="flex size-6 items-center justify-center rounded-full border border-dashed text-[10px]">
+              ?
+            </span>
+          )}
+        </span>
+      </span>
+    </button>
   );
 }

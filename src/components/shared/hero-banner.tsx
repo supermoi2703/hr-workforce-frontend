@@ -39,6 +39,8 @@ type HeroBannerProps = {
   stats?: HeroBannerStat[];
   /** Nút bên phải tiêu đề. Nên dùng Button variant="outline" để đọc rõ trên nền màu ở cả hai theme. */
   actions?: ReactNode;
+  /** Phần thêm ở cuối hàng số (đẩy sang phải), vd avatar thành viên. */
+  aside?: ReactNode;
   className?: string;
 };
 
@@ -60,9 +62,10 @@ export function HeroBanner({
   valueLabel,
   stats,
   actions,
+  aside,
   className,
 }: HeroBannerProps) {
-  const hasFigures = value != null || (stats?.length ?? 0) > 0;
+  const hasFigures = value != null || (stats?.length ?? 0) > 0 || aside != null;
   return (
     <section className={cn("relative overflow-hidden p-5 text-hero-foreground", HERO_TONE_BG[tone], className)}>
       <Icon
@@ -124,6 +127,7 @@ export function HeroBanner({
               ))}
             </ul>
           )}
+          {aside && <div className="ml-auto">{aside}</div>}
         </div>
       )}
     </section>
