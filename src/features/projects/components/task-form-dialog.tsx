@@ -57,6 +57,8 @@ export type TaskFormInitial = {
   startDate?: string | null;
   dueDate?: string | null;
   skills?: TaskSkillInput[];
+  /** Board: "+ Thêm việc" khi đang lọc một sprint thì việc mới vào luôn sprint đó. */
+  sprintId?: string | null;
 };
 
 /**
@@ -132,7 +134,9 @@ export function TaskFormDialog({
       estimateMinutes,
       skills: common ? [] : draft.skills,
     };
-    return task ? updateTask(task.card.id, { ...body, version: task.card.version }) : createTask(project.id, body);
+    return task
+      ? updateTask(task.card.id, { ...body, version: task.card.version })
+      : createTask(project.id, { ...body, sprintId: start?.sprintId ?? null });
   });
 
   function chooseCategory(next: WorkCategory | null) {

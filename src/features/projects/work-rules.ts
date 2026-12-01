@@ -44,6 +44,32 @@ export function toColumns(statuses: readonly (typeof BOARD_STATUSES)[number][], 
   return statuses.map((status) => ({ status, cards: cards.filter((card) => card.status === status) }));
 }
 
+/** Hạn còn từ chừng này ngày trở xuống thì chip hạn trên Board chuyển vàng cam. */
+export const DUE_SOON_DAYS = 2;
+
+export type DueTone = "done" | "overdue" | "soon" | "normal";
+
+/** Chip hạn trên Board: xong = xanh lá, trễ = đỏ, còn ≤ 2 ngày = vàng cam, còn lại xám; không có hạn thì null. */
+export function dueTone(card: Pick<TaskCard, "dueDate" | "status" | "overdue">, today: string): DueTone | null {
+  if (!card.dueDate) return null;
+  if (card.status === "DONE") return "done";
+  if (card.overdue || card.dueDate < today) return "overdue";
+  return daysBetween(today, card.dueDate) <= DUE_SOON_DAYS ? "soon" : "normal";
+}
+
+function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
+
+/** Huy hiệu giờ trên thẻ: "đã log / ước lượng"; chưa ước lượng thì chỉ giờ đã log; chưa log gì thì không hiện. */
+export function timeBadge(card: Pick<TaskCard, "loggedMinutes" | "estimateMinutes">): { text: string; over: boolean } | null {
+  const { loggedMinutes: logged, estimateMinutes: estimate } = card;
+  if (estimate != null && estimate > 0) {
+    return { text: `${formatMinutes(logged)}/${formatMinutes(estimate)}`, over: logged > estimate };
+  }
+  return logged > 0 ? { text: formatMinutes(logged), over: false } : null;
+}
+
 export type WorkGroup = "overdue" | "thisWeek" | "later" | "noDue";
 
 /** Gom việc của tôi theo hạn: quá hạn, tới Chủ nhật tuần này, sau đó, không có hạn. */
