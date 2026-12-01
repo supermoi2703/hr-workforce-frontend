@@ -100,3 +100,25 @@ export function currentManager(members: ProjectMember[]): ProjectMember | undefi
 export function hasHiddenLoad(members: ProjectMember[]): boolean {
   return members.some((member) => member.role !== "OBSERVER" && member.projectMinutesPerWeek === null);
 }
+
+// ===== Sức khoẻ và tiến độ của dự án (băng đầu trang, thẻ ở danh sách)
+
+export type ProjectHealth = "ON_TRACK" | "AT_RISK" | "OFF_TRACK";
+
+/** Trễ từ tỉ lệ này trên số việc còn mở trở lên thì là "Chậm tiến độ". */
+export const OFF_TRACK_RATIO = 0.25;
+
+/**
+ * Sức khoẻ theo việc trễ hạn (không phải AI): không việc trễ = đúng tiến độ; trễ dưới 25% số việc còn mở = cần chú ý; từ
+ * 25% = chậm tiến độ. null khi dự án đã đóng hoặc không còn việc mở (không có gì để đánh giá).
+ */
+export function projectHealth({ open, overdue, closed }: { open: number; overdue: number; closed: boolean }): ProjectHealth | null {
+  if (closed || open <= 0) return null;
+  if (overdue <= 0) return "ON_TRACK";
+  return overdue / open < OFF_TRACK_RATIO ? "AT_RISK" : "OFF_TRACK";
+}
+
+/** % việc xong, làm tròn; chưa có việc = 0. */
+export function progressPercent(done: number, total: number): number {
+  return total > 0 ? Math.round((done / total) * 100) : 0;
+}

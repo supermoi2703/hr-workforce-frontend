@@ -5,22 +5,19 @@ import Link from "next/link";
 import { ArrowLeftIcon, ChevronDownIcon, FolderXIcon, PencilIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { DetailList, DetailRow } from "@/components/shared/detail-list";
 import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
-import { UserAvatar } from "@/components/shared/user-avatar";
 import { isApiError } from "@/lib/api/errors";
-import { formatDate, todayIsoDate } from "@/lib/format";
 import { closeProject } from "../api";
 import { useProject, useProjectErrorMessage, useProjectMembers, useProjectMutation } from "../hooks";
 import { allocatedEmployeeIds } from "../rules";
 import type { Project } from "../types";
 import type { Task } from "../work-types";
-import { ProjectRoleBadge, ProjectStatusBadge } from "./project-badges";
 import { ChangeManagerDialog, EditProjectDialog, ProjectSettingsDialog } from "./project-edit-dialogs";
+import { ProjectHero } from "./project-hero";
+import { ProjectInfo } from "./project-info";
 import { ProjectMembers } from "./project-members";
 import { ProjectStaffing } from "./project-staffing";
 import { ProjectWorkspace } from "./project-workspace";
@@ -62,22 +59,14 @@ export function ProjectDetailPage({ code, ...extensions }: { code: string } & Pr
     );
   }
 
-  return (
-    <>
-      {backLink}
-      <ProjectDetail project={query.data} {...extensions} />
-    </>
-  );
+  return <ProjectDetail project={query.data} {...extensions} />;
 }
 
 type DialogName = "edit" | "settings" | "pm" | "close";
 
 function ProjectDetail({ project, renderOvertime, renderTaskActions }: { project: Project } & ProjectExtensions) {
   const t = useTranslations("Projects.Detail");
-  const tType = useTranslations("Projects.types");
-  const tColumns = useTranslations("Projects.Columns");
   const errorMessage = useProjectErrorMessage();
-  const today = todayIsoDate();
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const members = useProjectMembers(project.id, project.closedOn ?? undefined);
   const close = useProjectMutation(() => closeProject(project.id));
@@ -88,85 +77,45 @@ function ProjectDetail({ project, renderOvertime, renderTaskActions }: { project
 
   return (
     <>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0 space-y-1">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">{project.name}</h1>
-          <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <span className="font-mono">{project.code}</span>
-            <ProjectStatusBadge project={project} today={today} />
-            {project.myRole && <ProjectRoleBadge role={project.myRole} />}
-          </p>
-        </div>
-        {(can.editDetails || hasMenu) && (
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            {can.editDetails && (
-              <Button onClick={() => setDialog("edit")}>
-                <PencilIcon /> {t("edit")}
-              </Button>
-            )}
-            {hasMenu && (
-              <DropdownMenu>
-                <DropdownMenuTrigger render={<Button variant="outline" />}>
-                  {t("more")} <ChevronDownIcon />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-52">
-                  {can.manageSettings && <DropdownMenuItem onClick={() => setDialog("settings")}>{t("settings")}</DropdownMenuItem>}
-                  {can.manageSettings && <DropdownMenuItem onClick={() => setDialog("pm")}>{t("changePm")}</DropdownMenuItem>}
-                  {can.close && (
-                    <DropdownMenuItem variant="destructive" onClick={() => setDialog("close")}>
-                      {t("close")}
-                    </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-          </div>
-        )}
-      </div>
-
       <ProjectWorkspace
         project={project}
+        header={(workActions) => (
+          <ProjectHero
+            project={project}
+            members={members.data}
+            actions={
+              <>
+                {workActions}
+                {can.editDetails && (
+                  <Button variant="outline" onClick={() => setDialog("edit")}>
+                    <PencilIcon /> {t("edit")}
+                  </Button>
+                )}
+                {hasMenu && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger render={<Button variant="outline" />}>
+                      {t("more")} <ChevronDownIcon />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-52">
+                      {can.manageSettings && <DropdownMenuItem onClick={() => setDialog("settings")}>{t("settings")}</DropdownMenuItem>}
+                      {can.manageSettings && <DropdownMenuItem onClick={() => setDialog("pm")}>{t("changePm")}</DropdownMenuItem>}
+                      {can.close && (
+                        <DropdownMenuItem variant="destructive" onClick={() => setDialog("close")}>
+                          {t("close")}
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </>
+            }
+          />
+        )}
         overtime={renderOvertime?.(project)}
         renderTaskActions={renderTaskActions ? (task) => renderTaskActions(task, project) : undefined}
-        info={
-            <DetailList>
-              <DetailRow label={t("type")}>
-                <span className="flex flex-wrap items-center gap-2">
-                  {tType(project.type)}
-                  {project.billable && <Badge variant="secondary">{tColumns("billable")}</Badge>}
-                </span>
-              </DetailRow>
-              <DetailRow label={t("department")}>{project.ownerDepartment?.name ?? "—"}</DetailRow>
-              <DetailRow label={t("office")}>{project.office?.name ?? "—"}</DetailRow>
-              <DetailRow label={t("pm")}>
-                {project.pm ? (
-                  <span className="flex items-center gap-2">
-                    <UserAvatar name={project.pm.fullName} seed={project.pm.id} size="sm" />
-                    {project.pm.fullName}
-                  </span>
-                ) : (
-                  "—"
-                )}
-              </DetailRow>
-              <DetailRow label={t("period")}>
-                {formatDate(project.startDate)} – {project.endDate ? formatDate(project.endDate) : tColumns("noEndDate")}
-              </DetailRow>
-              {project.closedOn && <DetailRow label={t("closedOn")}>{formatDate(project.closedOn)}</DetailRow>}
-              <DetailRow label={t("description")}>
-                {can.viewTaskContent ? (
-                  project.description ? (
-                    <span className="whitespace-pre-wrap">{project.description}</span>
-                  ) : (
-                    <span className="text-muted-foreground">{t("noDescription")}</span>
-                  )
-                ) : (
-                  <span className="text-muted-foreground">{t("descriptionHidden")}</span>
-                )}
-              </DetailRow>
-            </DetailList>
-        }
+        info={<ProjectInfo project={project} onCloseProject={() => setDialog("close")} />}
         members={
-          <div className="grid gap-4">
+          <div className="grid grid-cols-1 gap-4">
             {(can.manageMembers || can.viewAllocation) && <ProjectStaffing project={project} />}
             <ProjectMembers
               project={project}

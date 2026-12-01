@@ -25,6 +25,7 @@ import { PersonChip, PriorityIcon, TaskStatusBadge, TypeIcon } from "./badges";
 import { EventLine } from "./overview-tab";
 import { SuggestAssigneeDialog } from "./suggest-assignee-dialog";
 import { SimpleSelect } from "./simple-select";
+import { StatusSelect } from "./status-select";
 import { TaskBaselineSection } from "./task-baseline";
 import { TaskFormDialog } from "./task-form-dialog";
 
@@ -111,13 +112,7 @@ function TaskDetail({
         <aside className="grid content-start gap-4 border-b bg-muted/30 p-4 lg:order-last lg:min-h-0 lg:overflow-y-auto lg:border-b-0 lg:border-l">
           <div className="flex flex-wrap items-center gap-2">
             {can.transition ? (
-              <SimpleSelect
-                size="sm"
-                className="w-40"
-                value={card.status}
-                onChange={(to) => transition.mutate(to as TaskStatus, fail)}
-                options={statuses.map((value) => ({ value, label: t(`status.${value}`) }))}
-              />
+              <StatusSelect value={card.status} options={statuses} onChange={(to) => transition.mutate(to, fail)} className="h-8 px-3 text-sm" />
             ) : (
               <TaskStatusBadge status={card.status} />
             )}
