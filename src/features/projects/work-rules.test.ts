@@ -8,6 +8,7 @@ import {
   applySuggestion,
   dateRangeValid,
   differsFromSuggestion,
+  dueTone,
   formatMinutes,
   groupMyWork,
   loadTone,
@@ -18,6 +19,7 @@ import {
   skillFitText,
   suggestionLines,
   sundayOf,
+  timeBadge,
   toColumns,
   workGroup,
   type CategoryDraft,
@@ -95,6 +97,27 @@ describe("cột board", () => {
     expect(columns).toHaveLength(4);
     expect(columns[0].cards).toHaveLength(1);
     expect(columns[1].cards).toHaveLength(0);
+  });
+});
+
+describe("dueTone", () => {
+  const card = (dueDate: string | null, status: TaskCard["status"] = "TODO", overdue = false) => ({ dueDate, status, overdue });
+  it("tô chip hạn theo trạng thái và số ngày còn lại", () => {
+    expect(dueTone(card(null), "2026-12-01")).toBeNull();
+    expect(dueTone(card("2026-11-20", "DONE", true), "2026-12-01")).toBe("done");
+    expect(dueTone(card("2026-11-30"), "2026-12-01")).toBe("overdue");
+    expect(dueTone(card("2026-12-01"), "2026-12-01")).toBe("soon");
+    expect(dueTone(card("2026-12-03"), "2026-12-01")).toBe("soon");
+    expect(dueTone(card("2026-12-04"), "2026-12-01")).toBe("normal");
+  });
+});
+
+describe("timeBadge", () => {
+  it("hiện giờ đã log trên ước lượng, báo vượt", () => {
+    expect(timeBadge({ loggedMinutes: 240, estimateMinutes: 480 })).toEqual({ text: "4h/8h", over: false });
+    expect(timeBadge({ loggedMinutes: 540, estimateMinutes: 480 })).toEqual({ text: "9h/8h", over: true });
+    expect(timeBadge({ loggedMinutes: 90, estimateMinutes: null })).toEqual({ text: "1h30", over: false });
+    expect(timeBadge({ loggedMinutes: 0, estimateMinutes: null })).toBeNull();
   });
 });
 
