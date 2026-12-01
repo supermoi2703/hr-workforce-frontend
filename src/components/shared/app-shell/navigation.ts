@@ -122,7 +122,7 @@ export const NAV_GROUPS: NavGroup[] = [
     owner: "quangnn",
     items: [
       { id: "organization", href: "/organization", icon: NetworkIcon, task: "1.3" },
-      { id: "officeCalendar", href: "/office-calendar", icon: CalendarClockIcon, access: HR_ONLY, task: "2.1" },
+      { id: "officeCalendar", href: "/office-calendar", icon: CalendarClockIcon, task: "2.1" },
       { id: "skills", href: "/skills", icon: BadgeCheckIcon, task: "3.9" },
       { id: "projects", href: "/projects", icon: BriefcaseBusinessIcon, task: "3.1, 3.2" },
       { id: "myWork", href: "/my-work", icon: ListChecksIcon, task: "3.11" },
