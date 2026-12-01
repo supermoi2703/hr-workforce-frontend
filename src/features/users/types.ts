@@ -3,6 +3,8 @@ import type { UserStatus } from "@/lib/auth/types";
 /** Một dòng trong danh sách tài khoản (UserResponse). Thời điểm là chuỗi ISO. */
 export type UserSummary = {
   id: string;
+  /** Link ảnh của hồ sơ gắn tài khoản, có hạn ngắn; null / thiếu = không có. */
+  avatarUrl?: string | null;
   email: string;
   displayName: string;
   status: UserStatus;

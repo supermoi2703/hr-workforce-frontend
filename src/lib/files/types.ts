@@ -1,6 +1,11 @@
 // Kiểu dữ liệu khớp module file của backend (modules/file trong hr-workforce-backend).
 
-export type FilePurpose = "CHECKIN_PHOTO" | "LEAVE_ATTACHMENT" | "ANNOUNCEMENT_COVER" | "TASK_ATTACHMENT";
+export type FilePurpose =
+  | "CHECKIN_PHOTO"
+  | "LEAVE_ATTACHMENT"
+  | "ANNOUNCEMENT_COVER"
+  | "TASK_ATTACHMENT"
+  | "AVATAR";
 
 export type FileStatus = "PENDING" | "ACTIVE" | "DELETED";
 
@@ -75,5 +80,10 @@ export const CLIENT_UPLOAD_RULES: Partial<Record<FilePurpose, { contentTypes: st
   ANNOUNCEMENT_COVER: {
     contentTypes: ["image/webp", "image/jpeg", "image/png"],
     maxSizeBytes: 5 * 1024 * 1024,
+  },
+  // Ảnh đại diện. Trình duyệt cắt vuông và thu nhỏ trước khi tải lên (xem features/employees/avatar/image.ts).
+  AVATAR: {
+    contentTypes: ["image/webp", "image/jpeg", "image/png"],
+    maxSizeBytes: 1024 * 1024,
   },
 };

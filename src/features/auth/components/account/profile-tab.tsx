@@ -3,8 +3,8 @@
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { DetailList, DetailRow } from "@/components/shared/detail-list";
-import { UserAvatar } from "@/components/shared/user-avatar";
 import { UserStatusBadge } from "@/components/shared/user-status-badge";
+import { AvatarField } from "@/features/employees/avatar/avatar-field";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { ROLES, type RoleCode } from "@/lib/auth/types";
 
@@ -17,12 +17,10 @@ export function ProfileTab() {
 
   return (
     <div className="max-w-2xl space-y-3">
+      <AvatarField />
       <DetailList>
         <DetailRow label={t("name")}>
-          <span className="flex items-center gap-3">
-            <UserAvatar name={user.displayName} seed={user.id} />
-            <span className="truncate font-medium">{user.displayName}</span>
-          </span>
+          <span className="truncate font-medium">{user.displayName}</span>
         </DetailRow>
         <DetailRow label={t("email")}>
           <span className="break-all">{user.email}</span>

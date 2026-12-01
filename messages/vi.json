@@ -239,6 +239,22 @@
       "succeeded": "Thành công",
       "failed": "Thất bại",
       "empty": "Chưa có hoạt động"
+    },
+    "Avatar": {
+      "upload": "Tải ảnh lên",
+      "change": "Đổi ảnh",
+      "remove": "Xóa ảnh",
+      "uploading": "Đang tải {percent}%",
+      "hint": "JPG, PNG hoặc WebP. Ảnh được cắt vuông ở giữa.",
+      "saved": "Đã đổi ảnh đại diện.",
+      "removed": "Đã xóa ảnh đại diện.",
+      "errors": {
+        "type": "Chỉ nhận ảnh JPG, PNG hoặc WebP.",
+        "size": "Ảnh quá lớn (tối đa {max} MB).",
+        "unreadable": "Không đọc được ảnh này.",
+        "upload": "Không tải được ảnh lên kho. Hãy thử lại sau.",
+        "invalid": "Ảnh vừa tải không dùng được. Hãy chọn lại ảnh."
+      }
     }
   },
   "Users": {
