@@ -28,7 +28,7 @@ import { getPolicyError } from "../error-messages";
 import { useAddPolicyValue, useFormatPolicyValue, useOffices, usePolicyLabels } from "../hooks";
 import { COMPANY_SCOPE, policyValueSchema, toApiValue, type PolicyValueFormValues } from "../schemas";
 import type { PolicyDetail } from "../types";
-import { findSameDay, formatRange, groupValues, parseIsoDuration } from "../values";
+import { canEditScope, findSameDay, formatRange, groupValues, parseIsoDuration } from "../values";
 import { PolicyValueInput } from "./policy-value-input";
 
 const FORM_ID = "add-policy-value-form";
@@ -86,13 +86,14 @@ export function AddValueDialog({ policy, valueType, scope, onClose }: AddValueDi
   const conflict = sameDay && sameDay.validFrom <= today;
 
   const scopeItems = useMemo(() => {
-    const items: Record<string, string> = { [COMPANY_SCOPE]: tScope("company") };
+    const items: Record<string, string> = {};
+    if (canEditScope(policy, null)) items[COMPANY_SCOPE] = tScope("company");
     for (const office of offices.data ?? []) {
       // Văn phòng ngừng hoạt động không nhận giá trị mới; vẫn giữ nếu đang mở đúng văn phòng đó
-      if (office.active || office.id === scope) items[office.id] = office.name;
+      if ((office.active || office.id === scope) && canEditScope(policy, office.id)) items[office.id] = office.name;
     }
     return items;
-  }, [offices.data, scope, tScope]);
+  }, [offices.data, policy, scope, tScope]);
 
   function close() {
     form.reset(initial);

@@ -26,7 +26,6 @@
       "people": "People",
       "timePay": "Time & pay",
       "organization": "Organization & workforce",
-      "aiLab": "AI assistant",
       "admin": "Administration",
       "dev": "Development"
     },
@@ -50,8 +49,6 @@
       "skills": "Skills",
       "projects": "Projects",
       "allocations": "Staff allocation",
-      "policyQa": "Policy Q&A",
-      "dataQa": "Data Q&A",
       "users": "Accounts",
       "roles": "Roles & permissions",
       "auditLog": "Audit log",
@@ -78,7 +75,8 @@
     "demoSignIn": "Demo sign-in",
     "myProfile": "My profile",
     "faceConsent": "Face data consent",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "policyQa": "Policy Q&A"
   },
   "Roles": {
     "ADMIN": "Admin",
@@ -2101,6 +2099,8 @@
       "officeOverridableYes": "Each office can have its own value",
       "officeOverridableNo": "One value for the whole company",
       "howItWorks": "Values are never edited. To change a rule, add a new value with the date it starts. Values that have not started yet can be deleted.",
+      "officeOnly": "You can only add or delete values for {office}.",
+      "companyScopeOnly": "You cannot change this setting. Someone with company-wide scope has to do it.",
       "addValue": "Add value",
       "addForOffice": "Add value for this office",
       "auditLog": "Change history",
@@ -2172,7 +2172,8 @@
     "errors": {
       "notFound": "This policy no longer exists.",
       "invalidValue": "The value is not valid for this policy. Check the type and the allowed range.",
-      "valueInEffect": "A value that has already started cannot be changed. Choose a later date."
+      "valueInEffect": "A value that has already started cannot be changed. Choose a later date.",
+      "outOfScope": "You are not allowed to change values for this scope."
     },
     "Validation": {
       "required": "Enter a value.",
@@ -2294,6 +2295,10 @@
     "hint": "Press Enter to send, Shift + Enter for a new line.",
     "ask": "Ask",
     "newConversation": "Start over",
+    "panel": {
+      "open": "Open policy Q&A",
+      "openFullPage": "Open full page"
+    },
     "searching": "Searching the policy documents…",
     "suggestionsTitle": "Try asking",
     "suggestions": {

@@ -26,7 +26,6 @@
       "people": "Nhân sự",
       "timePay": "Công & Lương",
       "organization": "Tổ chức & Workforce",
-      "aiLab": "Trợ lý AI",
       "admin": "Quản trị",
       "dev": "Phát triển"
     },
@@ -50,8 +49,6 @@
       "skills": "Kỹ năng",
       "projects": "Dự án",
       "allocations": "Phân bổ nhân sự",
-      "policyQa": "Hỏi đáp chính sách",
-      "dataQa": "Hỏi đáp dữ liệu",
       "users": "Tài khoản",
       "roles": "Vai trò & quyền",
       "auditLog": "Nhật ký hệ thống",
@@ -78,7 +75,8 @@
     "demoSignIn": "Đăng nhập giả lập",
     "myProfile": "Hồ sơ của tôi",
     "faceConsent": "Đồng ý dữ liệu khuôn mặt",
-    "notifications": "Thông báo"
+    "notifications": "Thông báo",
+    "policyQa": "Hỏi đáp chính sách"
   },
   "Roles": {
     "ADMIN": "Quản trị",
@@ -2101,6 +2099,8 @@
       "officeOverridableYes": "Mỗi văn phòng có thể có giá trị riêng",
       "officeOverridableNo": "Một giá trị cho toàn công ty",
       "howItWorks": "Giá trị không bao giờ bị sửa. Muốn đổi quy tắc thì thêm giá trị mới kèm ngày bắt đầu áp dụng. Giá trị chưa tới ngày thì xóa được.",
+      "officeOnly": "Bạn chỉ thêm, xóa được giá trị của {office}.",
+      "companyScopeOnly": "Bạn không sửa được tham số này. Cần người có phạm vi toàn công ty.",
       "addValue": "Thêm giá trị",
       "addForOffice": "Thêm giá trị cho văn phòng này",
       "auditLog": "Lịch sử thay đổi",
@@ -2172,7 +2172,8 @@
     "errors": {
       "notFound": "Chính sách này không còn tồn tại.",
       "invalidValue": "Giá trị không hợp lệ với chính sách này. Hãy kiểm tra kiểu và khoảng cho phép.",
-      "valueInEffect": "Không sửa được giá trị đã bắt đầu áp dụng. Hãy chọn một ngày sau."
+      "valueInEffect": "Không sửa được giá trị đã bắt đầu áp dụng. Hãy chọn một ngày sau.",
+      "outOfScope": "Bạn không có quyền sửa giá trị ở phạm vi này."
     },
     "Validation": {
       "required": "Nhập giá trị.",
@@ -2294,6 +2295,10 @@
     "hint": "Nhấn Enter để gửi, Shift + Enter để xuống dòng.",
     "ask": "Hỏi",
     "newConversation": "Hỏi lại từ đầu",
+    "panel": {
+      "open": "Mở hỏi đáp chính sách",
+      "openFullPage": "Mở toàn trang"
+    },
     "searching": "Đang tìm trong tài liệu chính sách…",
     "suggestionsTitle": "Thử hỏi",
     "suggestions": {

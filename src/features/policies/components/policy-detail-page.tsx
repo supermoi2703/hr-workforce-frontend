@@ -24,7 +24,7 @@ import {
 } from "../hooks";
 import { COMPANY_SCOPE } from "../schemas";
 import type { PolicyDetail, ValueStatus } from "../types";
-import { effectiveValueType, formatRange, groupValues, type StatusedValue } from "../values";
+import { canEditScope, effectiveValueType, formatRange, groupValues, type StatusedValue } from "../values";
 import { AddValueDialog } from "./add-value-dialog";
 
 const LIST_PATH = "/admin/policies";
@@ -93,6 +93,13 @@ function PolicyDetailContent({ policy }: { policy: PolicyDetail }) {
   const groups = useMemo(() => groupValues(policy.values, today), [policy.values, today]);
   const range = formatRange(policy.minValue, policy.maxValue, formatNumber);
   const name = labels.name(policy.key);
+  const { companyWide, officeId: ownOfficeId } = policy.manageScope;
+  // Phạm vi mở sẵn của nút "Thêm giá trị": toàn công ty, hoặc văn phòng mình; null = không được thêm ở đâu
+  const defaultScope = companyWide
+    ? COMPANY_SCOPE
+    : ownOfficeId && canEditScope(policy, ownOfficeId)
+      ? ownOfficeId
+      : null;
   const auditHref = `/admin/audit-logs?${new URLSearchParams({ targetType: "POLICY", targetId: policy.key, targetLabel: name })}`;
 
   async function confirmDelete() {
@@ -119,8 +126,8 @@ function PolicyDetailContent({ policy }: { policy: PolicyDetail }) {
               <HistoryIcon /> {t("auditLog")}
             </Link>
           )}
-          {canManage && (
-            <Button onClick={() => setAddScope(COMPANY_SCOPE)}>
+          {canManage && defaultScope && (
+            <Button onClick={() => setAddScope(defaultScope)}>
               <PlusIcon /> {t("addValue")}
             </Button>
           )}
@@ -145,11 +152,17 @@ function PolicyDetailContent({ policy }: { policy: PolicyDetail }) {
 
       <p className="max-w-3xl text-sm text-muted-foreground">{t("howItWorks")}</p>
 
+      {canManage && !companyWide && (
+        <p className="max-w-3xl text-sm text-muted-foreground">
+          {defaultScope ? t("officeOnly", { office: officeName(defaultScope) }) : t("companyScopeOnly")}
+        </p>
+      )}
+
       <ValueSection
         title={tScope("company")}
         values={groups.company}
         valueType={valueType}
-        canManage={canManage}
+        canManage={canManage && canEditScope(policy, null)}
         onDelete={setDeleting}
       />
 
@@ -159,7 +172,7 @@ function PolicyDetailContent({ policy }: { policy: PolicyDetail }) {
           title={officeName(group.officeId!)}
           values={group.values}
           valueType={valueType}
-          canManage={canManage}
+          canManage={canManage && canEditScope(policy, group.officeId)}
           onAdd={() => setAddScope(group.officeId)}
           onDelete={setDeleting}
         />
