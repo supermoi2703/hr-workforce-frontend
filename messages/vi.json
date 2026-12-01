@@ -2099,6 +2099,8 @@
       "officeOverridableYes": "Mỗi văn phòng có thể có giá trị riêng",
       "officeOverridableNo": "Một giá trị cho toàn công ty",
       "howItWorks": "Giá trị không bao giờ bị sửa. Muốn đổi quy tắc thì thêm giá trị mới kèm ngày bắt đầu áp dụng. Giá trị chưa tới ngày thì xóa được.",
+      "officeOnly": "Bạn chỉ thêm, xóa được giá trị của {office}.",
+      "companyScopeOnly": "Bạn không sửa được tham số này. Cần người có phạm vi toàn công ty.",
       "addValue": "Thêm giá trị",
       "addForOffice": "Thêm giá trị cho văn phòng này",
       "auditLog": "Lịch sử thay đổi",
@@ -2170,7 +2172,8 @@
     "errors": {
       "notFound": "Chính sách này không còn tồn tại.",
       "invalidValue": "Giá trị không hợp lệ với chính sách này. Hãy kiểm tra kiểu và khoảng cho phép.",
-      "valueInEffect": "Không sửa được giá trị đã bắt đầu áp dụng. Hãy chọn một ngày sau."
+      "valueInEffect": "Không sửa được giá trị đã bắt đầu áp dụng. Hãy chọn một ngày sau.",
+      "outOfScope": "Bạn không có quyền sửa giá trị ở phạm vi này."
     },
     "Validation": {
       "required": "Nhập giá trị.",

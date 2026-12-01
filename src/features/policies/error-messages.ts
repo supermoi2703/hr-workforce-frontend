@@ -10,6 +10,7 @@ const ERROR_KEYS: Record<string, PolicyErrorKey> = {
   POLICY_NOT_FOUND: "notFound",
   INVALID_POLICY_VALUE: "invalidValue",
   POLICY_VALUE_IN_EFFECT: "valueInEffect",
+  POLICY_OUT_OF_SCOPE: "outOfScope",
 };
 
 export function getPolicyError(error: unknown, t: PolicyErrorsTranslator, tErrors: ErrorsTranslator): string {

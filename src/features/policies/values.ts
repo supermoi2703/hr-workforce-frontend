@@ -1,6 +1,7 @@
 import {
   POLICY_MODULES,
   type DurationUnit,
+  type ManageScope,
   type PolicySummary,
   type PolicyValue,
   type PolicyValueType,
@@ -119,6 +120,15 @@ export function groupValues(values: PolicyValue[], today: string): { company: St
 }
 
 /** Giá trị đã có cùng phạm vi + ngày hiệu lực: thêm mới sẽ ghi đè nó (nếu chưa tới ngày) hoặc bị từ chối (nếu đã tới). */
+/** Được thêm / xóa giá trị của một phạm vi không (officeId null = toàn công ty). Backend vẫn tự kiểm tra. */
+export function canEditScope(
+  policy: { manageScope: ManageScope; officeOverridable: boolean },
+  officeId: string | null,
+): boolean {
+  if (officeId !== null && !policy.officeOverridable) return false;
+  return policy.manageScope.companyWide || (officeId !== null && officeId === policy.manageScope.officeId);
+}
+
 export function findSameDay(values: PolicyValue[], officeId: string | null, validFrom: string): PolicyValue | undefined {
   return values.find((value) => value.officeId === officeId && value.validFrom === validFrom);
 }

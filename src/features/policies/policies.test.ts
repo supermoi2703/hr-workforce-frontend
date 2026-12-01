@@ -6,6 +6,7 @@ import { getPolicyError } from "./error-messages";
 import { policyValueSchema, toApiValue, type PolicyValueFormValues } from "./schemas";
 import type { PolicySummary, PolicyValue } from "./types";
 import {
+  canEditScope,
   effectiveValueType,
   findSameDay,
   formatPolicyValue,
@@ -217,5 +218,33 @@ describe("getPolicyError", () => {
   it("mã lỗi của API chính sách có câu riêng", () => {
     const error = new ApiError({ status: 409, code: "POLICY_VALUE_IN_EFFECT", message: "x" });
     expect(getPolicyError(error, t, tErrors)).toBe(en.Policies.errors.valueInEffect);
+  });
+});
+
+describe("canEditScope", () => {
+  const policy = (companyWide: boolean, officeId: string | null, officeOverridable = true) => ({
+    officeOverridable,
+    manageScope: { companyWide, officeId },
+  });
+
+  it("phạm vi toàn công ty sửa được mọi nơi", () => {
+    expect(canEditScope(policy(true, null), null)).toBe(true);
+    expect(canEditScope(policy(true, null), "hn")).toBe(true);
+  });
+
+  it("HR văn phòng chỉ sửa văn phòng mình", () => {
+    expect(canEditScope(policy(false, "hn"), "hn")).toBe(true);
+    expect(canEditScope(policy(false, "hn"), "dn")).toBe(false);
+    expect(canEditScope(policy(false, "hn"), null)).toBe(false);
+  });
+
+  it("không có văn phòng được sửa thì không sửa được gì", () => {
+    expect(canEditScope(policy(false, null), null)).toBe(false);
+    expect(canEditScope(policy(false, null), "hn")).toBe(false);
+  });
+
+  it("khóa không cho ghi đè theo văn phòng thì không sửa ở phạm vi văn phòng", () => {
+    expect(canEditScope(policy(false, "hn", false), "hn")).toBe(false);
+    expect(canEditScope(policy(true, null, false), "hn")).toBe(false);
   });
 });

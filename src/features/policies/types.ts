@@ -33,8 +33,17 @@ export type PolicyValue = {
   inEffect: boolean;
 };
 
+/**
+ * Phạm vi người đang xem được thêm / xóa giá trị (ManageScope). companyWide = mọi phạm vi; không thì chỉ văn phòng
+ * `officeId`, null = không được sửa phạm vi nào. Vẫn cần quyền policy:manage.
+ */
+export type ManageScope = { companyWide: boolean; officeId: string | null };
+
 /** Định nghĩa + toàn bộ lịch sử giá trị, mới nhất trước (PolicyDetailResponse). */
-export type PolicyDetail = Omit<PolicySummary, "currentValue" | "officeOverrideCount"> & { values: PolicyValue[] };
+export type PolicyDetail = Omit<PolicySummary, "currentValue" | "officeOverrideCount"> & {
+  values: PolicyValue[];
+  manageScope: ManageScope;
+};
 
 /** Văn phòng (OfficeResponse của module tổ chức): chỉ các trường cần để hiện tên. */
 export type Office = { id: string; code: string; name: string; active: boolean };
