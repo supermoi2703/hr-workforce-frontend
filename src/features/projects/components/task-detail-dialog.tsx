@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { BanIcon, PencilIcon, ShapesIcon, Trash2Icon, UserRoundSearchIcon } from "lucide-react";
+import { BanIcon, FileTextIcon, LinkIcon, PaperclipIcon, PencilIcon, ShapesIcon, TimerIcon, Trash2Icon, UserRoundSearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -12,27 +12,28 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
-import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isApiError } from "@/lib/api/errors";
-import { formatDate, formatDateTime, todayIsoDate } from "@/lib/format";
-import { addComment, addLink, addWorklog, deleteTask, deleteWorklog, removeLink, transitionTask } from "../work-api";
-import { useComments, useEvents, useSkillOptions, useWorkErrorMessage, useWorkMutation, useTask, useWorklogs } from "../work-hooks";
+import { formatDate, todayIsoDate } from "@/lib/format";
+import { useTaskAttachmentManager } from "../lib/use-task-attachment-manager";
+import { addLink, addWorklog, deleteTask, deleteWorklog, removeLink, transitionTask } from "../work-api";
+import { useSkillOptions, useWorkErrorMessage, useWorkMutation, useTask, useWorklogs } from "../work-hooks";
 import { formatMinutes, parseHours, percent, scheduleInfo } from "../work-rules";
 import type { Project } from "../types";
 import { BOARD_STATUSES, TASK_STATUSES, type LinkedTask, type Task, type TaskStatus, type Worklog } from "../work-types";
 import { PersonChip, PriorityIcon, TaskStatusBadge, TypeIcon } from "./badges";
-import { EventLine } from "./overview-tab";
 import { SuggestAssigneeDialog } from "./suggest-assignee-dialog";
 import { SimpleSelect } from "./simple-select";
 import { StatusSelect } from "./status-select";
+import { TaskActivity } from "./task-activity";
+import { TaskAttachments } from "./task-attachments";
 import { TaskBaselineSection } from "./task-baseline";
 import { TaskFormDialog } from "./task-form-dialog";
 
 /**
  * S10: chi tiết việc trong hộp lớn ở giữa, mở từ Danh sách, Board, Lịch, Tổng quan, trợ lý bằng ?task=HRM-12. Màn rộng
- * (≥ lg) chia 2 cột cuộn riêng: trái là mô tả, liên kết, log giờ, bình luận, lịch sử; phải là trạng thái, nút, thuộc
- * tính, mốc KPI. Màn hẹp một cột (thuộc tính trước); điện thoại toàn màn hình.
+ * (≥ lg) chia 2 cột cuộn riêng: trái là nội dung và hoạt động; phải là trạng thái, thuộc tính, mốc KPI.
+ * Màn hẹp một cột (thuộc tính trước); điện thoại toàn màn hình.
  */
 export function TaskDetailDialog({
   taskKey,
@@ -63,7 +64,7 @@ export function TaskDetailDialog({
             )}
           </>
         ) : (
-          <TaskDetail task={task.data} project={project} onClose={onClose} onOpenTask={onOpenTask} renderActions={renderActions} />
+          <TaskDetail key={task.data.card.id} task={task.data} project={project} onClose={onClose} onOpenTask={onOpenTask} renderActions={renderActions} />
         )}
       </DialogContent>
     </Dialog>
@@ -86,6 +87,7 @@ function TaskDetail({
   const t = useTranslations("ProjectWork");
   const errorMessage = useWorkErrorMessage();
   const { card, can } = task;
+  const attachments = useTaskAttachmentManager(card.id, project.id, project.status === "CLOSED");
   const [editing, setEditing] = useState(false);
   const [reassigning, setReassigning] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -98,18 +100,42 @@ function TaskDetail({
   const skillNames = new Map((useSkillOptions().data ?? []).map((skill) => [skill.id, skill.name]));
 
   return (
-    <>
-      <DialogHeader className="gap-1 border-b p-4 pr-12">
-        <DialogDescription className="flex items-center gap-2 font-mono">
-          <TypeIcon type={card.type} /> {card.key}
-          <PriorityIcon priority={card.priority} />
+    <div className="flex min-h-0 flex-1 flex-col" onPaste={attachments.onPaste}>
+      <DialogHeader className="gap-2 border-b p-4 pr-12 sm:p-6 sm:pr-12">
+        <DialogDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="font-mono font-medium text-foreground">{card.key}</span>
+          <span className="inline-flex items-center gap-1"><TypeIcon type={card.type} /> {t(`type.${card.type}`)}</span>
+          <span className="inline-flex items-center gap-1"><PriorityIcon priority={card.priority} /> {t(`priority.${card.priority}`)}</span>
         </DialogDescription>
-        <DialogTitle className="text-lg leading-snug break-words">{card.title}</DialogTitle>
+        <DialogTitle className="wrap-break-word text-xl leading-snug font-semibold sm:text-2xl">{card.title}</DialogTitle>
+        <div className="mt-2 flex flex-wrap items-center gap-2 empty:hidden">
+          {can.edit && (
+            <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
+              <PencilIcon /> {t("edit")}
+            </Button>
+          )}
+          {attachments.canManage && (
+            <Button size="sm" variant="outline" disabled={attachments.full} onClick={() => attachments.inputRef.current?.click()}>
+              <PaperclipIcon /> {t("Attachments.attach")}
+            </Button>
+          )}
+          {project.can.editAnyTask && (
+            <Button size="sm" variant="outline" onClick={() => setReassigning(true)}>
+              <UserRoundSearchIcon /> {t("suggestPeople")}
+            </Button>
+          )}
+          {renderActions?.(task)}
+          {can.delete && (
+            <Button size="icon-sm" variant="ghost" aria-label={t("delete")} onClick={() => setDeleting(true)}>
+              <Trash2Icon />
+            </Button>
+          )}
+        </div>
       </DialogHeader>
 
       {/* Màn hẹp: cả thân cuộn, thuộc tính (cột phải) lên trước. Màn rộng: hai cột cuộn riêng. */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_20rem] lg:overflow-hidden">
-        <aside className="grid content-start gap-4 border-b bg-muted/30 p-4 lg:order-last lg:min-h-0 lg:overflow-y-auto lg:border-b-0 lg:border-l">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] overflow-y-auto lg:grid-cols-[minmax(0,1fr)_20rem] lg:overflow-hidden">
+        <aside className="grid min-w-0 content-start gap-4 border-b bg-muted/30 p-4 sm:p-6 lg:order-last lg:min-h-0 lg:overflow-y-auto lg:border-b-0 lg:border-l">
           <div className="flex flex-wrap items-center gap-2">
             {can.transition ? (
               <StatusSelect value={card.status} options={statuses} onChange={(to) => transition.mutate(to, fail)} className="h-8 px-3 text-sm" />
@@ -120,25 +146,6 @@ function TaskDetail({
               <Badge variant="destructive">
                 <BanIcon /> {t("blocked")}
               </Badge>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {can.edit && (
-              <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
-                <PencilIcon /> {t("edit")}
-              </Button>
-            )}
-            {project.can.editAnyTask && (
-              <Button size="sm" variant="outline" onClick={() => setReassigning(true)}>
-                <UserRoundSearchIcon /> {t("suggestPeople")}
-              </Button>
-            )}
-            {renderActions?.(task)}
-            {can.delete && (
-              <Button size="icon-sm" variant="ghost" aria-label={t("delete")} onClick={() => setDeleting(true)}>
-                <Trash2Icon />
-              </Button>
             )}
           </div>
 
@@ -202,22 +209,25 @@ function TaskDetail({
           <TaskBaselineSection key={card.id} task={task} />
         </aside>
 
-        <div className="grid content-start gap-4 p-4 lg:min-h-0 lg:overflow-y-auto">
+        <div className="grid min-w-0 content-start gap-4 p-4 sm:gap-5 sm:p-6 lg:min-h-0 lg:overflow-y-auto">
           <section className="grid gap-2">
-            <h3 className="text-sm font-medium">{t("descriptionTitle")}</h3>
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <FileTextIcon className="size-4 text-muted-foreground" aria-hidden /> {t("descriptionTitle")}
+            </h3>
             {task.description ? (
               <p className="text-sm break-words whitespace-pre-wrap">{task.description}</p>
             ) : (
               <p className="text-sm text-muted-foreground">{t("noDescription")}</p>
             )}
           </section>
+          <Separator />
+          <TaskAttachments manager={attachments} />
+          <Separator />
           <Links task={task} onOpenTask={onOpenTask} />
           <Separator />
           <WorklogSection task={task} />
           <Separator />
-          <CommentSection task={task} />
-          <Separator />
-          <History task={task} />
+          <TaskActivity task={task} />
         </div>
       </div>
 
@@ -239,7 +249,7 @@ function TaskDetail({
           })
         }
       />
-    </>
+    </div>
   );
 }
 
@@ -274,7 +284,11 @@ function Links({ task, onOpenTask }: { task: Task; onOpenTask: (key: string) => 
   ].filter((group) => group.items.length > 0);
 
   return (
-    <div className="grid gap-2">
+    <section className="grid gap-2">
+      <h3 className="flex items-center gap-2 text-sm font-semibold">
+        <LinkIcon className="size-4 text-muted-foreground" aria-hidden /> {t("linksTitle")}
+      </h3>
+      {!groups.length && <p className="text-sm text-muted-foreground">{t("noLinks")}</p>}
       {groups.map((group) => (
         <div key={group.label}>
           <p className="text-muted-foreground mb-1 text-xs">{group.label}</p>
@@ -282,7 +296,7 @@ function Links({ task, onOpenTask }: { task: Task; onOpenTask: (key: string) => 
         </div>
       ))}
       {task.can.edit && (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <SimpleSelect
             size="sm"
             className="w-36"
@@ -304,7 +318,7 @@ function Links({ task, onOpenTask }: { task: Task; onOpenTask: (key: string) => 
           </Button>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -322,7 +336,9 @@ function WorklogSection({ task }: { task: Task }) {
 
   return (
     <section className="grid gap-2">
-      <h3 className="text-sm font-medium">{t("worklogTitle")}</h3>
+      <h3 className="flex items-center gap-2 text-sm font-semibold">
+        <TimerIcon className="size-4 text-muted-foreground" aria-hidden /> {t("worklogTitle")}
+      </h3>
       {task.can.logWork && (
         <div className="flex flex-wrap items-center gap-2">
           <Input className="h-8 w-36" type="date" value={day} onChange={(event) => setDay(event.target.value)} />
@@ -407,59 +423,5 @@ function WorklogOvertimeBadge({ log }: { log: Worklog }) {
       </TooltipTrigger>
       <TooltipContent>{t("overtimePendingHint")}</TooltipContent>
     </Tooltip>
-  );
-}
-
-function CommentSection({ task }: { task: Task }) {
-  const t = useTranslations("ProjectWork");
-  const errorMessage = useWorkErrorMessage();
-  const comments = useComments(task.card.id);
-  const [body, setBody] = useState("");
-  const add = useWorkMutation(() => addComment(task.card.id, body));
-
-  return (
-    <section className="grid gap-2">
-      <h3 className="text-sm font-medium">{t("commentsTitle")}</h3>
-      <ul className="grid gap-3">
-        {(comments.data ?? []).map((comment) => (
-          <li key={comment.id} className="grid gap-1 text-sm">
-            <span className="flex items-center gap-2">
-              <PersonChip person={comment.author} />
-              <span className="text-muted-foreground text-xs">{formatDateTime(comment.createdAt)}</span>
-            </span>
-            <p className="whitespace-pre-wrap">{comment.body}</p>
-          </li>
-        ))}
-      </ul>
-      {task.can.comment && (
-        <div className="grid gap-2">
-          <Textarea rows={2} placeholder={t("commentPlaceholder")} value={body} onChange={(event) => setBody(event.target.value)} />
-          <div>
-            <Button
-              size="sm"
-              disabled={!body.trim() || add.isPending}
-              onClick={() => add.mutate(undefined, { onSuccess: () => setBody(""), onError: (error) => toast.error(errorMessage(error)) })}
-            >
-              {t("send")}
-            </Button>
-          </div>
-        </div>
-      )}
-    </section>
-  );
-}
-
-function History({ task }: { task: Task }) {
-  const t = useTranslations("ProjectWork");
-  const events = useEvents(task.card.id);
-  return (
-    <section className="grid gap-2">
-      <h3 className="text-sm font-medium">{t("historyTitle")}</h3>
-      <ul className="grid gap-1.5 text-sm">
-        {(events.data ?? []).map((event) => (
-          <EventLine key={event.id} event={event} />
-        ))}
-      </ul>
-    </section>
   );
 }
