@@ -71,7 +71,7 @@ export function UserListPage() {
           const user = c.row.original;
           return (
             <span className="flex min-w-0 items-center gap-2.5">
-              <UserAvatar name={user.displayName} seed={user.id} size="sm" />
+              <UserAvatar name={user.displayName} seed={user.id} imageUrl={user.avatarUrl} size="sm" />
               <span className="min-w-0">
                 <Link href={`/admin/users/${user.id}`} className="block truncate font-medium hover:underline">
                   {user.displayName}

@@ -63,7 +63,7 @@ export function EmployeeListPage() {
           const employee = c.row.original;
           return (
             <span className="flex min-w-0 items-center gap-2.5">
-              <UserAvatar name={employee.fullName} seed={employee.id} size="sm" />
+              <UserAvatar name={employee.fullName} seed={employee.id} imageUrl={employee.avatarUrl} size="sm" />
               <span className="min-w-0">
                 <Link href={`/employees/${employee.id}`} className="block truncate font-medium hover:underline">
                   {employee.fullName}

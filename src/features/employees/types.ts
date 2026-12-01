@@ -17,6 +17,8 @@ export type Gender = (typeof GENDERS)[number];
 /** Một dòng của GET /api/employees: chỉ thông tin tổ chức / công việc, không có thông tin cá nhân. */
 export type EmployeeListItem = {
   id: string;
+  /** Link ảnh đại diện có hạn ngắn; null / thiếu = chưa có ảnh. */
+  avatarUrl?: string | null;
   employeeCode: string;
   fullName: string;
   workEmail: string;

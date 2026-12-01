@@ -162,7 +162,7 @@ function EmployeeDetailView({
     <>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
-          <UserAvatar name={employee.fullName} seed={employee.id} size="lg" />
+          <UserAvatar name={employee.fullName} seed={employee.id} imageUrl={employee.avatarUrl} size="lg" />
           <div className="min-w-0">
             <h1 className="flex flex-wrap items-center gap-2 font-heading text-2xl font-semibold tracking-tight">
               <span className="truncate">{employee.fullName}</span>
