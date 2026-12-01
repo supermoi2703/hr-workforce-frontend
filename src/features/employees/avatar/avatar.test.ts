@@ -14,6 +14,30 @@ describe("squareCrop", () => {
   it("never enlarges a small photo", () => {
     expect(squareCrop(120, 100)).toEqual({ x: 10, y: 0, side: 100, output: 100 });
   });
+
+  it("uses the area the person picked", () => {
+    expect(squareCrop(4000, 3000, { x: 120.4, y: 80.6, width: 900, height: 900 })).toEqual({
+      x: 120,
+      y: 81,
+      side: 900,
+      output: 256,
+    });
+  });
+
+  it("keeps a picked area inside the photo", () => {
+    expect(squareCrop(1000, 800, { x: -3, y: 700, width: 400.4, height: 401 })).toEqual({
+      x: 0,
+      y: 400,
+      side: 400,
+      output: 256,
+    });
+    expect(squareCrop(300, 200, { x: 50, y: 0, width: 500, height: 500 })).toEqual({
+      x: 50,
+      y: 0,
+      side: 200,
+      output: 200,
+    });
+  });
 });
 
 describe("prepareAvatar", () => {

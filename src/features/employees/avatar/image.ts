@@ -20,12 +20,20 @@ export class AvatarImageError extends Error {
   }
 }
 
-/** Vùng vuông lớn nhất nằm giữa ảnh, và cạnh đầu ra (không phóng to ảnh nhỏ). */
-export function squareCrop(width: number, height: number, max: number = AVATAR_EDGE) {
-  const side = Math.min(width, height);
+/** Vùng người dùng chọn, tính theo điểm ảnh của ảnh gốc. */
+export type CropArea = { x: number; y: number; width: number; height: number };
+
+/**
+ * Vùng vuông sẽ cắt và cạnh đầu ra (không phóng to ảnh nhỏ). Không truyền `area` thì lấy vùng lớn nhất ở giữa ảnh.
+ * Vùng được làm tròn và ép vào trong ảnh, để sai số của khung cắt không tạo viền trống.
+ */
+export function squareCrop(width: number, height: number, area?: CropArea, max: number = AVATAR_EDGE) {
+  const largest = Math.min(width, height);
+  const side = area ? Math.max(1, Math.min(Math.round(Math.min(area.width, area.height)), largest)) : largest;
+  const within = (value: number, limit: number) => Math.max(0, Math.min(Math.round(value), limit));
   return {
-    x: Math.floor((width - side) / 2),
-    y: Math.floor((height - side) / 2),
+    x: area ? within(area.x, width - side) : Math.floor((width - side) / 2),
+    y: area ? within(area.y, height - side) : Math.floor((height - side) / 2),
     side,
     output: Math.max(1, Math.min(side, max)),
   };
@@ -35,19 +43,25 @@ function toBlob(canvas: HTMLCanvasElement, type: string): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, type, QUALITY));
 }
 
-/** File ảnh vuông sẵn sàng tải lên (WebP; trình duyệt không xuất được WebP thì JPEG). */
-export async function prepareAvatar(file: File): Promise<File> {
+/** Kiểm tra ảnh gốc trước khi mở khung cắt. */
+export function checkSource(file: Pick<File, "type" | "size">): void {
   if (!AVATAR_SOURCE_TYPES.includes(file.type)) throw new AvatarImageError("type");
   if (file.size > MAX_SOURCE_BYTES) throw new AvatarImageError("size");
+}
+
+/** File ảnh vuông sẵn sàng tải lên (WebP; trình duyệt không xuất được WebP thì JPEG). */
+export async function prepareAvatar(file: File, area?: CropArea): Promise<File> {
+  checkSource(file);
 
   let bitmap: ImageBitmap;
   try {
-    bitmap = await createImageBitmap(file);
+    // Xoay theo EXIF như thẻ <img> ở khung cắt, để tọa độ vùng chọn khớp.
+    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch {
     throw new AvatarImageError("unreadable");
   }
   try {
-    const { x, y, side, output } = squareCrop(bitmap.width, bitmap.height);
+    const { x, y, side, output } = squareCrop(bitmap.width, bitmap.height, area);
     const canvas = document.createElement("canvas");
     canvas.width = output;
     canvas.height = output;

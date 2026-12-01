@@ -248,6 +248,13 @@
       "hint": "JPG, PNG or WebP. The photo is cropped to a centered square.",
       "saved": "Profile photo updated.",
       "removed": "Profile photo removed.",
+      "crop": {
+        "title": "Position your photo",
+        "description": "Drag to choose the visible area. Zoom with the slider, the mouse wheel or two fingers.",
+        "zoom": "Zoom",
+        "cancel": "Cancel",
+        "save": "Save photo"
+      },
       "errors": {
         "type": "Only JPG, PNG or WebP images.",
         "size": "The image is too large (max {max} MB).",
