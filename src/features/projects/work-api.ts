@@ -25,6 +25,8 @@ import type {
   AssigneeSuggestions,
   SuggestionParams,
   Task,
+  TaskAttachment,
+  TaskAttachmentList,
   TaskBaselineInput,
   TaskCard,
   TaskEvent,
@@ -117,6 +119,13 @@ export const addLink = (id: string, targetKey: string, direction: "BLOCKS" | "BL
   http.post<void>(`/api/tasks/${enc(id)}/links`, { targetKey, direction });
 export const removeLink = (id: string, linkId: string) => http.delete<void>(`/api/tasks/${enc(id)}/links/${enc(linkId)}`);
 export const getEvents = (id: string) => http.get<TaskEvent[]>(`/api/tasks/${enc(id)}/events`);
+
+export const getTaskAttachments = (id: string, signal?: AbortSignal) =>
+  http.get<TaskAttachmentList>(`/api/tasks/${enc(id)}/attachments`, { signal });
+export const addTaskAttachment = (id: string, fileId: string) =>
+  http.post<TaskAttachment>(`/api/tasks/${enc(id)}/attachments`, { fileId });
+export const deleteTaskAttachment = (id: string, attachmentId: string) =>
+  http.delete<void>(`/api/tasks/${enc(id)}/attachments/${enc(attachmentId)}`);
 /** "id:3,id:2" cho query skills của gợi ý người; rỗng thì không gửi. */
 export function skillsQuery(skills: SuggestionParams["skills"]): string | undefined {
   return skills && skills.length > 0 ? skills.map((skill) => `${skill.skillId}:${skill.minLevel}`).join(",") : undefined;

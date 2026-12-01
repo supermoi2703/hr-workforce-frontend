@@ -10,6 +10,7 @@ import {
   GitBranchIcon,
   ListPlusIcon,
   MessageSquareIcon,
+  PaperclipIcon,
   PencilLineIcon,
   RepeatIcon,
   RulerIcon,
@@ -18,6 +19,7 @@ import {
   TargetIcon,
   TimerIcon,
   TimerResetIcon,
+  Trash2Icon,
   UserRoundCogIcon,
   UserXIcon,
   type LucideIcon,
@@ -459,6 +461,8 @@ const EVENT_ICON: Partial<Record<TaskEventKind, LucideIcon>> = {
   REMAINING_CHANGED: TimerResetIcon,
   LINK_ADDED: GitBranchIcon,
   LINK_REMOVED: GitBranchIcon,
+  ATTACHMENT_ADDED: PaperclipIcon,
+  ATTACHMENT_REMOVED: Trash2Icon,
   COMMENTED: MessageSquareIcon,
   WORK_LOGGED: TimerIcon,
 };
@@ -467,6 +471,8 @@ const EVENT_ICON: Partial<Record<TaskEventKind, LucideIcon>> = {
 function useEventAction() {
   const t = useTranslations("ProjectWork");
   return (event: TaskEvent) => {
+    if (event.kind === "ATTACHMENT_ADDED") return t("event.ATTACHMENT_ADDED", { to: event.to ?? "—" });
+    if (event.kind === "ATTACHMENT_REMOVED") return t("event.ATTACHMENT_REMOVED", { from: event.from ?? "—" });
     const status = (value: string | null) =>
       value && value in STATUS_LABEL_KEYS ? t(`status.${value as keyof typeof STATUS_LABEL_KEYS}`) : (value ?? "—");
     const useStatus = event.kind === "STATUS_CHANGED";

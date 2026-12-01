@@ -63,10 +63,30 @@ export type TaskEventKind =
   | "SPRINT_CHANGED"
   | "LINK_ADDED"
   | "LINK_REMOVED"
+  | "ATTACHMENT_ADDED"
+  | "ATTACHMENT_REMOVED"
   | "COMMENTED"
   | "WORK_LOGGED";
 
 export type Person = { id: string; employeeCode: string | null; fullName: string };
+
+export type TaskAttachment = {
+  id: string;
+  fileId: string;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  uploadedBy: { id: string; employeeCode: string; fullName: string } | null;
+  createdAt: string;
+  url: string | null;
+};
+
+export type TaskAttachmentList = {
+  canManage: boolean;
+  maxFiles: number;
+  maxSizeBytes: number;
+  items: TaskAttachment[];
+};
 
 export type TaskCard = {
   id: string;

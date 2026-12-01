@@ -29,6 +29,7 @@ import {
   getSprints,
   getSuggestions,
   getTask,
+  getTaskAttachments,
   getTasks,
   getWorkCategories,
   getWorklogs,
@@ -45,6 +46,26 @@ const INSIGHT_POLL_MS = 5_000;
 
 // Cùng gốc "projects" với hooks.ts để thao tác ghi làm mới cả hai phần.
 const key = (...parts: unknown[]) => ["projects", "work", ...parts];
+
+export const taskAttachmentsKey = (id: string) => key("attachments", id);
+
+export const useTaskAttachments = (id: string) =>
+  useQuery({
+    queryKey: taskAttachmentsKey(id),
+    queryFn: ({ signal }) => getTaskAttachments(id, signal),
+    // Signed attachment URLs last ten minutes.
+    refetchInterval: 8 * 60_000,
+    retry: false,
+  });
+
+export function useRefreshTaskActivity(taskId: string, projectId: string) {
+  const queryClient = useQueryClient();
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: key("events", taskId) }),
+      queryClient.invalidateQueries({ queryKey: key("overview", projectId) }),
+    ]);
+}
 
 /** enabled = false khi người xem không được xem tổng quan (băng đầu trang gọi chung query này với tab Tổng quan). */
 export const useOverview = (projectId: string, enabled = true) =>
@@ -162,6 +183,13 @@ const ERROR_KEYS: readonly string[] = [
   "PROJECT_MEMBER_INVALID",
   "PROJECT_HAS_OPEN_TASKS",
   "TASK_NOT_FOUND",
+  "TASK_ATTACHMENT_LIMIT",
+  "TASK_ATTACHMENT_DUPLICATE",
+  "TASK_ATTACHMENT_INVALID",
+  "TASK_ATTACHMENT_NOT_FOUND",
+  "FILE_TOO_LARGE",
+  "FILE_TYPE_NOT_ALLOWED",
+  "STORAGE_UNAVAILABLE",
   "TASK_INVALID_PARENT",
   "TASK_INVALID_DATES",
   "WORK_CATEGORY_NOT_FOUND",

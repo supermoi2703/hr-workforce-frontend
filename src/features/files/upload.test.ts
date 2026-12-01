@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { completeUpload, createUploadUrl, putToStorage } from "./api";
+import { completeUpload, createUploadUrl, putToStorage } from "@/lib/files/api";
 import { formatFileSize } from "./format";
 import { FileValidationError, uploadFile, validateFile } from "./upload";
 
-vi.mock("./api", () => ({
+vi.mock("@/lib/files/api", () => ({
   createUploadUrl: vi.fn(),
   putToStorage: vi.fn(),
   completeUpload: vi.fn(),
