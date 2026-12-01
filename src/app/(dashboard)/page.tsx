@@ -79,7 +79,7 @@ type QuickLinkKey = "leave" | "payslips" | "officeCalendar" | "employees";
 const QUICK_LINKS: { titleKey: QuickLinkKey; href: string; icon: LucideIcon; tone: DomainTone; access?: Access }[] = [
   { titleKey: "leave", href: "/leave", icon: FilePlus2Icon, tone: "leave" },
   { titleKey: "payslips", href: "/payslips", icon: ReceiptTextIcon, tone: "money" },
-  { titleKey: "officeCalendar", href: "/office-calendar", icon: CalendarClockIcon, tone: "time", access: { roles: ["ADMIN", "HR"] } },
+  { titleKey: "officeCalendar", href: "/office-calendar", icon: CalendarClockIcon, tone: "time" },
   { titleKey: "employees", href: "/employees", icon: UserSearchIcon, tone: "people", access: { roles: ["ADMIN", "HR", "MANAGER"] } },
 ];
 
