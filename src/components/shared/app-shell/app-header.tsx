@@ -42,6 +42,9 @@ function AppBreadcrumbs() {
   } else if (pathname === "/notifications") {
     // Mở từ chuông trên header.
     crumbs.push({ label: tShell("notifications") });
+  } else if (pathname === "/lab/policy-qa") {
+    // Mở từ nút hỏi đáp trên header.
+    crumbs.push({ label: tShell("policyQa") });
   }
 
   return (

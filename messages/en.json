@@ -26,7 +26,6 @@
       "people": "People",
       "timePay": "Time & pay",
       "organization": "Organization & workforce",
-      "aiLab": "AI assistant",
       "admin": "Administration",
       "dev": "Development"
     },
@@ -50,8 +49,6 @@
       "skills": "Skills",
       "projects": "Projects",
       "allocations": "Staff allocation",
-      "policyQa": "Policy Q&A",
-      "dataQa": "Data Q&A",
       "users": "Accounts",
       "roles": "Roles & permissions",
       "auditLog": "Audit log",
@@ -78,7 +75,8 @@
     "demoSignIn": "Demo sign-in",
     "myProfile": "My profile",
     "faceConsent": "Face data consent",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "policyQa": "Policy Q&A"
   },
   "Roles": {
     "ADMIN": "Admin",
@@ -2294,6 +2292,10 @@
     "hint": "Press Enter to send, Shift + Enter for a new line.",
     "ask": "Ask",
     "newConversation": "Start over",
+    "panel": {
+      "open": "Open policy Q&A",
+      "openFullPage": "Open full page"
+    },
     "searching": "Searching the policy documents…",
     "suggestionsTitle": "Try asking",
     "suggestions": {

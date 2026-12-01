@@ -1,6 +1,5 @@
 import {
   BadgeCheckIcon,
-  BrainCircuitIcon,
   BriefcaseBusinessIcon,
   CalendarClockIcon,
   CalendarCheck2Icon,
@@ -17,7 +16,6 @@ import {
   ListChecksIcon,
   TriangleAlertIcon,
   MegaphoneIcon,
-  MessageSquareTextIcon,
   NetworkIcon,
   PaletteIcon,
   ReceiptTextIcon,
@@ -129,15 +127,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: "projects", href: "/projects", icon: BriefcaseBusinessIcon, task: "3.1, 3.2" },
       { id: "myWork", href: "/my-work", icon: ListChecksIcon, task: "3.11" },
       { id: "allocations", href: "/allocations", icon: LayersIcon, task: "3.4" },
-    ],
-  },
-  {
-    id: "aiLab",
-    owner: "cuongvv",
-    collapsible: true,
-    items: [
-      { id: "policyQa", href: "/lab/policy-qa", icon: MessageSquareTextIcon, access: { permissions: ["ai:policy-qa"] }, task: "AI-2" },
-      { id: "dataQa", href: "/lab/data-qa", icon: BrainCircuitIcon, access: HR_ONLY, task: "AI-4", badge: "Lab" },
     ],
   },
   {

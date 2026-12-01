@@ -5,6 +5,9 @@ import { askPolicyQa, getPolicyQaStatus } from "./api";
 
 export const POLICY_QA_PERMISSION = "ai:policy-qa";
 
+/** Trang hỏi đáp đầy đủ. */
+export const POLICY_QA_PATH = "/lab/policy-qa";
+
 export const policyQaKeys = {
   status: ["policy-qa", "status"] as const,
 };
@@ -14,7 +17,7 @@ export function usePolicyQaStatus() {
   return useQuery({ queryKey: policyQaKeys.status, queryFn: getPolicyQaStatus, staleTime: 30_000 });
 }
 
-/** Mỗi câu hỏi là một lần gọi riêng; kết quả giữ ở state trang, không cache (câu trả lời có thể đổi theo cài đặt). */
+/** Mỗi câu hỏi là một lần gọi riêng; kết quả giữ ở `PolicyQaConversationProvider`, không cache (câu trả lời có thể đổi theo cài đặt). */
 export function useAskPolicyQa() {
   return useMutation({ mutationFn: askPolicyQa });
 }

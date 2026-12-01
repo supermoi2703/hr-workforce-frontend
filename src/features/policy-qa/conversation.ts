@@ -23,6 +23,39 @@ export function toHistory(entries: PolicyQaEntry[], turns: number = HISTORY_TURN
     .map((entry) => ({ question: entry.question, answer: entry.answer?.answer ?? "" }));
 }
 
+/** Hội thoại chỉ giữ trong bộ nhớ, gắn với người hỏi: đổi người dùng thì không thấy hội thoại cũ. */
+export type PolicyQaConversation = { ownerId: string | null; entries: PolicyQaEntry[] };
+
+export const EMPTY_CONVERSATION: PolicyQaConversation = { ownerId: null, entries: [] };
+
+export function entriesOf(conversation: PolicyQaConversation, userId: string | undefined): PolicyQaEntry[] {
+  return userId && conversation.ownerId === userId ? conversation.entries : EMPTY_CONVERSATION.entries;
+}
+
+/** Thêm một câu hỏi của `userId`; hội thoại của người khác bị bỏ. */
+export function addEntry(
+  conversation: PolicyQaConversation,
+  userId: string,
+  entry: PolicyQaEntry,
+): PolicyQaConversation {
+  return { ownerId: userId, entries: [...entriesOf(conversation, userId), entry] };
+}
+
+export function updateEntry(
+  conversation: PolicyQaConversation,
+  id: string,
+  patch: Partial<PolicyQaEntry>,
+): PolicyQaConversation {
+  return {
+    ...conversation,
+    entries: conversation.entries.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)),
+  };
+}
+
+export function removeEntry(conversation: PolicyQaConversation, id: string): PolicyQaConversation {
+  return { ...conversation, entries: conversation.entries.filter((entry) => entry.id !== id) };
+}
+
 /** "true"/"false" của tham số kiểu BOOLEAN; mọi giá trị khác giữ nguyên (số, giờ, khoảng thời gian ISO). */
 export function booleanOf(value: string): boolean | null {
   if (value === "true") return true;
