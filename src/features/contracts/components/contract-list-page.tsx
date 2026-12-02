@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { ChoiceSelect } from "@/components/shared/choice-select";
 import { createDataTableColumns, DataTable, useDataTableState } from "@/components/shared/data-table/data-table";
 import { PageHeader } from "@/components/shared/page-header";
+import { TableSkeleton } from "@/components/shared/skeletons";
 import { EmptyState } from "@/components/shared/states";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { formatDate } from "@/lib/format";
@@ -162,13 +163,17 @@ export function ContractListPage() {
         )}
       </div>
 
-      <DataTable
-        columns={columns}
-        query={query}
-        getRowId={(row) => row.id}
-        empty={<EmptyState title={t("List.empty")} />}
-        {...tableState.bind}
-      />
+      {query.isPending ? (
+        <TableSkeleton columns={columns.length} />
+      ) : (
+        <DataTable
+          columns={columns}
+          query={query}
+          getRowId={(row) => row.id}
+          empty={<EmptyState title={t("List.empty")} />}
+          {...tableState.bind}
+        />
+      )}
     </>
   );
 }

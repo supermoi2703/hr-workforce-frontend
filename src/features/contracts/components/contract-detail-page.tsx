@@ -24,7 +24,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DetailList, DetailRow } from "@/components/shared/detail-list";
-import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
+import { DetailSkeleton } from "@/components/shared/skeletons";
+import { EmptyState, ErrorState } from "@/components/shared/states";
 import { isApiError } from "@/lib/api/errors";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { formatDate } from "@/lib/format";
@@ -50,7 +51,7 @@ export function ContractDetailPage({ id }: { id: string }) {
     </Link>
   );
 
-  if (query.isPending) return <LoadingState />;
+  if (query.isPending) return <DetailSkeleton />;
   if (query.isError) {
     const notFound = isApiError(query.error) && (query.error.status === 404 || query.error.status === 400);
     return (

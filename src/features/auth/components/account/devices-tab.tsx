@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DeviceRow } from "@/components/shared/device-row";
-import { ErrorState, LoadingState } from "@/components/shared/states";
+import { ListSkeleton } from "@/components/shared/skeletons";
+import { ErrorState } from "@/components/shared/states";
 import { isApiError } from "@/lib/api/errors";
 import { useErrorMessage } from "@/lib/api/use-error-message";
 import { revokeSession } from "../../api";
@@ -41,7 +42,7 @@ export function DevicesTab() {
     onError: (error) => toast.error(errorMessage(error)),
   });
 
-  if (query.isPending) return <LoadingState />;
+  if (query.isPending) return <ListSkeleton rows={3} className="max-w-2xl" />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
 
   const sessions = [...query.data].sort((a, b) => Number(b.current) - Number(a.current));

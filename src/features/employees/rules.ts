@@ -1,4 +1,4 @@
-import type { EmployeeDetail, EmployeeStatus, OrgUnit, OrgUnits, TeamUnit } from "./types";
+import type { EmployeeDetail, EmployeeFilters, EmployeeStatus, OrgUnit, OrgUnits, TeamUnit } from "./types";
 
 // ===== Trạng thái =====
 
@@ -79,6 +79,49 @@ export type OrgLookup = {
 function index<T extends OrgUnit>(units: readonly T[] | undefined) {
   const map = new Map((units ?? []).map((unit) => [unit.id, unit]));
   return (id: string | null | undefined) => (id ? map.get(id) : undefined);
+}
+
+/** Thời gian làm việc của hồ sơ: chưa tới ngày vào / đang làm / đã nghỉ (tính tới ngày nghỉ). */
+export type Tenure = { kind: "future" | "working" | "ended"; years: number; months: number };
+
+/**
+ * Số năm và tháng tròn từ ngày vào làm tới `terminationDate` (đã nghỉ) hoặc `today`. Ba ngày đều dạng `yyyy-MM-dd`
+ * (so sánh theo chữ, không đổi ra Date nên không lệch múi giờ). Chưa tới ngày vào làm → `future`.
+ */
+export function tenureOf(hireDate: string, terminationDate: string | null, today: string): Tenure {
+  if (!terminationDate && hireDate > today) return { kind: "future", years: 0, months: 0 };
+  const end = terminationDate ?? today;
+  const [hireYear, hireMonth, hireDay] = hireDate.split("-").map(Number);
+  const [endYear, endMonth, endDay] = end.split("-").map(Number);
+  const total = Math.max(0, (endYear - hireYear) * 12 + (endMonth - hireMonth) - (endDay < hireDay ? 1 : 0));
+  return { kind: terminationDate ? "ended" : "working", years: Math.floor(total / 12), months: total % 12 };
+}
+
+/** Một bộ lọc đang bật, hiện thành chip có nút bỏ. */
+export type FilterChip = { key: Extract<keyof EmployeeFilters, string>; label: string };
+
+type ChipNames = {
+  office: (id: string) => string | undefined;
+  department: (id: string) => string | undefined;
+  team: (id: string) => string | undefined;
+  status: (status: EmployeeStatus) => string;
+};
+
+/**
+ * Các bộ lọc đang bật theo thứ tự trên thanh lọc. Đơn vị chưa tải xong tên (hoặc id không còn tồn tại) thì chưa hiện chip,
+ * để không lộ id; bộ lọc vẫn có hiệu lực và nút "Xóa bộ lọc" vẫn bỏ được.
+ */
+export function activeFilterChips(filters: EmployeeFilters, names: ChipNames): FilterChip[] {
+  const chips: FilterChip[] = [];
+  if (filters.keyword) chips.push({ key: "keyword", label: `"${filters.keyword}"` });
+  const named: [FilterChip["key"], string | undefined][] = [
+    ["officeId", filters.officeId && names.office(filters.officeId)],
+    ["departmentId", filters.departmentId && names.department(filters.departmentId)],
+    ["teamId", filters.teamId && names.team(filters.teamId)],
+  ];
+  for (const [key, label] of named) if (label) chips.push({ key, label });
+  if (filters.status) chips.push({ key: "status", label: names.status(filters.status) });
+  return chips;
 }
 
 /** id → đơn vị (kể cả đã ngừng dùng). Chưa tải xong thì mọi tra cứu trả undefined. */

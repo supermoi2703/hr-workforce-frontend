@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type Ref } from "react";
-import { AlertCircleIcon, InfoIcon, SendIcon } from "lucide-react";
+import { AlertCircleIcon, InfoIcon, MessageSquareTextIcon, SendIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { IconTile } from "@/components/shared/icon-tile";
 import { cn } from "@/lib/utils";
 import { isValidQuestion, MAX_QUESTION_LENGTH } from "../conversation";
 import { usePolicyQaConversation } from "../conversation-provider";
 import { usePolicyQaStatus } from "../hooks";
-import { AnswerCard, QuestionBubble } from "./answer-card";
+import { AnswerCard, AssistantAvatar, QuestionBubble } from "./answer-card";
 
 const SUGGESTIONS = ["leave", "remote", "lunch", "approval"] as const;
 
@@ -58,28 +59,40 @@ export function ChatConversation({ variant, inputRef }: ChatConversationProps) {
 
         <section className={cn("flex flex-col gap-4", !panel && "min-h-64")} aria-live="polite">
           {entries.length === 0 ? (
-            <div className="space-y-3 rounded-xl border border-dashed p-6">
-              <p className="text-sm font-medium">{t("suggestionsTitle")}</p>
-              <div className="flex flex-wrap gap-2">
-                {SUGGESTIONS.map((key) => (
-                  <Button
-                    key={key}
-                    variant="outline"
-                    size="sm"
-                    className="h-auto py-1.5 text-left whitespace-normal"
-                    disabled={disabled}
-                    onClick={() => submit(t(`suggestions.${key}`))}
-                  >
-                    {t(`suggestions.${key}`)}
-                  </Button>
-                ))}
+            <div className="flex flex-col items-center gap-5 rounded-xl border bg-card px-4 py-8 text-center">
+              <IconTile icon={MessageSquareTextIcon} tone="project" className="size-12 rounded-xl [&>svg]:size-6" />
+              <div className="space-y-1">
+                <p className="font-heading text-base font-medium">{t("emptyTitle")}</p>
+                <p className="text-sm text-muted-foreground">{t("emptyDescription")}</p>
+              </div>
+              <div className="w-full space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">{t("suggestionsTitle")}</p>
+                {/* Bảng trượt hẹp: một cột; trang đầy đủ: hai cột. */}
+                <div className={cn("grid gap-2 text-left", !panel && "sm:grid-cols-2")}>
+                  {SUGGESTIONS.map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => submit(t(`suggestions.${key}`))}
+                      className="rounded-lg border bg-card px-3.5 py-3 text-sm transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+                    >
+                      {t(`suggestions.${key}`)}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           ) : (
             entries.map((entry) => (
               <div key={entry.id} className="space-y-2">
                 <QuestionBubble>{entry.question}</QuestionBubble>
-                <AnswerCard entry={entry} onRetry={retry} />
+                <div className="flex items-start gap-2.5">
+                  <AssistantAvatar />
+                  <div className="min-w-0 flex-1">
+                    <AnswerCard entry={entry} onRetry={retry} />
+                  </div>
+                </div>
               </div>
             ))
           )}

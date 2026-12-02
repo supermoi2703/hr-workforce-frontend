@@ -2,19 +2,21 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { PlusIcon, SearchIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createDataTableColumns, DataTable, useDataTableState } from "@/components/shared/data-table/data-table";
 import { PageHeader } from "@/components/shared/page-header";
+import { TableSkeleton } from "@/components/shared/skeletons";
 import { EmptyState } from "@/components/shared/states";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { formatDate } from "@/lib/format";
 import { useEmployeeFilters, useEmployees, useOrgUnits } from "../hooks";
-import { teamsOf } from "../rules";
+import { activeFilterChips, teamsOf } from "../rules";
 import { EMPLOYEE_STATUSES, type EmployeeListItem, type EmployeeStatus, type OrgUnit } from "../types";
 import { ChoiceSelect } from "@/components/shared/choice-select";
 import { EmployeeFormDialog } from "./employee-form-dialog";
@@ -29,6 +31,7 @@ export function EmployeeListPage() {
   const tStatus = useTranslations("Employees.statuses");
   const tLevel = useTranslations("Employees.levels");
   const { hasPermission } = useCurrentUser();
+  const router = useRouter();
   const org = useOrgUnits();
   const { filters, updateFilters } = useEmployeeFilters();
   const [createOpen, setCreateOpen] = useState(false);
@@ -76,6 +79,7 @@ export function EmployeeListPage() {
       }),
       col.accessor("employeeCode", {
         header: t("Columns.code"),
+        meta: { className: "hidden md:table-cell" },
         cell: (c) => <span className="font-mono text-xs tabular-nums">{c.getValue()}</span>,
       }),
       col.accessor("departmentId", {
@@ -112,10 +116,12 @@ export function EmployeeListPage() {
       }),
       col.accessor("hireDate", {
         header: t("Columns.hireDate"),
+        meta: { className: "hidden md:table-cell" },
         cell: (c) => <time dateTime={c.getValue()}>{formatDate(c.getValue())}</time>,
       }),
       col.accessor("hasAccount", {
         header: t("Columns.account"),
+        meta: { className: "hidden lg:table-cell" },
         enableSorting: false,
         cell: (c) =>
           c.getValue() ? (
@@ -131,6 +137,18 @@ export function EmployeeListPage() {
     (units ?? []).filter((unit) => unit.active).map((unit) => ({ value: unit.id, label: unit.name }));
   const statusChoices = EMPLOYEE_STATUSES.map((status) => ({ value: status, label: tStatus(status) }));
   const filtered = Boolean(filters.keyword || filters.officeId || filters.departmentId || filters.status);
+  const chips = activeFilterChips(filters, {
+    office: (id) => lookup.office(id)?.name,
+    department: (id) => lookup.department(id)?.name,
+    team: (id) => lookup.team(id)?.name,
+    status: (status) => tStatus(status),
+  });
+
+  function removeFilter(key: (typeof chips)[number]["key"]) {
+    if (key === "keyword") setKeyword("");
+    // Team phụ thuộc phòng: bỏ phòng thì bỏ cả team.
+    updateFilters(key === "departmentId" ? { departmentId: undefined, teamId: undefined } : { [key]: undefined });
+  }
 
   return (
     <>
@@ -207,13 +225,40 @@ export function EmployeeListPage() {
         )}
       </div>
 
-      <DataTable
-        columns={columns}
-        query={query}
-        getRowId={(row) => row.id}
-        empty={<EmptyState title={t("List.empty")} description={filtered ? undefined : t("List.emptyHint")} />}
-        {...tableState.bind}
-      />
+      {(chips.length > 0 || query.data) && (
+        <div className="flex flex-wrap items-center gap-2" aria-live="polite">
+          {query.data && (
+            <span className="text-sm text-muted-foreground tabular-nums">
+              {t("List.count", { count: query.data.totalElements })}
+            </span>
+          )}
+          {chips.map((chip) => (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={() => removeFilter(chip.key)}
+              aria-label={t("Filters.remove", { label: chip.label })}
+              className="inline-flex h-6 max-w-56 items-center gap-1 rounded-full border bg-card pr-1.5 pl-2.5 text-xs transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <span className="truncate">{chip.label}</span>
+              <XIcon className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {query.isPending ? (
+        <TableSkeleton columns={columns.length} />
+      ) : (
+        <DataTable
+          columns={columns}
+          query={query}
+          getRowId={(row) => row.id}
+          onRowClick={(row) => router.push(`/employees/${row.id}`)}
+          empty={<EmptyState title={t("List.empty")} description={filtered ? undefined : t("List.emptyHint")} />}
+          {...tableState.bind}
+        />
+      )}
 
       {hasPermission("employee:manage") && <EmployeeFormDialog open={createOpen} onOpenChange={setCreateOpen} />}
     </>

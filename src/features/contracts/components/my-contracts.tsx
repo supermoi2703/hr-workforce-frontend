@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
+import { ListSkeleton } from "@/components/shared/skeletons";
+import { EmptyState, ErrorState } from "@/components/shared/states";
 import { formatDate } from "@/lib/format";
 import { useMyContracts } from "../hooks";
 import { ContractStateBadge } from "./contract-state-badge";
@@ -13,7 +14,7 @@ export function MyContracts() {
   const tType = useTranslations("Contracts.types");
   const query = useMyContracts(true);
 
-  if (query.isPending) return <LoadingState />;
+  if (query.isPending) return <ListSkeleton />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
   if (query.data.length === 0) return <EmptyState title={t("empty")} className="border border-dashed" />;
 

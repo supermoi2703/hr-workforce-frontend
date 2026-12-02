@@ -658,6 +658,7 @@
       "title": "Nhật ký hệ thống",
       "description": "Đăng nhập, thay đổi tài khoản và thao tác quản trị. Sự kiện đăng nhập được giữ 180 ngày, các sự kiện khác 365 ngày.",
       "empty": "Không có mục nào khớp bộ lọc",
+      "count": "{count} bản ghi",
       "system": "Hệ thống"
     },
     "Filters": {
@@ -926,7 +927,13 @@
     "Showcase": {
       "title": "Mọi công việc nhân sự ở một nơi",
       "description": "Chấm công, nghỉ phép, lương và dự án của mọi nhân viên trong một hệ thống.",
-      "approved": "Đã duyệt"
+      "goTo": "Xem ảnh {n}",
+      "slides": {
+        "attendance": "Chấm công",
+        "leave": "Nghỉ phép",
+        "approval": "Phê duyệt",
+        "projects": "Dự án"
+      }
     }
   },
   "Attendance": {
@@ -1831,7 +1838,11 @@
         "all": "Chưa ai trong phạm vi dữ liệu của bạn gửi đơn.",
         "filtered": "Không có đơn nào khớp bộ lọc."
       },
-      "subject": "Cho {name}"
+      "subject": "Cho {name}",
+      "sentAgo": "Gửi {time}",
+      "approve": "Duyệt",
+      "reject": "Từ chối",
+      "review": "Xem để duyệt"
     },
     "Tabs": {
       "inbox": "Chờ tôi duyệt",
@@ -1852,7 +1863,8 @@
       "requester": "Người gửi",
       "step": "Bước hiện tại",
       "status": "Trạng thái",
-      "submittedAt": "Gửi lúc"
+      "submittedAt": "Gửi lúc",
+      "actions": "Thao tác"
     },
     "Detail": {
       "metaTitle": "Chi tiết đơn",
@@ -2369,6 +2381,9 @@
     },
     "searching": "Đang tìm trong tài liệu chính sách…",
     "suggestionsTitle": "Thử hỏi",
+    "emptyTitle": "Bạn cần biết quy định nào?",
+    "emptyDescription": "Trợ lý chỉ trả lời dựa trên tài liệu chính sách của công ty và luôn ghi rõ nguồn.",
+    "assistant": "Trợ lý chính sách",
     "suggestions": {
       "leave": "Nhân viên được bao nhiêu ngày phép năm?",
       "remote": "Một tuần được WFH tối đa mấy ngày?",
@@ -2764,7 +2779,8 @@
       "description": "Hồ sơ nhân viên trong phạm vi dữ liệu của bạn. Nhân sự văn phòng thấy văn phòng mình, quản lý thấy đội của mình.",
       "create": "Thêm nhân viên",
       "empty": "Không có nhân viên nào khớp bộ lọc",
-      "emptyHint": "Hồ sơ bạn được xem sẽ hiện ở đây."
+      "emptyHint": "Hồ sơ bạn được xem sẽ hiện ở đây.",
+      "count": "{count} nhân viên"
     },
     "Filters": {
       "search": "Tìm theo tên hoặc mã nhân viên",
@@ -2776,7 +2792,8 @@
       "allTeams": "Mọi team",
       "status": "Trạng thái",
       "allStatuses": "Mọi trạng thái",
-      "clear": "Xóa bộ lọc"
+      "clear": "Xóa bộ lọc",
+      "remove": "Bỏ lọc {label}"
     },
     "Columns": {
       "employee": "Nhân viên",
@@ -2864,7 +2881,19 @@
       "noTeam": "Không thuộc team",
       "noManager": "Chưa có quản lý",
       "noAccount": "Chưa có tài khoản",
-      "notProvided": "Chưa khai"
+      "notProvided": "Chưa khai",
+      "sections": {
+        "work": "Công việc",
+        "organization": "Tổ chức"
+      },
+      "tenure": {
+        "years": "{count} năm",
+        "months": "{count} tháng",
+        "lessThanMonth": "dưới 1 tháng",
+        "working": "Làm việc {duration}",
+        "future": "Bắt đầu từ {date}",
+        "ended": "Đã nghỉ từ {date}"
+      }
     },
     "Status": {
       "title": "Đổi trạng thái",

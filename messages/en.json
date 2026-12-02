@@ -658,6 +658,7 @@
       "title": "Audit log",
       "description": "Sign-ins, account changes and administration actions. Sign-in events are kept for 180 days, other events for 365 days.",
       "empty": "No entries match your filters",
+      "count": "{count, plural, one {# entry} other {# entries}}",
       "system": "System"
     },
     "Filters": {
@@ -926,7 +927,13 @@
     "Showcase": {
       "title": "All your HR work in one place",
       "description": "Attendance, leave, payroll and projects for every employee, in a single system.",
-      "approved": "Approved"
+      "goTo": "Show image {n}",
+      "slides": {
+        "attendance": "Attendance",
+        "leave": "Leave",
+        "approval": "Approvals",
+        "projects": "Projects"
+      }
     }
   },
   "Attendance": {
@@ -1831,7 +1838,11 @@
         "all": "No one in your data scope has sent a request yet.",
         "filtered": "No request matches these filters."
       },
-      "subject": "For {name}"
+      "subject": "For {name}",
+      "sentAgo": "Sent {time}",
+      "approve": "Approve",
+      "reject": "Reject",
+      "review": "Review"
     },
     "Tabs": {
       "inbox": "Waiting for me",
@@ -1852,7 +1863,8 @@
       "requester": "Sent by",
       "step": "Current step",
       "status": "Status",
-      "submittedAt": "Sent"
+      "submittedAt": "Sent",
+      "actions": "Actions"
     },
     "Detail": {
       "metaTitle": "Request details",
@@ -2369,6 +2381,9 @@
     },
     "searching": "Searching the policy documents…",
     "suggestionsTitle": "Try asking",
+    "emptyTitle": "Which policy do you need?",
+    "emptyDescription": "The assistant answers only from the company's policy documents and always cites its sources.",
+    "assistant": "Policy assistant",
     "suggestions": {
       "leave": "How many days of annual leave does an employee get?",
       "remote": "How many days a week can I work from home?",
@@ -2764,7 +2779,8 @@
       "description": "Employee profiles in your data scope. Office HR sees their own office, managers see their team.",
       "create": "Add employee",
       "empty": "No employees match your filters",
-      "emptyHint": "Profiles you can see will appear here."
+      "emptyHint": "Profiles you can see will appear here.",
+      "count": "{count, plural, one {# employee} other {# employees}}"
     },
     "Filters": {
       "search": "Search by name or employee code",
@@ -2776,7 +2792,8 @@
       "allTeams": "All teams",
       "status": "Status",
       "allStatuses": "All statuses",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "remove": "Remove filter {label}"
     },
     "Columns": {
       "employee": "Employee",
@@ -2864,7 +2881,19 @@
       "noTeam": "No team",
       "noManager": "No manager",
       "noAccount": "No account yet",
-      "notProvided": "Not provided"
+      "notProvided": "Not provided",
+      "sections": {
+        "work": "Work",
+        "organization": "Organization"
+      },
+      "tenure": {
+        "years": "{count, plural, one {# year} other {# years}}",
+        "months": "{count, plural, one {# month} other {# months}}",
+        "lessThanMonth": "under 1 month",
+        "working": "With the company {duration}",
+        "future": "Starts on {date}",
+        "ended": "Left on {date}"
+      }
     },
     "Status": {
       "title": "Change status",

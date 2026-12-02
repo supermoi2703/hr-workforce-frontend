@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PageHeader } from "@/components/shared/page-header";
-import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
+import { ListSkeleton } from "@/components/shared/skeletons";
+import { EmptyState, ErrorState } from "@/components/shared/states";
 import { useFormatPolicyValue, usePolicies, usePolicyLabels } from "../hooks";
 import { effectiveValueType, groupByModule } from "../values";
 
@@ -37,7 +38,7 @@ export function PolicyListPage({ actions }: { actions?: ReactNode }) {
       <PageHeader title={t("List.title")} description={t("List.description")} actions={actions} />
 
       {policies.isPending ? (
-        <LoadingState />
+        <ListSkeleton rows={6} />
       ) : policies.isError ? (
         <ErrorState error={policies.error} onRetry={() => policies.refetch()} />
       ) : (

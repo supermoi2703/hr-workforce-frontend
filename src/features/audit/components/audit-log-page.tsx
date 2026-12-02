@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import { createDataTableColumns, DataTable, useDataTableState } from "@/components/shared/data-table/data-table";
 import { PageHeader } from "@/components/shared/page-header";
+import { TableSkeleton } from "@/components/shared/skeletons";
 import { EmptyState } from "@/components/shared/states";
 import { formatDateTime } from "@/lib/format";
 import { hasActiveFilters } from "../filters";
@@ -29,6 +30,7 @@ import {
   type AuditOutcome,
 } from "../types";
 import { AuditLogSheet } from "./audit-log-sheet";
+import { CategoryTile } from "./category-tile";
 import { DateRangeFilter } from "./date-range-filter";
 
 /** Giá trị "không lọc" của Select (Select không nhận chuỗi rỗng làm một lựa chọn). */
@@ -79,10 +81,13 @@ export function AuditLogPage() {
         cell: (c) => {
           const category = c.row.original.category;
           return (
-            <span className="flex flex-col">
-              <span>{actionLabel(c.getValue())}</span>
-              <span className="text-xs text-muted-foreground">
-                {t.has(`categories.${category}` as never) ? t(`categories.${category}` as never) : category}
+            <span className="flex min-w-0 items-center gap-2.5">
+              <CategoryTile category={category} />
+              <span className="flex min-w-0 flex-col">
+                <span>{actionLabel(c.getValue())}</span>
+                <span className="text-xs text-muted-foreground">
+                  {t.has(`categories.${category}` as never) ? t(`categories.${category}` as never) : category}
+                </span>
               </span>
             </span>
           );
@@ -122,6 +127,7 @@ export function AuditLogPage() {
       }),
       col.accessor("target", {
         header: t("Columns.target"),
+        meta: { className: "hidden md:table-cell" },
         cell: (c) => {
           const target = c.getValue();
           if (!target) return <span className="text-muted-foreground">—</span>;
@@ -143,6 +149,7 @@ export function AuditLogPage() {
       }),
       col.accessor("ipAddress", {
         header: t("Columns.ip"),
+        meta: { className: "hidden lg:table-cell" },
         cell: (c) => <span className="whitespace-nowrap">{c.getValue() ?? "—"}</span>,
       }),
     ]);
@@ -235,14 +242,26 @@ export function AuditLogPage() {
         )}
       </div>
 
-      <DataTable
-        columns={columns}
-        query={query}
-        getRowId={(row) => row.id}
-        pagination={tableState.pagination}
-        onPaginationChange={tableState.bind.onPaginationChange}
-        empty={<EmptyState title={t("List.empty")} />}
-      />
+      {query.data && (
+        <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
+          {t("List.count", { count: query.data.totalElements })}
+        </p>
+      )}
+
+      {query.isPending ? (
+        <TableSkeleton columns={columns.length} />
+      ) : (
+        <DataTable
+          columns={columns}
+          query={query}
+          getRowId={(row) => row.id}
+          // Bấm cả dòng mở chi tiết; nút ở ô thời gian vẫn có cho người dùng bàn phím.
+          onRowClick={setSelected}
+          pagination={tableState.pagination}
+          onPaginationChange={tableState.bind.onPaginationChange}
+          empty={<EmptyState title={t("List.empty")} />}
+        />
+      )}
 
       <AuditLogSheet entry={selected} onClose={() => setSelected(null)} />
     </>

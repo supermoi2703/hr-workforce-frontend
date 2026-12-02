@@ -16,15 +16,19 @@ export function ProfileTab() {
   if (!user) return null;
 
   return (
-    <div className="max-w-2xl space-y-3">
-      <AvatarField />
+    <div className="max-w-2xl space-y-4">
+      {/* Khối đầu: ảnh cùng tên và email, để thấy ngay đây là tài khoản của ai. */}
+      <div className="rounded-xl border bg-card p-5">
+        <AvatarField
+          heading={
+            <div className="min-w-0">
+              <p className="truncate font-heading text-lg font-semibold tracking-tight">{user.displayName}</p>
+              <p className="truncate text-sm break-all text-muted-foreground">{user.email}</p>
+            </div>
+          }
+        />
+      </div>
       <DetailList>
-        <DetailRow label={t("name")}>
-          <span className="truncate font-medium">{user.displayName}</span>
-        </DetailRow>
-        <DetailRow label={t("email")}>
-          <span className="break-all">{user.email}</span>
-        </DetailRow>
         <DetailRow label={t("roles")}>
           <span className="flex flex-wrap gap-1.5">
             {user.roles.map((role) => (

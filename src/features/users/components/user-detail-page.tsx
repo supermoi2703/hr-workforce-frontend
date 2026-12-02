@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { DetailList, DetailRow } from "@/components/shared/detail-list";
 import { RequireAccess } from "@/components/shared/require-access";
-import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
+import { DetailSkeleton } from "@/components/shared/skeletons";
+import { EmptyState, ErrorState } from "@/components/shared/states";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { UserStatusBadge } from "@/components/shared/user-status-badge";
 import { isApiError } from "@/lib/api/errors";
@@ -35,7 +36,7 @@ export function UserDetailPage({ id }: { id: string }) {
     </Link>
   );
 
-  if (query.isPending) return <LoadingState />;
+  if (query.isPending) return <DetailSkeleton />;
   if (query.isError) {
     // id sai định dạng (400) hoặc không tồn tại (404): báo "không tìm thấy" thay vì lỗi chung.
     const notFound = isApiError(query.error) && (query.error.status === 404 || query.error.status === 400);

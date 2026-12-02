@@ -8,7 +8,8 @@ import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
+import { DetailSkeleton } from "@/components/shared/skeletons";
+import { EmptyState, ErrorState } from "@/components/shared/states";
 import { isApiError } from "@/lib/api/errors";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { getUserError } from "../../error-messages";
@@ -38,7 +39,7 @@ export function RoleDetailPage({ code }: { code: string }) {
     </Link>
   );
 
-  if (role.isPending || permissions.isPending) return <LoadingState />;
+  if (role.isPending || permissions.isPending) return <DetailSkeleton />;
   if (role.isError || permissions.isError) {
     const error = role.error ?? permissions.error;
     const notFound = isApiError(role.error) && role.error.status === 404;

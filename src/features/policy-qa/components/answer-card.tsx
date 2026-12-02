@@ -1,12 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircleIcon, ChevronDownIcon, ChevronUpIcon, FileTextIcon, RefreshCwIcon } from "lucide-react";
+import {
+  AlertCircleIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  FileTextIcon,
+  RefreshCwIcon,
+  SparklesIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { IconTile } from "@/components/shared/icon-tile";
 import { MarkdownContent } from "@/features/announcements/components/markdown-content";
 import { formatDate } from "@/lib/format";
 import { getPolicyQaError } from "../error-messages";
@@ -30,6 +37,31 @@ export function QuestionBubble({ children }: { children: string }) {
   );
 }
 
+/** Ô icon của trợ lý, đứng bên trái mỗi câu trả lời để phân biệt với câu hỏi của người dùng. */
+export function AssistantAvatar() {
+  const t = useTranslations("PolicyQa");
+  return (
+    <span role="img" aria-label={t("assistant")} className="mt-0.5 shrink-0">
+      <IconTile icon={SparklesIcon} tone="project" className="size-8 rounded-full" />
+    </span>
+  );
+}
+
+/** Ba chấm nhấp nháy lệch pha: trợ lý đang tìm. Hiệu ứng tự tắt khi hệ điều hành bật "giảm chuyển động". */
+function TypingDots() {
+  return (
+    <span className="inline-flex items-center gap-1" aria-hidden>
+      {[0, 1, 2].map((dot) => (
+        <span
+          key={dot}
+          className="size-1.5 animate-pulse rounded-full bg-muted-foreground"
+          style={{ animationDelay: `${dot * 200}ms` }}
+        />
+      ))}
+    </span>
+  );
+}
+
 /** Câu trả lời của trợ lý theo trạng thái của một mục: đang tìm, đã trả lời / không có quy định, hoặc lỗi. */
 export function AnswerCard({ entry, onRetry }: { entry: PolicyQaEntry; onRetry: (entry: PolicyQaEntry) => void }) {
   const t = useTranslations("PolicyQa");
@@ -43,7 +75,7 @@ export function AnswerCard({ entry, onRetry }: { entry: PolicyQaEntry; onRetry: 
         className="flex items-center gap-2 rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground"
         role="status"
       >
-        <Spinner className="size-4" />
+        <TypingDots />
         {t("searching")}
       </div>
     );
