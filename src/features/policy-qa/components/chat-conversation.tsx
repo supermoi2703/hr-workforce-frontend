@@ -1,35 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState, type Ref } from "react";
-import {
-  AlertCircleIcon,
-  ClipboardCheckIcon,
-  ClockIcon,
-  HouseIcon,
-  InfoIcon,
-  MessageSquareTextIcon,
-  SendIcon,
-  TreePalmIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { AlertCircleIcon, InfoIcon, MessageSquareTextIcon, SendIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { IconTile, type DomainTone } from "@/components/shared/icon-tile";
+import { IconTile } from "@/components/shared/icon-tile";
 import { cn } from "@/lib/utils";
 import { isValidQuestion, MAX_QUESTION_LENGTH } from "../conversation";
 import { usePolicyQaConversation } from "../conversation-provider";
 import { usePolicyQaStatus } from "../hooks";
 import { AnswerCard, AssistantAvatar, QuestionBubble } from "./answer-card";
 
-/** Câu hỏi gợi ý: icon và màu theo chủ đề (nghỉ phép, WFH, giờ làm, duyệt đơn). */
-const SUGGESTIONS: { key: "leave" | "remote" | "lunch" | "approval"; icon: LucideIcon; tone: DomainTone }[] = [
-  { key: "leave", icon: TreePalmIcon, tone: "leave" },
-  { key: "remote", icon: HouseIcon, tone: "leave" },
-  { key: "lunch", icon: ClockIcon, tone: "time" },
-  { key: "approval", icon: ClipboardCheckIcon, tone: "approval" },
-];
+const SUGGESTIONS = ["leave", "remote", "lunch", "approval"] as const;
 
 type ChatConversationProps = {
   /** "page": cuộn cùng trang, ô nhập dính đáy. "panel": vùng tin nhắn cuộn riêng trong bảng trượt. */
@@ -85,16 +69,15 @@ export function ChatConversation({ variant, inputRef }: ChatConversationProps) {
                 <p className="text-xs font-medium text-muted-foreground">{t("suggestionsTitle")}</p>
                 {/* Bảng trượt hẹp: một cột; trang đầy đủ: hai cột. */}
                 <div className={cn("grid gap-2 text-left", !panel && "sm:grid-cols-2")}>
-                  {SUGGESTIONS.map(({ key, icon, tone }) => (
+                  {SUGGESTIONS.map((key) => (
                     <button
                       key={key}
                       type="button"
                       disabled={disabled}
                       onClick={() => submit(t(`suggestions.${key}`))}
-                      className="flex items-center gap-3 rounded-lg border bg-card p-3 text-sm transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+                      className="rounded-lg border bg-card px-3.5 py-3 text-sm transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
                     >
-                      <IconTile icon={icon} tone={tone} className="size-8" />
-                      <span>{t(`suggestions.${key}`)}</span>
+                      {t(`suggestions.${key}`)}
                     </button>
                   ))}
                 </div>
