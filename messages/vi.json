@@ -74,6 +74,12 @@
       "admin": "Quản trị",
       "dev": "Phát triển"
     },
+    "folders": {
+      "workdays": "Ngày công",
+      "leaveOvertime": "Nghỉ & làm thêm",
+      "kpi": "KPI",
+      "pay": "Lương"
+    },
     "items": {
       "performanceRates": "Mức lương hiệu suất",
       "home": "Trang chủ",

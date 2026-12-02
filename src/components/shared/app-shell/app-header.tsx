@@ -28,6 +28,8 @@ function AppBreadcrumbs() {
   const crumbs: { label: string; href?: string }[] = [];
   if (match && match.item.href !== "/") {
     crumbs.push({ label: t(`groups.${match.group.id}`) });
+    // Mục nằm trong mục cha xổ xuống: thêm tên mục cha, vd Công & Lương › Ngày công › Bảng công.
+    if (match.item.folder) crumbs.push({ label: t(`folders.${match.item.folder}`) });
     crumbs.push({
       label: t(`items.${match.item.id}`),
       href: match.item.href !== pathname ? match.item.href : undefined,

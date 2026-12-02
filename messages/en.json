@@ -74,6 +74,12 @@
       "admin": "Administration",
       "dev": "Development"
     },
+    "folders": {
+      "workdays": "Time & attendance",
+      "leaveOvertime": "Leave & overtime",
+      "kpi": "KPI",
+      "pay": "Pay"
+    },
     "items": {
       "performanceRates": "Performance pay rates",
       "home": "Home",
