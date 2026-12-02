@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
       { source: "/api/:path*", destination: `${backendUrl}/api/:path*` },
       // Nút "Continue with Google": bắt đầu luồng OAuth2 của backend (Spring tự chuyển sang Google).
       { source: "/oauth2/:path*", destination: `${backendUrl}/oauth2/:path*` },
+      // Google trả về đây (redirect URI theo domain FE); backend đổi code lấy phiên rồi chuyển về trang của FE.
+      { source: "/login/oauth2/:path*", destination: `${backendUrl}/login/oauth2/:path*` },
       { source: "/actuator/health", destination: `${backendUrl}/actuator/health` },
     ];
   },
