@@ -927,7 +927,13 @@
     "Showcase": {
       "title": "Mọi công việc nhân sự ở một nơi",
       "description": "Chấm công, nghỉ phép, lương và dự án của mọi nhân viên trong một hệ thống.",
-      "approved": "Đã duyệt"
+      "goTo": "Xem ảnh {n}",
+      "slides": {
+        "attendance": "Chấm công",
+        "leave": "Nghỉ phép",
+        "approval": "Phê duyệt",
+        "projects": "Dự án"
+      }
     }
   },
   "Attendance": {

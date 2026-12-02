@@ -927,7 +927,13 @@
     "Showcase": {
       "title": "All your HR work in one place",
       "description": "Attendance, leave, payroll and projects for every employee, in a single system.",
-      "approved": "Approved"
+      "goTo": "Show image {n}",
+      "slides": {
+        "attendance": "Attendance",
+        "leave": "Leave",
+        "approval": "Approvals",
+        "projects": "Projects"
+      }
     }
   },
   "Attendance": {
