@@ -20,7 +20,8 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { PageHeader } from "@/components/shared/page-header";
-import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
+import { DetailSkeleton } from "@/components/shared/skeletons";
+import { EmptyState, ErrorState } from "@/components/shared/states";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { applyServerFieldErrors } from "@/lib/forms";
 import { todayIsoDate } from "@/lib/format";
@@ -54,7 +55,7 @@ export function MyProfilePage({ contracts }: { contracts?: ReactNode }) {
       />
     );
   } else if (query.isPending) {
-    content = <LoadingState />;
+    content = <DetailSkeleton />;
   } else if (query.isError) {
     content = <ErrorState error={query.error} onRetry={() => query.refetch()} />;
   } else {

@@ -6,6 +6,7 @@ import { getApprovalError, isStaleApprovalError } from "./error-messages";
 import { filtersFromSearchParams, filtersToSearchParams } from "./filters";
 import {
   buildNameIndex,
+  canQuickDecide,
   getApprovalActions,
   idList,
   parseTitle,
@@ -13,6 +14,7 @@ import {
   reassignedAway,
   sourceLink,
   subjectOf,
+  toneOf,
 } from "./rules";
 import { commentSchema } from "./schemas";
 import {
@@ -236,5 +238,28 @@ describe("getApprovalError", () => {
 describe("bản dịch", () => {
   it("mọi loại yêu cầu đều có nhãn", () => {
     for (const type of APPROVAL_TYPES) expect(en.Approvals.types).toHaveProperty(type);
+  });
+});
+
+describe("nhóm màu và duyệt nhanh theo loại đơn", () => {
+  it("mọi loại đơn đều có nhóm màu, loại lạ dùng màu xám", () => {
+    for (const type of APPROVAL_TYPES) expect(toneOf(type)).not.toBe("neutral");
+    expect(toneOf("LOAI_MOI")).toBe("neutral");
+  });
+
+  it("đơn nghỉ và WFH cùng nhóm, lương thuộc nhóm tiền", () => {
+    expect(toneOf("LEAVE")).toBe(toneOf("WFH"));
+    expect(toneOf("PAYROLL_APPROVAL")).toBe("money");
+    expect(toneOf("SALARY_ADJUSTMENT")).toBe("money");
+  });
+
+  it("chỉ đơn thường được Duyệt / Từ chối ngay trên danh sách", () => {
+    for (const type of ["LEAVE", "LEAVE_CANCEL", "WFH", "WFH_CANCEL", "SHIFT_CHANGE", "ATTENDANCE_EXPLANATION", "OVERTIME"]) {
+      expect(canQuickDecide(type)).toBe(true);
+    }
+    // Lương, điều chỉnh lương, điều chuyển, phân bổ phải mở trang chi tiết; loại lạ cũng vậy
+    for (const type of ["PAYROLL_APPROVAL", "SALARY_ADJUSTMENT", "TRANSFER", "ALLOCATION", "LOAI_MOI"]) {
+      expect(canQuickDecide(type)).toBe(false);
+    }
   });
 });

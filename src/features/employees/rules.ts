@@ -1,4 +1,4 @@
-import type { EmployeeDetail, EmployeeStatus, OrgUnit, OrgUnits, TeamUnit } from "./types";
+import type { EmployeeDetail, EmployeeFilters, EmployeeStatus, OrgUnit, OrgUnits, TeamUnit } from "./types";
 
 // ===== Trạng thái =====
 
@@ -79,6 +79,33 @@ export type OrgLookup = {
 function index<T extends OrgUnit>(units: readonly T[] | undefined) {
   const map = new Map((units ?? []).map((unit) => [unit.id, unit]));
   return (id: string | null | undefined) => (id ? map.get(id) : undefined);
+}
+
+/** Một bộ lọc đang bật, hiện thành chip có nút bỏ. */
+export type FilterChip = { key: Extract<keyof EmployeeFilters, string>; label: string };
+
+type ChipNames = {
+  office: (id: string) => string | undefined;
+  department: (id: string) => string | undefined;
+  team: (id: string) => string | undefined;
+  status: (status: EmployeeStatus) => string;
+};
+
+/**
+ * Các bộ lọc đang bật theo thứ tự trên thanh lọc. Đơn vị chưa tải xong tên (hoặc id không còn tồn tại) thì chưa hiện chip,
+ * để không lộ id; bộ lọc vẫn có hiệu lực và nút "Xóa bộ lọc" vẫn bỏ được.
+ */
+export function activeFilterChips(filters: EmployeeFilters, names: ChipNames): FilterChip[] {
+  const chips: FilterChip[] = [];
+  if (filters.keyword) chips.push({ key: "keyword", label: `"${filters.keyword}"` });
+  const named: [FilterChip["key"], string | undefined][] = [
+    ["officeId", filters.officeId && names.office(filters.officeId)],
+    ["departmentId", filters.departmentId && names.department(filters.departmentId)],
+    ["teamId", filters.teamId && names.team(filters.teamId)],
+  ];
+  for (const [key, label] of named) if (label) chips.push({ key, label });
+  if (filters.status) chips.push({ key: "status", label: names.status(filters.status) });
+  return chips;
 }
 
 /** id → đơn vị (kể cả đã ngừng dùng). Chưa tải xong thì mọi tra cứu trả undefined. */

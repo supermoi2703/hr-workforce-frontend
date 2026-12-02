@@ -9,7 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DetailList, DetailRow } from "@/components/shared/detail-list";
-import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
+import { DetailSkeleton } from "@/components/shared/skeletons";
+import { EmptyState, ErrorState } from "@/components/shared/states";
 import { isApiError } from "@/lib/api/errors";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { formatDate, formatNumber, todayIsoDate } from "@/lib/format";
@@ -45,7 +46,7 @@ export function PolicyDetailPage({ policyKey }: { policyKey: string }) {
     </Link>
   );
 
-  if (query.isPending) return <LoadingState />;
+  if (query.isPending) return <DetailSkeleton />;
   if (query.isError) {
     const notFound = isApiError(query.error) && query.error.status === 404;
     return (

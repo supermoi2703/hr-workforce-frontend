@@ -26,7 +26,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
+import { DetailSkeleton } from "@/components/shared/skeletons";
+import { EmptyState, ErrorState } from "@/components/shared/states";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { isApiError } from "@/lib/api/errors";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
@@ -65,7 +66,7 @@ export function EmployeeDetailPage({ id, renderContracts, renderTransfers, rende
     </Link>
   );
 
-  if (query.isPending) return <LoadingState />;
+  if (query.isPending) return <DetailSkeleton />;
   if (query.isError) {
     // id sai định dạng (400) hoặc không tồn tại / ngoài phạm vi (404).
     const notFound = isApiError(query.error) && (query.error.status === 404 || query.error.status === 400);

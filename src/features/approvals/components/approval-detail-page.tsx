@@ -7,7 +7,8 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DetailList, DetailRow } from "@/components/shared/detail-list";
-import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
+import { DetailSkeleton } from "@/components/shared/skeletons";
+import { EmptyState, ErrorState } from "@/components/shared/states";
 import { isApiError } from "@/lib/api/errors";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { formatDateTime } from "@/lib/format";
@@ -31,7 +32,7 @@ export function ApprovalDetailPage({ id }: { id: string }) {
     </Link>
   );
 
-  if (query.isPending) return <LoadingState />;
+  if (query.isPending) return <DetailSkeleton />;
   if (query.isError) {
     // Không tồn tại HOẶC không được xem: backend trả 404 cho cả hai (không lộ là yêu cầu có tồn tại).
     const notFound = isApiError(query.error) && query.error.status === 404;

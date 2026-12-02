@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { createDataTableColumns, DataTable, useDataTableState } from "@/components/shared/data-table/data-table";
 import { PageHeader } from "@/components/shared/page-header";
 import { RequireAccess } from "@/components/shared/require-access";
+import { TableSkeleton } from "@/components/shared/skeletons";
 import { EmptyState } from "@/components/shared/states";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { UserStatusBadge } from "@/components/shared/user-status-badge";
@@ -101,6 +102,7 @@ export function UserListPage() {
       }),
       col.accessor("lastLoginAt", {
         header: t("Columns.lastLogin"),
+        meta: { className: "hidden md:table-cell" },
         cell: (c) => {
           const value = c.getValue();
           return value ? (
@@ -182,13 +184,17 @@ export function UserListPage() {
         )}
       </div>
 
-      <DataTable
-        columns={columns}
-        query={query}
-        getRowId={(row) => row.id}
-        empty={<EmptyState title={t("List.empty")} />}
-        {...tableState.bind}
-      />
+      {query.isPending ? (
+        <TableSkeleton columns={columns.length} />
+      ) : (
+        <DataTable
+          columns={columns}
+          query={query}
+          getRowId={(row) => row.id}
+          empty={<EmptyState title={t("List.empty")} />}
+          {...tableState.bind}
+        />
+      )}
     </>
   );
 }

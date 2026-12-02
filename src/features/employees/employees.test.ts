@@ -5,6 +5,7 @@ import { ApiError } from "@/lib/api/errors";
 import { getEmployeeError } from "./error-messages";
 import { filtersFromSearchParams, filtersToSearchParams } from "./filters";
 import {
+  activeFilterChips,
   allowedStatusTransitions,
   buildOrgLookup,
   getEmployeeActions,
@@ -139,6 +140,40 @@ describe("danh mục tổ chức", () => {
   it("teamsOf: chỉ team của phòng đã chọn; chưa chọn phòng → rỗng", () => {
     expect(teamsOf(units.teams, DEPARTMENT).map((team) => team.id)).toEqual([TEAM]);
     expect(teamsOf(units.teams, "")).toEqual([]);
+  });
+});
+
+describe("activeFilterChips", () => {
+  const names = {
+    office: (id: string) => (id === "o1" ? "Hà Nội" : undefined),
+    department: (id: string) => (id === "d1" ? "Phát triển phần mềm" : undefined),
+    team: (id: string) => (id === "t1" ? "Backend" : undefined),
+    status: (status: EmployeeStatus) => `Trạng thái ${status}`,
+  };
+
+  it("mỗi bộ lọc đang bật thành một chip, theo thứ tự thanh lọc", () => {
+    expect(
+      activeFilterChips(
+        { keyword: "an", officeId: "o1", departmentId: "d1", teamId: "t1", status: "ACTIVE" },
+        names,
+      ),
+    ).toEqual([
+      { key: "keyword", label: '"an"' },
+      { key: "officeId", label: "Hà Nội" },
+      { key: "departmentId", label: "Phát triển phần mềm" },
+      { key: "teamId", label: "Backend" },
+      { key: "status", label: "Trạng thái ACTIVE" },
+    ]);
+  });
+
+  it("không bật gì thì không có chip", () => {
+    expect(activeFilterChips({}, names)).toEqual([]);
+  });
+
+  it("đơn vị chưa có tên thì chưa hiện chip, không lộ id", () => {
+    expect(activeFilterChips({ officeId: "chua-tai", status: "ON_LEAVE" }, names)).toEqual([
+      { key: "status", label: "Trạng thái ON_LEAVE" },
+    ]);
   });
 });
 

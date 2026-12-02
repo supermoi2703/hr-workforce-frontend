@@ -1831,7 +1831,11 @@
         "all": "No one in your data scope has sent a request yet.",
         "filtered": "No request matches these filters."
       },
-      "subject": "For {name}"
+      "subject": "For {name}",
+      "sentAgo": "Sent {time}",
+      "approve": "Approve",
+      "reject": "Reject",
+      "review": "Review"
     },
     "Tabs": {
       "inbox": "Waiting for me",
@@ -1852,7 +1856,8 @@
       "requester": "Sent by",
       "step": "Current step",
       "status": "Status",
-      "submittedAt": "Sent"
+      "submittedAt": "Sent",
+      "actions": "Actions"
     },
     "Detail": {
       "metaTitle": "Request details",
@@ -2764,7 +2769,8 @@
       "description": "Employee profiles in your data scope. Office HR sees their own office, managers see their team.",
       "create": "Add employee",
       "empty": "No employees match your filters",
-      "emptyHint": "Profiles you can see will appear here."
+      "emptyHint": "Profiles you can see will appear here.",
+      "count": "{count, plural, one {# employee} other {# employees}}"
     },
     "Filters": {
       "search": "Search by name or employee code",
@@ -2776,7 +2782,8 @@
       "allTeams": "All teams",
       "status": "Status",
       "allStatuses": "All statuses",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "remove": "Remove filter {label}"
     },
     "Columns": {
       "employee": "Employee",

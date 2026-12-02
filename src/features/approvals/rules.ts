@@ -1,3 +1,4 @@
+import type { DomainTone } from "@/components/shared/icon-tile";
 import type { ApprovalDetail, ApprovalSummary, ApprovalType } from "./types";
 
 export type ApprovalActions = {
@@ -30,6 +31,43 @@ const URGENT_PREFIX = /^\[Gấp\]\s*/;
 
 export function parseTitle(title: string): { urgent: boolean; text: string } {
   return URGENT_PREFIX.test(title) ? { urgent: true, text: title.replace(URGENT_PREFIX, "") } : { urgent: false, text: title };
+}
+
+/** Nhóm màu của loại đơn (cùng bảng màu với menu và biểu đồ). Loại backend mới thêm thì dùng màu xám. */
+const TYPE_TONE: Record<ApprovalType, DomainTone> = {
+  LEAVE: "leave",
+  LEAVE_CANCEL: "leave",
+  WFH: "leave",
+  WFH_CANCEL: "leave",
+  SHIFT_CHANGE: "time",
+  ATTENDANCE_EXPLANATION: "time",
+  OVERTIME: "time",
+  ALLOCATION: "project",
+  TRANSFER: "people",
+  SALARY_ADJUSTMENT: "money",
+  PAYROLL_APPROVAL: "money",
+};
+
+export function toneOf(type: string): DomainTone {
+  return TYPE_TONE[type as ApprovalType] ?? "neutral";
+}
+
+/**
+ * Loại đơn được Duyệt / Từ chối ngay trên danh sách. Đều là đơn thường của một người, đủ tiêu đề và lý do để quyết.
+ * Lương, điều chỉnh lương, điều chuyển và phân bổ ảnh hưởng nhiều người hoặc nhiều tiền nên bắt buộc mở trang chi tiết.
+ */
+const QUICK_DECIDE_TYPES: ReadonlySet<string> = new Set<ApprovalType>([
+  "LEAVE",
+  "LEAVE_CANCEL",
+  "WFH",
+  "WFH_CANCEL",
+  "SHIFT_CHANGE",
+  "ATTENDANCE_EXPLANATION",
+  "OVERTIME",
+]);
+
+export function canQuickDecide(type: string): boolean {
+  return QUICK_DECIDE_TYPES.has(type);
 }
 
 /** Trang của module gốc để xem bản ghi (chưa có trang chi tiết theo id nên trỏ về trang danh sách). Null = chưa có trang. */

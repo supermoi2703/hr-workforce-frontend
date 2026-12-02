@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PageHeader } from "@/components/shared/page-header";
 import { RequireAccess } from "@/components/shared/require-access";
-import { ErrorState, LoadingState } from "@/components/shared/states";
+import { TableSkeleton } from "@/components/shared/skeletons";
+import { ErrorState } from "@/components/shared/states";
 import { useRoleLabel, useRoles } from "../../hooks";
 import { ADMIN_ROLE, sortRoles } from "../../role-rules";
 import { CreateRoleDialog } from "./create-role-dialog";
@@ -31,7 +32,7 @@ export function RoleListPage() {
       />
 
       {roles.isPending ? (
-        <LoadingState />
+        <TableSkeleton columns={4} rows={6} />
       ) : roles.isError ? (
         <ErrorState error={roles.error} onRetry={() => roles.refetch()} />
       ) : (

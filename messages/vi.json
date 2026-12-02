@@ -1831,7 +1831,11 @@
         "all": "Chưa ai trong phạm vi dữ liệu của bạn gửi đơn.",
         "filtered": "Không có đơn nào khớp bộ lọc."
       },
-      "subject": "Cho {name}"
+      "subject": "Cho {name}",
+      "sentAgo": "Gửi {time}",
+      "approve": "Duyệt",
+      "reject": "Từ chối",
+      "review": "Xem để duyệt"
     },
     "Tabs": {
       "inbox": "Chờ tôi duyệt",
@@ -1852,7 +1856,8 @@
       "requester": "Người gửi",
       "step": "Bước hiện tại",
       "status": "Trạng thái",
-      "submittedAt": "Gửi lúc"
+      "submittedAt": "Gửi lúc",
+      "actions": "Thao tác"
     },
     "Detail": {
       "metaTitle": "Chi tiết đơn",
@@ -2764,7 +2769,8 @@
       "description": "Hồ sơ nhân viên trong phạm vi dữ liệu của bạn. Nhân sự văn phòng thấy văn phòng mình, quản lý thấy đội của mình.",
       "create": "Thêm nhân viên",
       "empty": "Không có nhân viên nào khớp bộ lọc",
-      "emptyHint": "Hồ sơ bạn được xem sẽ hiện ở đây."
+      "emptyHint": "Hồ sơ bạn được xem sẽ hiện ở đây.",
+      "count": "{count} nhân viên"
     },
     "Filters": {
       "search": "Tìm theo tên hoặc mã nhân viên",
@@ -2776,7 +2782,8 @@
       "allTeams": "Mọi team",
       "status": "Trạng thái",
       "allStatuses": "Mọi trạng thái",
-      "clear": "Xóa bộ lọc"
+      "clear": "Xóa bộ lọc",
+      "remove": "Bỏ lọc {label}"
     },
     "Columns": {
       "employee": "Nhân viên",
