@@ -34,9 +34,10 @@ import {
 import type { Messages } from "next-intl";
 import type { Access } from "@/lib/auth/types";
 
-/** Key tên mục / nhóm trong messages (Nav.items / Nav.groups); chữ hiển thị nằm ở messages/<ngôn ngữ>.json. */
+/** Key tên mục / nhóm trong messages (Nav.items / Nav.groups / Nav.folders); chữ hiển thị nằm ở messages/<ngôn ngữ>.json. */
 export type NavItemId = keyof Messages["Nav"]["items"];
 export type NavGroupId = keyof Messages["Nav"]["groups"];
+export type NavFolderId = keyof Messages["Nav"]["folders"];
 
 export type NavItem = {
   id: NavItemId;
@@ -49,6 +50,19 @@ export type NavItem = {
   badge?: string;
   /** Người phụ trách mục này, khi khác người phụ trách cả nhóm. */
   owner?: Owner;
+  /**
+   * Mục cha xổ xuống chứa mục này. Các mục cùng `folder` đứng liền nhau trong nhóm. Người dùng chỉ thấy một mục
+   * của mục cha thì mục đó hiện thẳng, không xổ xuống.
+   */
+  folder?: NavFolderId;
+};
+
+/** Icon của mục cha xổ xuống; tên nằm ở Nav.folders. */
+export const NAV_FOLDER_ICONS: Record<NavFolderId, LucideIcon> = {
+  workdays: TimerIcon,
+  leaveOvertime: TreePalmIcon,
+  kpi: GaugeIcon,
+  pay: WalletIcon,
 };
 
 type Owner = "cuongvv" | "truongnd" | "quangnn";
@@ -68,6 +82,7 @@ export type NavGroup = {
 };
 
 const HR_ONLY: Access = { roles: ["ADMIN", "HR"] };
+const LEAD_ROLES: Access = { roles: ["MANAGER", "HR"] };
 
 /**
  * Menu chính. Mỗi mục trỏ tới một route trong src/app/(dashboard)/.
@@ -94,27 +109,30 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: "contracts", href: "/contracts", icon: FileSignatureIcon, access: { permissions: ["contract:read"] }, task: "1.5" },
     ],
   },
+  // Công & lương: 4 mục cha xổ xuống; mục nhân viên dùng hằng ngày đứng đầu mỗi mục cha.
   {
     id: "timePay",
     owner: "truongnd",
     items: [
-      { id: "attendance", href: "/attendance", icon: TimerIcon, task: "2.2" },
-      { id: "kiosk", href: "/attendance/kiosk", icon: TabletSmartphoneIcon, access: { permissions: ["kiosk:manage"] }, task: "2.10.2" },
-      { id: "faceProfiles", href: "/attendance/face-profiles", icon: ScanFaceIcon, access: { permissions: ["face:manage"] }, task: "2.10.2" },
-      { id: "missingOut", href: "/attendance/missing-out", icon: UserRoundXIcon, access: { permissions: ["attendance:manage"] }, task: "2.6" },
-      { id: "timesheets", href: "/timesheets", icon: CalendarDaysIcon, task: "2.3" },
-      { id: "timesheetPeriods", href: "/timesheets/periods", icon: CalendarCheck2Icon, access: { permissions: ["attendance:manage"] }, task: "2.6" },
-      { id: "timesheetIncidents", href: "/timesheets/incidents", icon: TriangleAlertIcon, access: { permissions: ["attendance:manage"] } },
-      { id: "leave", href: "/leave", icon: TreePalmIcon, task: "2.4, 2.5" },
-      { id: "overtime", href: "/overtime", icon: ClockPlusIcon },
-      { id: "overtimeManage", href: "/overtime/manage", icon: FileClockIcon, access: { permissions: ["overtime:read"] } },
-      { id: "kpiMine", href: "/kpi/me", icon: GaugeIcon, access: { employeeProfile: true } },
-      { id: "kpiRatings", href: "/kpi/ratings", icon: ListChecksIcon, access: { employeeProfile: true } },
-      { id: "kpiReviews", href: "/kpi/reviews", icon: ClipboardCheckIcon, access: { employeeProfile: true } },
-      { id: "kpiManage", href: "/kpi/manage", icon: BadgeCheckIcon, access: { permissions: ["kpi:read"] } },
-      { id: "payroll", href: "/payroll", icon: WalletIcon, access: HR_ONLY, task: "2.7, 2.8" },
-      { id: "performanceRates", href: "/admin/policies/performance-rates", icon: SlidersHorizontalIcon, access: { permissions: ["payroll:config"] } },
-      { id: "payslips", href: "/payslips", icon: ReceiptTextIcon, task: "2.9" },
+      { id: "attendance", href: "/attendance", icon: TimerIcon, task: "2.2", folder: "workdays" },
+      { id: "timesheets", href: "/timesheets", icon: CalendarDaysIcon, task: "2.3", folder: "workdays" },
+      { id: "missingOut", href: "/attendance/missing-out", icon: UserRoundXIcon, access: { permissions: ["attendance:manage"] }, task: "2.6", folder: "workdays" },
+      { id: "timesheetIncidents", href: "/timesheets/incidents", icon: TriangleAlertIcon, access: { permissions: ["attendance:manage"] }, folder: "workdays" },
+      { id: "timesheetPeriods", href: "/timesheets/periods", icon: CalendarCheck2Icon, access: { permissions: ["attendance:manage"] }, task: "2.6", folder: "workdays" },
+      { id: "kiosk", href: "/attendance/kiosk", icon: TabletSmartphoneIcon, access: { permissions: ["kiosk:manage"] }, task: "2.10.2", folder: "workdays" },
+      { id: "faceProfiles", href: "/attendance/face-profiles", icon: ScanFaceIcon, access: { permissions: ["face:manage"] }, task: "2.10.2", folder: "workdays" },
+      { id: "leave", href: "/leave", icon: TreePalmIcon, task: "2.4, 2.5", folder: "leaveOvertime" },
+      { id: "overtime", href: "/overtime", icon: ClockPlusIcon, folder: "leaveOvertime" },
+      { id: "overtimeManage", href: "/overtime/manage", icon: FileClockIcon, access: { permissions: ["overtime:read"] }, folder: "leaveOvertime" },
+      { id: "kpiMine", href: "/kpi/me", icon: GaugeIcon, access: { employeeProfile: true }, folder: "kpi" },
+      // PM chấm thành viên dự án, quản lý trực tiếp duyệt: backend xét theo quan hệ. Menu ẩn với vai trò EMPLOYEE
+      // (PM, trưởng phòng, trưởng team mang vai trò MANAGER; trưởng phòng nhân sự mang vai trò HR).
+      { id: "kpiRatings", href: "/kpi/ratings", icon: ListChecksIcon, access: { ...LEAD_ROLES, employeeProfile: true }, folder: "kpi" },
+      { id: "kpiReviews", href: "/kpi/reviews", icon: ClipboardCheckIcon, access: { ...LEAD_ROLES, employeeProfile: true }, folder: "kpi" },
+      { id: "kpiManage", href: "/kpi/manage", icon: BadgeCheckIcon, access: { permissions: ["kpi:read"] }, folder: "kpi" },
+      { id: "payslips", href: "/payslips", icon: ReceiptTextIcon, task: "2.9", folder: "pay" },
+      { id: "payroll", href: "/payroll", icon: WalletIcon, access: HR_ONLY, task: "2.7, 2.8", folder: "pay" },
+      { id: "performanceRates", href: "/admin/policies/performance-rates", icon: SlidersHorizontalIcon, access: { permissions: ["payroll:config"] }, folder: "pay" },
     ],
   },
   {
@@ -171,4 +189,29 @@ export function findNavMatch(pathname: string): NavMatch | null {
     }
   }
   return best;
+}
+
+export type NavMenuEntry =
+  | { kind: "item"; item: NavItem }
+  | { kind: "folder"; id: NavFolderId; items: NavItem[] };
+
+/**
+ * Gom các mục (đã lọc theo quyền) của một nhóm thành mục thường và mục cha xổ xuống. Các mục liền nhau cùng `folder`
+ * thành một mục cha; mục cha chỉ còn một mục thì hiện thẳng mục đó.
+ */
+export function toMenuEntries(items: NavItem[]): NavMenuEntry[] {
+  const entries: NavMenuEntry[] = [];
+  for (const item of items) {
+    const last = entries.at(-1);
+    if (item.folder && last?.kind === "folder" && last.id === item.folder) {
+      last.items.push(item);
+    } else if (item.folder) {
+      entries.push({ kind: "folder", id: item.folder, items: [item] });
+    } else {
+      entries.push({ kind: "item", item });
+    }
+  }
+  return entries.map((entry) =>
+    entry.kind === "folder" && entry.items.length === 1 ? { kind: "item", item: entry.items[0] } : entry,
+  );
 }

@@ -17,12 +17,23 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { cn } from "@/lib/utils";
-import { findNavMatch, getNavGroups, type NavItem } from "./navigation";
+import { findNavMatch, getNavGroups, NAV_FOLDER_ICONS, toMenuEntries, type NavItem } from "./navigation";
+
+// Icon xám; mục đang mở và lúc rê chuột thì theo màu chữ của mục.
+const MUTED_ICON = "text-muted-foreground transition-colors group-hover/menu-button:text-sidebar-accent-foreground";
+// Mục con: SidebarMenuSubButton tô mọi icon cùng màu nhấn nên ghi đè lại.
+const MUTED_SUB_ICON = "text-muted-foreground!";
+
+// Khóa đóng/mở của mục cha xổ xuống, chung bảng lưu với nhóm.
+const folderKey = (id: string) => `folder:${id}`;
 
 // Trạng thái đóng/mở của các nhóm thu gọn được, theo id nhóm (không theo tên hiển thị, để đổi ngôn ngữ
 // không làm mất trạng thái). Lưu ở trình duyệt để giữ khi tải lại trang.
@@ -55,18 +66,22 @@ export function AppSidebar() {
   const activeMatch = findNavMatch(pathname);
   const activeHref = activeMatch?.item.href;
   const activeGroup = activeMatch?.group.id;
+  const activeFolder = activeMatch?.item.folder ? folderKey(activeMatch.item.folder) : undefined;
 
   // Sidebar chỉ render ở trình duyệt (sau khi xác định đăng nhập) nên đọc localStorage ngay được.
   const [openGroups, setOpenGroups] = useState(() => {
-    const stored = readOpenGroups();
-    return activeGroup ? { ...stored, [activeGroup]: true } : stored;
+    const opened: Record<string, boolean> = { ...readOpenGroups() };
+    if (activeGroup) opened[activeGroup] = true;
+    if (activeFolder) opened[activeFolder] = true;
+    return opened;
   });
 
-  // Chuyển sang trang thuộc một nhóm đang đóng thì tự mở nhóm đó.
-  const [prevActiveGroup, setPrevActiveGroup] = useState(activeGroup);
-  if (activeGroup !== prevActiveGroup) {
-    setPrevActiveGroup(activeGroup);
-    if (activeGroup && !openGroups[activeGroup]) setOpenGroups({ ...openGroups, [activeGroup]: true });
+  // Chuyển sang trang thuộc một nhóm / mục cha đang đóng thì tự mở nhóm / mục cha đó.
+  const [prevActive, setPrevActive] = useState(`${activeGroup}|${activeFolder}`);
+  if (`${activeGroup}|${activeFolder}` !== prevActive) {
+    setPrevActive(`${activeGroup}|${activeFolder}`);
+    const closed = [activeGroup, activeFolder].filter((key): key is string => !!key && !openGroups[key]);
+    if (closed.length > 0) setOpenGroups({ ...openGroups, ...Object.fromEntries(closed.map((key) => [key, true])) });
   }
 
   function setGroupOpen(groupId: string, open: boolean) {
@@ -89,25 +104,57 @@ export function AppSidebar() {
     .map((group) => ({ ...group, items: group.items.filter((item) => can(item.access)) }))
     .filter((group) => group.items.length > 0);
 
+  function renderItem(item: NavItem) {
+    const isActive = item.href === activeHref;
+    const title = t(`items.${item.id}`);
+    return (
+      <SidebarMenuItem key={item.href}>
+        <SidebarMenuButton render={<Link href={item.href} />} isActive={isActive} tooltip={title}>
+          <item.icon className={isActive ? undefined : MUTED_ICON} />
+          <span>{title}</span>
+        </SidebarMenuButton>
+        {item.badge && (
+          <SidebarMenuBadge className="text-[0.7rem] font-normal text-muted-foreground">{item.badge}</SidebarMenuBadge>
+        )}
+      </SidebarMenuItem>
+    );
+  }
+
+  // Mục cha xổ xuống kiểu S-Link: icon + tên + mũi tên; mục con thụt lề, giữ icon riêng.
   function renderItems(items: NavItem[]) {
+    // Chế độ chỉ có icon ẩn menu con, nên hiện phẳng các mục.
+    if (iconOnly) return <SidebarMenu>{items.map(renderItem)}</SidebarMenu>;
     return (
       <SidebarMenu>
-        {items.map((item) => {
-          const isActive = item.href === activeHref;
-          const title = t(`items.${item.id}`);
+        {toMenuEntries(items).map((entry) => {
+          if (entry.kind === "item") return renderItem(entry.item);
+          const key = folderKey(entry.id);
+          const open = openGroups[key] ?? false;
+          const FolderIcon = NAV_FOLDER_ICONS[entry.id];
+          const hasActive = entry.items.some((item) => item.href === activeHref);
           return (
-            <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton render={<Link href={item.href} />} isActive={isActive} tooltip={title}>
-                {/* Icon xám; mục đang mở và lúc rê chuột thì theo màu chữ của mục. */}
-                <item.icon
-                  className={isActive ? undefined : "text-muted-foreground transition-colors group-hover/menu-button:text-sidebar-accent-foreground"}
-                />
-                <span>{title}</span>
+            <Collapsible key={key} open={open} onOpenChange={(next) => setGroupOpen(key, next)} render={<SidebarMenuItem />}>
+              <SidebarMenuButton render={<CollapsibleTrigger />} className={cn(hasActive && !open && "font-medium")}>
+                <FolderIcon className={MUTED_ICON} />
+                <span>{t(`folders.${entry.id}`)}</span>
+                <ChevronRightIcon className={cn("ml-auto transition-transform", open && "rotate-90")} aria-hidden />
               </SidebarMenuButton>
-              {item.badge && (
-                <SidebarMenuBadge className="text-[0.7rem] font-normal text-muted-foreground">{item.badge}</SidebarMenuBadge>
-              )}
-            </SidebarMenuItem>
+              <CollapsibleContent>
+                <SidebarMenuSub>
+                  {entry.items.map((item) => {
+                    const isActive = item.href === activeHref;
+                    return (
+                      <SidebarMenuSubItem key={item.href}>
+                        <SidebarMenuSubButton render={<Link href={item.href} />} isActive={isActive}>
+                          <item.icon className={isActive ? undefined : MUTED_SUB_ICON} />
+                          <span>{t(`items.${item.id}`)}</span>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                    );
+                  })}
+                </SidebarMenuSub>
+              </CollapsibleContent>
+            </Collapsible>
           );
         })}
       </SidebarMenu>
