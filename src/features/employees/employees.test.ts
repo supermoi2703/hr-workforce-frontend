@@ -13,6 +13,7 @@ import {
   needsAccountUnlock,
   orgUnitOptions,
   teamsOf,
+  tenureOf,
 } from "./rules";
 import {
   EMPTY_PERSONAL,
@@ -140,6 +141,32 @@ describe("danh mục tổ chức", () => {
   it("teamsOf: chỉ team của phòng đã chọn; chưa chọn phòng → rỗng", () => {
     expect(teamsOf(units.teams, DEPARTMENT).map((team) => team.id)).toEqual([TEAM]);
     expect(teamsOf(units.teams, "")).toEqual([]);
+  });
+});
+
+describe("tenureOf", () => {
+  it("tính số năm và tháng tròn tới hôm nay", () => {
+    expect(tenureOf("2024-03-15", null, "2026-12-02")).toEqual({ kind: "working", years: 2, months: 8 });
+    // chưa đủ ngày trong tháng thì chưa tính tháng đó
+    expect(tenureOf("2024-03-15", null, "2026-12-14")).toEqual({ kind: "working", years: 2, months: 8 });
+    expect(tenureOf("2024-03-15", null, "2026-12-15")).toEqual({ kind: "working", years: 2, months: 9 });
+  });
+
+  it("dưới một tháng và đúng ngày vào làm đều ra 0 năm 0 tháng", () => {
+    expect(tenureOf("2026-12-01", null, "2026-12-01")).toEqual({ kind: "working", years: 0, months: 0 });
+    expect(tenureOf("2026-11-10", null, "2026-12-02")).toEqual({ kind: "working", years: 0, months: 0 });
+  });
+
+  it("sang năm mới vẫn đúng", () => {
+    expect(tenureOf("2025-12-31", null, "2027-01-01")).toEqual({ kind: "working", years: 1, months: 0 });
+  });
+
+  it("chưa tới ngày vào làm thì báo sắp bắt đầu", () => {
+    expect(tenureOf("2026-12-10", null, "2026-12-02")).toEqual({ kind: "future", years: 0, months: 0 });
+  });
+
+  it("đã nghỉ thì tính tới ngày nghỉ, không tới hôm nay", () => {
+    expect(tenureOf("2025-07-21", "2026-10-19", "2026-12-02")).toEqual({ kind: "ended", years: 1, months: 2 });
   });
 });
 

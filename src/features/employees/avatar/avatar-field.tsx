@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ImageUpIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -19,7 +19,7 @@ import { AVATAR_SOURCE_TYPES, AvatarImageError, checkSource, MAX_SOURCE_BYTES, t
  * Ảnh đại diện ở trang Tài khoản: xem, đổi (chọn ảnh rồi căn khung cắt), xóa ảnh của chính mình. Tài khoản không có
  * hồ sơ nhân viên (hoặc chế độ giả lập) chỉ thấy chữ cái đầu, không có nút.
  */
-export function AvatarField() {
+export function AvatarField({ heading }: { heading?: ReactNode }) {
   const t = useTranslations("Account.Avatar");
   const errorMessage = useErrorMessage();
   const { user } = useCurrentUser();
@@ -72,52 +72,55 @@ export function AvatarField() {
   return (
     <div className="flex flex-wrap items-center gap-4">
       <UserAvatar name={user.displayName} seed={user.id} imageUrl={imageUrl} className="size-16" />
-      {editable && (
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => inputRef.current?.click()}>
-              {change.isPending ? <Spinner /> : <ImageUpIcon />}
-              {change.isPending
-                ? t("uploading", { percent: change.progress ?? 0 })
-                : imageUrl
-                  ? t("change")
-                  : t("upload")}
-            </Button>
-            {imageUrl && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={busy}
-                onClick={() =>
-                  remove.mutate(undefined, {
-                    onSuccess: () => toast.success(t("removed")),
-                    onError: (error) => toast.error(describe(error)),
-                  })
-                }
-              >
-                <Trash2Icon />
-                {t("remove")}
+      <div className="min-w-0 space-y-2">
+        {heading}
+        {editable && (
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => inputRef.current?.click()}>
+                {change.isPending ? <Spinner /> : <ImageUpIcon />}
+                {change.isPending
+                  ? t("uploading", { percent: change.progress ?? 0 })
+                  : imageUrl
+                    ? t("change")
+                    : t("upload")}
               </Button>
-            )}
+              {imageUrl && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() =>
+                    remove.mutate(undefined, {
+                      onSuccess: () => toast.success(t("removed")),
+                      onError: (error) => toast.error(describe(error)),
+                    })
+                  }
+                >
+                  <Trash2Icon />
+                  {t("remove")}
+                </Button>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">{t("hint")}</p>
+            <input
+              ref={inputRef}
+              type="file"
+              accept={AVATAR_SOURCE_TYPES.join(",")}
+              className="sr-only"
+              tabIndex={-1}
+              aria-label={t("upload")}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                // Cho phép chọn lại đúng file vừa lỗi.
+                event.target.value = "";
+                if (file) choose(file);
+              }}
+            />
           </div>
-          <p className="text-xs text-muted-foreground">{t("hint")}</p>
-          <input
-            ref={inputRef}
-            type="file"
-            accept={AVATAR_SOURCE_TYPES.join(",")}
-            className="sr-only"
-            tabIndex={-1}
-            aria-label={t("upload")}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              // Cho phép chọn lại đúng file vừa lỗi.
-              event.target.value = "";
-              if (file) choose(file);
-            }}
-          />
-        </div>
-      )}
+        )}
+      </div>
       {selected && (
         <CropDialog
           // Ảnh mới thì khung cắt bắt đầu lại từ đầu.

@@ -28,7 +28,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DetailSkeleton } from "@/components/shared/skeletons";
 import { EmptyState, ErrorState } from "@/components/shared/states";
-import { UserAvatar } from "@/components/shared/user-avatar";
 import { isApiError } from "@/lib/api/errors";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { getEmployeeError } from "../error-messages";
@@ -36,8 +35,8 @@ import { useEmployee, useOrgUnits, useProvisionAccount, useRefreshEmployee, useS
 import { getEmployeeActions, needsAccountUnlock } from "../rules";
 import type { EmployeeDetail } from "../types";
 import { EmployeeFormDialog } from "./employee-form-dialog";
+import { EmployeeHeader } from "./employee-header";
 import { EmployeeOverview, PersonalOverview } from "./employee-overview";
-import { EmployeeStatusBadge } from "./employee-status-badge";
 import { SensitiveSection } from "./sensitive-section";
 import { StatusDialog } from "./status-dialog";
 
@@ -162,18 +161,7 @@ function EmployeeDetailView({
   return (
     <>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-3">
-          <UserAvatar name={employee.fullName} seed={employee.id} imageUrl={employee.avatarUrl} size="lg" />
-          <div className="min-w-0">
-            <h1 className="flex flex-wrap items-center gap-2 font-heading text-2xl font-semibold tracking-tight">
-              <span className="truncate">{employee.fullName}</span>
-              <EmployeeStatusBadge status={employee.status} />
-            </h1>
-            <p className="truncate text-sm text-muted-foreground">
-              <span className="font-mono tabular-nums">{employee.employeeCode}</span> · {employee.workEmail}
-            </p>
-          </div>
-        </div>
+        <EmployeeHeader employee={employee} lookup={org.lookup} />
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           {/* Nhật ký đã lọc sẵn theo hồ sơ này (feature employees không import audit: chỉ dùng đường dẫn). */}
           {actions.viewAuditLog && (

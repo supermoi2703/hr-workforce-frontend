@@ -39,59 +39,71 @@ export function EmployeeOverview({ employee, lookup, linkManager, linkAccount, h
     );
 
   const manager = employee.manager;
+  const sectionTitle = (text: string) => <h3 className="px-1 text-sm font-medium text-muted-foreground">{text}</h3>;
+  // Hai thẻ cạnh nhau từ màn rộng: công việc của người này, và vị trí của họ trong tổ chức.
   return (
-    <DetailList className="max-w-2xl">
-      <DetailRow label={t("employeeCode")}>
-        <span className="font-mono tabular-nums">{employee.employeeCode}</span>
-      </DetailRow>
-      <DetailRow label={t("workEmail")}>
-        <span className="break-all">{employee.workEmail}</span>
-      </DetailRow>
-      <DetailRow label={t("status")}>
-        <EmployeeStatusBadge status={employee.status} />
-      </DetailRow>
-      <DetailRow label={t("office")}>{unit(lookup.office(employee.officeId))}</DetailRow>
-      <DetailRow label={t("department")}>{unit(lookup.department(employee.departmentId))}</DetailRow>
-      <DetailRow label={t("team")}>
-        {employee.teamId ? unit(lookup.team(employee.teamId)) : none(tDetail("noTeam"))}
-      </DetailRow>
-      <DetailRow label={t("position")}>{unit(lookup.position(employee.positionId))}</DetailRow>
-      <DetailRow label={t("level")}>{tLevel(employee.level)}</DetailRow>
-      <DetailRow label={t("employmentType")}>{tType(employee.employmentType)}</DetailRow>
-      <DetailRow label={t("manager")}>
-        {manager ? (
-          linkManager ? (
-            <Link href={`/employees/${manager.id}`} className="font-medium hover:underline">
-              {manager.fullName}
-            </Link>
-          ) : (
-            manager.fullName
-          )
-        ) : (
-          none(tDetail("noManager"))
-        )}
-      </DetailRow>
-      <DetailRow label={t("hireDate")}>{formatDate(employee.hireDate)}</DetailRow>
-      {employee.terminationDate && (
-        <DetailRow label={t("terminationDate")}>{formatDate(employee.terminationDate)}</DetailRow>
-      )}
-      {!hideAccount && (
-        <DetailRow label={t("account")}>
-          {employee.account ? (
-            <span className="flex flex-wrap items-center gap-2">
-              <UserStatusBadge status={employee.account.status} />
-              {linkAccount && (
-                <Link href={`/admin/users/${employee.account.userId}`} className="text-sm font-medium hover:underline">
-                  {tDetail("openAccount")}
-                </Link>
-              )}
-            </span>
-          ) : (
-            none(tDetail("noAccount"))
+    <div className="grid max-w-4xl items-start gap-4 lg:grid-cols-2">
+      <section className="space-y-2">
+        {sectionTitle(tDetail("sections.work"))}
+        <DetailList>
+          <DetailRow label={t("employeeCode")}>
+            <span className="font-mono tabular-nums">{employee.employeeCode}</span>
+          </DetailRow>
+          <DetailRow label={t("workEmail")}>
+            <span className="break-all">{employee.workEmail}</span>
+          </DetailRow>
+          <DetailRow label={t("status")}>
+            <EmployeeStatusBadge status={employee.status} />
+          </DetailRow>
+          <DetailRow label={t("position")}>{unit(lookup.position(employee.positionId))}</DetailRow>
+          <DetailRow label={t("level")}>{tLevel(employee.level)}</DetailRow>
+          <DetailRow label={t("employmentType")}>{tType(employee.employmentType)}</DetailRow>
+          <DetailRow label={t("hireDate")}>{formatDate(employee.hireDate)}</DetailRow>
+          {employee.terminationDate && (
+            <DetailRow label={t("terminationDate")}>{formatDate(employee.terminationDate)}</DetailRow>
           )}
-        </DetailRow>
-      )}
-    </DetailList>
+        </DetailList>
+      </section>
+      <section className="space-y-2">
+        {sectionTitle(tDetail("sections.organization"))}
+        <DetailList>
+          <DetailRow label={t("office")}>{unit(lookup.office(employee.officeId))}</DetailRow>
+          <DetailRow label={t("department")}>{unit(lookup.department(employee.departmentId))}</DetailRow>
+          <DetailRow label={t("team")}>
+            {employee.teamId ? unit(lookup.team(employee.teamId)) : none(tDetail("noTeam"))}
+          </DetailRow>
+          <DetailRow label={t("manager")}>
+            {manager ? (
+              linkManager ? (
+                <Link href={`/employees/${manager.id}`} className="font-medium hover:underline">
+                  {manager.fullName}
+                </Link>
+              ) : (
+                manager.fullName
+              )
+            ) : (
+              none(tDetail("noManager"))
+            )}
+          </DetailRow>
+          {!hideAccount && (
+            <DetailRow label={t("account")}>
+              {employee.account ? (
+                <span className="flex flex-wrap items-center gap-2">
+                  <UserStatusBadge status={employee.account.status} />
+                  {linkAccount && (
+                    <Link href={`/admin/users/${employee.account.userId}`} className="text-sm font-medium hover:underline">
+                      {tDetail("openAccount")}
+                    </Link>
+                  )}
+                </span>
+              ) : (
+                none(tDetail("noAccount"))
+              )}
+            </DetailRow>
+          )}
+        </DetailList>
+      </section>
+    </div>
   );
 }
 

@@ -658,6 +658,7 @@
       "title": "Nhật ký hệ thống",
       "description": "Đăng nhập, thay đổi tài khoản và thao tác quản trị. Sự kiện đăng nhập được giữ 180 ngày, các sự kiện khác 365 ngày.",
       "empty": "Không có mục nào khớp bộ lọc",
+      "count": "{count} bản ghi",
       "system": "Hệ thống"
     },
     "Filters": {
@@ -2374,6 +2375,9 @@
     },
     "searching": "Đang tìm trong tài liệu chính sách…",
     "suggestionsTitle": "Thử hỏi",
+    "emptyTitle": "Bạn cần biết quy định nào?",
+    "emptyDescription": "Trợ lý chỉ trả lời dựa trên tài liệu chính sách của công ty và luôn ghi rõ nguồn.",
+    "assistant": "Trợ lý chính sách",
     "suggestions": {
       "leave": "Nhân viên được bao nhiêu ngày phép năm?",
       "remote": "Một tuần được WFH tối đa mấy ngày?",
@@ -2871,7 +2875,19 @@
       "noTeam": "Không thuộc team",
       "noManager": "Chưa có quản lý",
       "noAccount": "Chưa có tài khoản",
-      "notProvided": "Chưa khai"
+      "notProvided": "Chưa khai",
+      "sections": {
+        "work": "Công việc",
+        "organization": "Tổ chức"
+      },
+      "tenure": {
+        "years": "{count} năm",
+        "months": "{count} tháng",
+        "lessThanMonth": "dưới 1 tháng",
+        "working": "Làm việc {duration}",
+        "future": "Bắt đầu từ {date}",
+        "ended": "Đã nghỉ từ {date}"
+      }
     },
     "Status": {
       "title": "Đổi trạng thái",

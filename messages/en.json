@@ -658,6 +658,7 @@
       "title": "Audit log",
       "description": "Sign-ins, account changes and administration actions. Sign-in events are kept for 180 days, other events for 365 days.",
       "empty": "No entries match your filters",
+      "count": "{count, plural, one {# entry} other {# entries}}",
       "system": "System"
     },
     "Filters": {
@@ -2374,6 +2375,9 @@
     },
     "searching": "Searching the policy documents…",
     "suggestionsTitle": "Try asking",
+    "emptyTitle": "Which policy do you need?",
+    "emptyDescription": "The assistant answers only from the company's policy documents and always cites its sources.",
+    "assistant": "Policy assistant",
     "suggestions": {
       "leave": "How many days of annual leave does an employee get?",
       "remote": "How many days a week can I work from home?",
@@ -2871,7 +2875,19 @@
       "noTeam": "No team",
       "noManager": "No manager",
       "noAccount": "No account yet",
-      "notProvided": "Not provided"
+      "notProvided": "Not provided",
+      "sections": {
+        "work": "Work",
+        "organization": "Organization"
+      },
+      "tenure": {
+        "years": "{count, plural, one {# year} other {# years}}",
+        "months": "{count, plural, one {# month} other {# months}}",
+        "lessThanMonth": "under 1 month",
+        "working": "With the company {duration}",
+        "future": "Starts on {date}",
+        "ended": "Left on {date}"
+      }
     },
     "Status": {
       "title": "Change status",
