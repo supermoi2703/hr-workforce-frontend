@@ -5,6 +5,7 @@ import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient }
 import { useTranslations, type Messages } from "next-intl";
 import { isApiError } from "@/lib/api/errors";
 import type { PageParams } from "@/lib/api/types";
+import { useRealtimeStatus, type RealtimeStatus } from "@/lib/realtime/realtime-provider";
 import { getProjects } from "./api";
 import {
   getAllocationPeople,
@@ -40,10 +41,13 @@ import { useProjectErrorMessage } from "./hooks";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import type { AssignPreviewInput, SuggestionParams, TaskStatus, TeamLoadFilter } from "./work-types";
 
-// Board và cảnh báo tự tải lại để nhiều người cùng xem thấy thay đổi (đặc tả mục 10).
-// Nhịp cũ 3s/5s làm /board (trả cả trăm thẻ) và /overview bị gọi liên tục, nặng cho server free 512 MB.
 export const BOARD_POLL_MS = 15_000;
 export const INSIGHT_POLL_MS = 30_000;
+
+export function livePollMs(kind: "board" | "overview", status: RealtimeStatus) {
+  if (status === "connected") return 60_000;
+  return kind === "board" ? BOARD_POLL_MS : INSIGHT_POLL_MS;
+}
 
 // Cùng gốc "projects" với hooks.ts để thao tác ghi làm mới cả hai phần.
 const key = (...parts: unknown[]) => ["projects", "work", ...parts];
@@ -69,26 +73,43 @@ export function useRefreshTaskActivity(taskId: string, projectId: string) {
 }
 
 // Tách options ra để test được nhịp tải lại mà không cần React.
-export const overviewQuery = (projectId: string) =>
-  queryOptions({ queryKey: key("overview", projectId), queryFn: () => getOverview(projectId), refetchInterval: INSIGHT_POLL_MS });
-export const boardQuery = (projectId: string, filter: { sprintId?: string; assigneeId?: string }) =>
+export const overviewQuery = (projectId: string, refetchInterval = INSIGHT_POLL_MS) =>
+  queryOptions({ queryKey: key("overview", projectId), queryFn: () => getOverview(projectId), refetchInterval });
+export const boardQuery = (
+  projectId: string,
+  filter: { sprintId?: string; assigneeId?: string },
+  refetchInterval = BOARD_POLL_MS,
+) =>
   queryOptions({
     queryKey: key("board", projectId, filter),
     queryFn: () => getBoard(projectId, filter),
-    refetchInterval: BOARD_POLL_MS,
+    refetchInterval,
     refetchIntervalInBackground: false,
   });
 
 /** enabled = false khi người xem không được xem tổng quan (băng đầu trang gọi chung query này với tab Tổng quan). */
-export const useOverview = (projectId: string, enabled = true) => useQuery({ ...overviewQuery(projectId), enabled });
-export const useRisks = (projectId: string, enabled: boolean) =>
-  useQuery({ queryKey: key("risks", projectId), queryFn: () => getRisks(projectId), enabled, refetchInterval: INSIGHT_POLL_MS });
+export function useOverview(projectId: string, enabled = true) {
+  const realtime = useRealtimeStatus();
+  return useQuery({ ...overviewQuery(projectId, livePollMs("overview", realtime)), enabled });
+}
+export function useRisks(projectId: string, enabled: boolean) {
+  const realtime = useRealtimeStatus();
+  return useQuery({
+    queryKey: key("risks", projectId),
+    queryFn: () => getRisks(projectId),
+    enabled,
+    refetchInterval: livePollMs("overview", realtime),
+  });
+}
 export const useCapacity = (projectId: string) => useQuery({ queryKey: key("capacity", projectId), queryFn: () => getCapacity(projectId) });
 export const useMetrics = (projectId: string, enabled: boolean) =>
   useQuery({ queryKey: key("metrics", projectId), queryFn: () => getMetrics(projectId), enabled });
 export const useTasks = (projectId: string, params: PageParams, filter: { status?: TaskStatus; assigneeId?: string; q?: string }) =>
   useQuery({ queryKey: key("tasks", projectId, params, filter), queryFn: () => getTasks(projectId, params, filter) });
-export const useBoard = (projectId: string, filter: { sprintId?: string; assigneeId?: string }) => useQuery(boardQuery(projectId, filter));
+export function useBoard(projectId: string, filter: { sprintId?: string; assigneeId?: string }) {
+  const realtime = useRealtimeStatus();
+  return useQuery(boardQuery(projectId, filter, livePollMs("board", realtime)));
+}
 export const useTask = (taskKey: string | null) =>
   useQuery({ queryKey: key("task", taskKey), queryFn: () => getTask(taskKey!), enabled: !!taskKey, retry: false });
 export const useComments = (id: string | undefined) =>

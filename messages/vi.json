@@ -3279,6 +3279,7 @@
     "loggedOfEstimate": "Giờ đã log / ước lượng",
     "overEstimate": "Đã log vượt ước lượng",
     "boardLive": "Tự cập nhật mỗi 15 giây",
+    "boardLiveConnected": "Cập nhật tức thì",
     "backlog": "Backlog",
     "newSprint": "Tạo sprint",
     "startSprint": "Bắt đầu",

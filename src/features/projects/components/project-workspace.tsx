@@ -26,6 +26,7 @@ import { useAssistantConversation, useAssistantStatus } from "../ai/hooks";
 import type { Project } from "../types";
 import type { Task } from "../work-types";
 import { timelineWindow } from "../timeline/timeline-scale";
+import { useProjectLiveUpdates } from "../use-project-live-updates";
 import { useOverview } from "../work-hooks";
 import { BOARD_STATUSES } from "../work-types";
 import { BoardTab } from "./board-tab";
@@ -73,9 +74,15 @@ type ProjectWorkspaceProps = {
 export function ProjectWorkspace(props: ProjectWorkspaceProps) {
   return (
     <Suspense fallback={<LoadingState />}>
+      {props.project.can.viewTaskContent && <ProjectLiveUpdates projectId={props.project.id} />}
       <Workspace {...props} />
     </Suspense>
   );
+}
+
+function ProjectLiveUpdates({ projectId }: { projectId: string }) {
+  useProjectLiveUpdates(projectId);
+  return null;
 }
 
 /**
