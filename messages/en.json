@@ -3098,6 +3098,7 @@
       "role": "Role",
       "period": "Dates",
       "noEnd": "no end date",
+      "untilPmChange": "until the PM changes",
       "actions": "Actions",
       "removeObserverOf": "Remove observer {name}",
       "removeObserverTitle": "Remove observer?",
@@ -3816,7 +3817,7 @@
     "ended": "Allocation ended",
     "Schedule": {
       "title": "Allocations",
-      "description": "One person's load on every project by week (green / yellow / red), with each task. Managers and HR can see the whole team. Read-only; add people to a project from its Staffing tab.",
+      "description": "One person's load on every project by week (green / yellow / red), with each task. Managers and HR can see the whole team. Read-only; add people to a project from its Members tab.",
       "person": "Person",
       "mine": "My schedule",
       "pickTitle": "Pick someone to view",

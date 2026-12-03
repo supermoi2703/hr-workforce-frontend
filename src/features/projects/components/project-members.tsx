@@ -174,7 +174,8 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
                     <TableCell className="whitespace-nowrap">
                       <span className="inline-flex flex-wrap items-center gap-2">
                         <span className="tabular-nums">
-                          {formatDate(member.fromDate)} – {member.toDate ? formatDate(member.toDate) : t("noEnd")}
+                          {formatDate(member.fromDate)} –{" "}
+                          {member.toDate ? formatDate(member.toDate) : member.role === "PM" ? t("untilPmChange") : t("noEnd")}
                         </span>
                         {member.toDate && member.toDate >= today && member.role !== "PM" && (
                           <span className="inline-flex h-5 items-center rounded-full bg-warning/10 px-2 text-xs font-medium text-warning">
