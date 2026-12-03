@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "../../../messages/en.json";
 import viMessages from "../../../messages/vi.json";
 import { projectKeys } from "./hooks";
-import { boardLiveMessageKey, createProjectLiveUpdates } from "./project-live-updates";
+import { BATCH_MS, boardLiveMessageKey, createProjectLiveUpdates } from "./project-live-updates";
 import { livePollMs } from "./work-hooks";
 
 const projectA = "00000000-0000-4000-8000-00000000000a";
@@ -32,7 +32,7 @@ describe("project board realtime", () => {
     vi.advanceTimersByTime(100);
     updates.onSignal({ projectId: projectA });
 
-    vi.advanceTimersByTime(299);
+    vi.advanceTimersByTime(BATCH_MS - 200 - 1);
     expect(invalidate).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(invalidate).toHaveBeenCalledTimes(1);
@@ -40,7 +40,7 @@ describe("project board realtime", () => {
     expect(invalidate).toHaveBeenCalledTimes(1);
   });
 
-  it("RF-2 marks only project A work and detail queries stale", () => {
+  it("RF-2 marks only project A work queries stale, not project details", () => {
     const updates = createProjectLiveUpdates(client, projectA);
     const workKeys = (id: string) => [
       ["projects", "work", "overview", id],
@@ -50,8 +50,10 @@ describe("project board realtime", () => {
       ["projects", "work", "board", id, { sprintId: "s2" }],
     ];
     const detailKeys = (id: string, code: string) => [projectKeys.detail(id), projectKeys.detail(code)];
-    const queriesA = [...workKeys(projectA), ...detailKeys(projectA, "PROJ-A")].map((key) => ({ key, id: projectA }));
+    const queriesA = workKeys(projectA).map((key) => ({ key, id: projectA }));
     const otherQueries = [
+      // Việc đổi không làm đổi chi tiết dự án: không tải lại.
+      ...detailKeys(projectA, "PROJ-A").map((key) => ({ key, id: projectA })),
       ...[...workKeys(projectB), ...detailKeys(projectB, "PROJ-B")].map((key) => ({ key, id: projectB })),
       { key: ["projects", "work", "team-load", { projectId: projectA }], id: projectA },
       { key: ["projects", "members", projectA, "current"], id: projectA },
@@ -61,15 +63,41 @@ describe("project board realtime", () => {
       client.setQueryData(key, { id });
     }
     const isStale = (key: readonly unknown[]) => client.getQueryCache().find({ queryKey: key })?.isStaleByTime(Infinity);
+    vi.advanceTimersByTime(1_000); // dữ liệu có trước tín hiệu
 
     updates.onSignal({ projectId: projectB });
-    vi.advanceTimersByTime(500);
+    vi.advanceTimersByTime(BATCH_MS);
     for (const { key } of [...queriesA, ...otherQueries]) expect(isStale(key)).toBe(false);
 
     updates.onSignal({ projectId: projectA });
-    vi.advanceTimersByTime(500);
+    vi.advanceTimersByTime(BATCH_MS);
     for (const { key } of queriesA) expect(isStale(key)).toBe(true);
     for (const { key } of otherQueries) expect(isStale(key)).toBe(false);
+  });
+
+  it("RF-6 skips queries refreshed or started after the signal, reloads ones in flight at the signal", () => {
+    const updates = createProjectLiveUpdates(client, projectA);
+    const board = ["projects", "work", "board", projectA, {}];
+    const overview = ["projects", "work", "overview", projectA];
+    const timeline = ["projects", "work", "timeline", projectA, "2026-12-03"];
+    const risks = ["projects", "work", "risks", projectA];
+    client.setQueryData(board, []);
+    client.setQueryData(overview, {});
+    vi.advanceTimersByTime(1_000);
+    // Lần tải này bắt đầu trước thay đổi: có thể mang dữ liệu cũ.
+    void client.fetchQuery({ queryKey: timeline, queryFn: () => new Promise(() => undefined) }).catch(() => undefined);
+
+    updates.onSignal({ projectId: projectA });
+    vi.advanceTimersByTime(100);
+    client.setQueryData(board, [1]); // người kéo thẻ đã tự làm mới sau khi ghi
+    void client.fetchQuery({ queryKey: risks, queryFn: () => new Promise(() => undefined) }).catch(() => undefined); // bắt đầu sau tín hiệu
+    vi.advanceTimersByTime(BATCH_MS);
+
+    const invalidated = (key: readonly unknown[]) => client.getQueryCache().find({ queryKey: key })?.state.isInvalidated;
+    expect(invalidated(board)).toBe(false);
+    expect(invalidated(risks)).toBe(false);
+    expect(invalidated(overview)).toBe(true);
+    expect(invalidated(timeline)).toBe(true);
   });
 
   it("RF-3 uses 60 seconds when connected and 15/30 seconds otherwise", () => {
