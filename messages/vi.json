@@ -4638,6 +4638,7 @@
       "empty": "Không có phiếu lương.",
       "emptyFiltered": "Không có phiếu nào khớp bộ lọc.",
       "emptyNotCalculated": "Chưa có bảng lương. Bấm Tính lương.",
+      "emptyOpen": "Chưa có bảng lương. Chốt công tháng này rồi bấm Khóa kỳ, sau đó mới tính lương.",
       "code": "Mã",
       "name": "Tên",
       "office": "Văn phòng",
@@ -4892,6 +4893,7 @@
       "stateAccepted": "Đã chấp nhận",
       "stateRejected": "Từ chối",
       "pickPeriod": "Chọn một kỳ hợp lệ.",
+      "noPeriod": "Tháng {month} chưa có kỳ lương.",
       "openBlocking": "Còn {count} thắc mắc chặn đóng kỳ.",
       "noneOpen": "Không còn thắc mắc chờ xử lý.",
       "empty": "Không có thắc mắc nào.",
@@ -5002,6 +5004,12 @@
       "PAID_OUTSIDE_CONTRACT": "Có công ngoài thời hạn hợp đồng",
       "LEGACY": "Cảnh báo cũ",
       "OT_MANUAL_OVERRIDE": "Giờ OT nhập tay thay cho giờ tính từ phiếu làm thêm"
+    },
+    "warningTypes": {
+      "W_GT_N": "Công W lớn hơn công chuẩn N",
+      "OT_MONTH_CAP": "OT vượt trần giờ/tháng",
+      "REGION_FALLBACK": "Văn phòng chưa có mức lương tối thiểu vùng riêng",
+      "TIMESHEET_PENDING": "Còn ngày công chờ HR quyết"
     },
     "checks": {
       "loading": "Đang kiểm tra...",

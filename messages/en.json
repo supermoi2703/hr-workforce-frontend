@@ -4638,6 +4638,7 @@
       "empty": "No payslips.",
       "emptyFiltered": "No payslip matches the filter.",
       "emptyNotCalculated": "No payslips yet. Click Calculate payroll.",
+      "emptyOpen": "No payslips yet. Lock the timesheet period for this month, click Lock period, then calculate payroll.",
       "code": "Code",
       "name": "Name",
       "office": "Office",
@@ -4892,6 +4893,7 @@
       "stateAccepted": "Accepted",
       "stateRejected": "Rejected",
       "pickPeriod": "Pick a valid period.",
+      "noPeriod": "There is no payroll period for {month}.",
       "openBlocking": "{count} queries still block closing this period.",
       "noneOpen": "No open queries.",
       "empty": "No queries.",
@@ -5002,6 +5004,12 @@
       "PAID_OUTSIDE_CONTRACT": "Has worked days outside the contract term",
       "LEGACY": "Legacy warning",
       "OT_MANUAL_OVERRIDE": "OT hours entered by hand replace the hours from overtime requests"
+    },
+    "warningTypes": {
+      "W_GT_N": "Worked days exceed standard days",
+      "OT_MONTH_CAP": "OT exceeds the monthly cap",
+      "REGION_FALLBACK": "Office has no regional minimum wage of its own",
+      "TIMESHEET_PENDING": "Work days awaiting HR decision"
     },
     "checks": {
       "loading": "Checking...",

@@ -19,8 +19,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { isApiError } from "@/lib/api/errors";
 import { formatDateTime, todayIsoDate } from "@/lib/format";
 import { buildResolveBody, nextMonth, validateResolve, type ResolveValues } from "../feedback";
-import { useComplaints, usePayrollErrorMessage, useResolveComplaint } from "../hooks";
-import { isValidMonth } from "../status";
+import { useComplaints, usePayrollErrorMessage, usePeriods, useResolveComplaint } from "../hooks";
+import { isValidMonth, latestPublished } from "../status";
 import type { ComplaintView, FeedbackStatus } from "../types";
 import { PayslipDrawer } from "./payslip-drawer";
 
@@ -29,7 +29,10 @@ const ALL = "ALL";
 /** Xử lý thắc mắc của một kỳ: danh sách phân trang phía server, ngăn chi tiết và quyết định Chấp nhận / Từ chối. */
 export function ComplaintPage({ initialMonth }: { initialMonth?: string }) {
   const t = useTranslations("Payroll.complaints");
-  const [monthInput, setMonthInput] = useState(initialMonth && isValidMonth(initialMonth) ? initialMonth : previousMonth());
+  // Chưa chọn tháng: mặc định kỳ gần nhất đã phát hành trong năm (chỉ kỳ đó mới có thắc mắc), không có thì tháng trước.
+  const [picked, setMonthInput] = useState<string | null>(initialMonth && isValidMonth(initialMonth) ? initialMonth : null);
+  const periods = usePeriods(Number(todayIsoDate().slice(0, 4)));
+  const monthInput = picked ?? (periods.isPending ? "" : (latestPublished(periods.data) ?? previousMonth()));
   const [status, setStatus] = useState<string>(ALL);
   const [selected, setSelected] = useState<ComplaintView | null>(null);
   const tableState = useDataTableState();
@@ -39,6 +42,7 @@ export function ComplaintPage({ initialMonth }: { initialMonth?: string }) {
   const query = useComplaints({ month: month ?? "", status: statusFilter, page: tableState.pageParams.page, size: tableState.pageParams.size }, !!month);
   // Số thắc mắc còn mở: chặn đóng kỳ.
   const openCount = useComplaints({ month: month ?? "", status: "OPEN", page: 0, size: 1 }, !!month);
+  const noPeriod = isApiError(query.error) && query.error.code === "PAYROLL_PERIOD_NOT_FOUND";
 
   function changeFilter(update: () => void) {
     update();
@@ -113,8 +117,10 @@ export function ComplaintPage({ initialMonth }: { initialMonth?: string }) {
         }
       />
 
-      {!month ? (
+      {periods.isPending && !picked ? null : !month ? (
         <EmptyState title={t("pickPeriod")} />
+      ) : noPeriod ? (
+        <EmptyState title={t("noPeriod", { month })} />
       ) : (
         <>
           {openCount.data && (

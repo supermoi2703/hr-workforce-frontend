@@ -187,7 +187,7 @@ export function PayslipSheet({ month, status, employees, initialWarningType }: P
         getRowId={(row) => row.employeeId}
         empty={
           <EmptyState
-            title={filtered ? t("emptyFiltered") : status === "OPEN" || status === "LOCKED" ? t("emptyNotCalculated") : t("empty")}
+            title={filtered ? t("emptyFiltered") : status === "OPEN" ? t("emptyOpen") : status === "LOCKED" ? t("emptyNotCalculated") : t("empty")}
           />
         }
       />
