@@ -3098,6 +3098,7 @@
       "role": "Vai trò",
       "period": "Thời gian",
       "noEnd": "chưa có ngày kết thúc",
+      "untilPmChange": "đến khi đổi PM",
       "actions": "Thao tác",
       "removeObserverOf": "Bỏ quan sát của {name}",
       "removeObserverTitle": "Bỏ người quan sát?",
@@ -3815,7 +3816,7 @@
     "ended": "Đã kết thúc phân bổ",
     "Schedule": {
       "title": "Phân bổ nhân sự",
-      "description": "Tải của một người trên mọi dự án theo tuần (xanh / vàng / đỏ), kèm từng việc. Cấp trên và HR xem được cả nhóm. Chỉ để xem; đưa người vào dự án làm ở tab Nhân sự của dự án.",
+      "description": "Tải của một người trên mọi dự án theo tuần (xanh / vàng / đỏ), kèm từng việc. Cấp trên và HR xem được cả nhóm. Chỉ để xem; đưa người vào dự án làm ở tab Thành viên của dự án.",
       "person": "Người",
       "mine": "Lịch của tôi",
       "pickTitle": "Chọn một người để xem",
