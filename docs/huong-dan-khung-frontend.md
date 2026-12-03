@@ -13,8 +13,9 @@ npm run dev                  # http://localhost:3000
 ```
 
 `.env.local` tạo từ bản cũ của `.env.example` thì so lại với bản mới, thêm các biến còn thiếu. Ví dụ
-`NEXT_PUBLIC_WS_URL=ws://localhost:8080/ws` (chuông thông báo realtime; thiếu thì chuông chỉ tự cập nhật 30 giây một
-lần). Biến `NEXT_PUBLIC_*` chỉ được đọc lúc khởi động / build: sửa xong phải chạy lại `npm run dev`. Trên Vercel cũng
+`NEXT_PUBLIC_WS_URL=ws://localhost:8080/ws` (chuông thông báo và board dự án realtime; thiếu thì chuông chỉ tự cập nhật
+30 giây một lần, board 15 giây). Kênh mới thì nghe bằng `useRealtimeSubscription(đích, handler)` của
+`src/lib/realtime/realtime-provider.tsx`; ví dụ `src/features/projects/use-project-live-updates.ts`. Biến `NEXT_PUBLIC_*` chỉ được đọc lúc khởi động / build: sửa xong phải chạy lại `npm run dev`. Trên Vercel cũng
 phải khai, xem `docs/05` mục 5.4 của repo backend.
 
 Hai chế độ đăng nhập (`NEXT_PUBLIC_AUTH_MODE` trong `.env.local`, sửa xong chạy lại `npm run dev`):
