@@ -3278,6 +3278,7 @@
     "loggedOfEstimate": "Hours logged / estimate",
     "overEstimate": "Logged more than the estimate",
     "boardLive": "Updates every 15 seconds",
+    "boardLiveConnected": "Live updates",
     "backlog": "Backlog",
     "newSprint": "New sprint",
     "startSprint": "Start",

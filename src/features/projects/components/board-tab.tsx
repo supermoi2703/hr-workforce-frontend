@@ -9,7 +9,9 @@ import { ErrorState, LoadingState } from "@/components/shared/states";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import { formatDate, todayIsoDate } from "@/lib/format";
+import { useRealtimeStatus } from "@/lib/realtime/realtime-provider";
 import { cn } from "@/lib/utils";
+import { boardLiveMessageKey } from "../project-live-updates";
 import { transitionTask } from "../work-api";
 import { useProjectMembers } from "../hooks";
 import { useBoard, useWorkCategories, useWorkErrorMessage, useWorkMutation, useSprints } from "../work-hooks";
@@ -52,13 +54,14 @@ const DUE_CHIP: Record<DueTone, string> = {
 };
 
 /**
- * S5: bảng 4 cột. Kéo bằng HTML5, không cần thư viện; tự tải lại 3 giây nên trình duyệt khác thấy thay đổi. Đầu cột có dải
+ * S5: bảng 4 cột. Kéo bằng HTML5, không cần thư viện. Đầu cột có dải
  * màu trạng thái (cùng bộ màu với chip), nút thu gọn; cột cuộn riêng nên đầu cột luôn thấy. Thẻ việc (kiểu Trello, 1/12):
  * nhãn màu giai đoạn (cùng màu tab Lịch), mã + ưu tiên, tiêu đề, chip hạn 4 tông, giờ đã log / ước lượng, người làm.
  * "+ Thêm việc" cuối cột Chưa làm (backend chỉ tạo việc ở trạng thái này), vào luôn sprint đang lọc.
  */
 export function BoardTab({ project, onOpenTask }: { project: Project; onOpenTask: (key: string) => void }) {
   const t = useTranslations("ProjectWork");
+  const realtime = useRealtimeStatus();
   const errorMessage = useWorkErrorMessage();
   const queryClient = useQueryClient();
   const [assigneeId, setAssigneeId] = useState<string | undefined>();
@@ -137,7 +140,7 @@ export function BoardTab({ project, onOpenTask }: { project: Project; onOpenTask
         )}
         <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
           <span className="size-1.5 animate-pulse rounded-full bg-success" aria-hidden />
-          {t("boardLive")}
+          {t(boardLiveMessageKey(realtime))}
         </span>
       </div>
       {/* Từ xl: hàng ngang để cột thu gọn chỉ còn dải hẹp; nhỏ hơn: lưới, cột thu gọn chỉ còn đầu cột. */}
