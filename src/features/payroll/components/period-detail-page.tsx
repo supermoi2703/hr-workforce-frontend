@@ -145,7 +145,7 @@ export function PeriodDetailPage({ month }: { month: string }) {
       {p.status === "OPEN" || p.status === "LOCKED" ? (
         <section className="space-y-2">
           <h2 className="font-heading text-lg font-semibold">{t("sheet.title")}</h2>
-          <EmptyState title={t("sheet.emptyNotCalculated")} />
+          <EmptyState title={t(p.status === "OPEN" ? "sheet.emptyOpen" : "sheet.emptyNotCalculated")} />
         </section>
       ) : (
         <PayslipSheet key={warningType ?? ""} month={p.month} status={p.status} employees={p.employees} initialWarningType={warningType} />

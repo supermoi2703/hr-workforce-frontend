@@ -1,4 +1,4 @@
-import type { PayrollAction, PayrollPeriodStatus, PeriodDetail, StatusLogEntry } from "./types";
+import type { PayrollAction, PayrollPeriodStatus, PeriodDetail, PeriodRow, StatusLogEntry } from "./types";
 
 /** Thứ tự 6 trạng thái của một kỳ lương, dùng cho stepper. */
 export const PAYROLL_STEPS: PayrollPeriodStatus[] = ["OPEN", "LOCKED", "CALCULATED", "APPROVED", "PUBLISHED", "CLOSED"];
@@ -49,4 +49,10 @@ export function sortedLog(log: StatusLogEntry[]): StatusLogEntry[] {
 /** "yyyy-MM" hợp lệ (tháng 01..12). */
 export function isValidMonth(value: string): boolean {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+}
+
+/** Tháng của kỳ mới nhất đã phát hành (PUBLISHED, CLOSED): chỉ kỳ đó mới có thắc mắc. Không có thì null. */
+export function latestPublished(rows: PeriodRow[] | undefined): string | null {
+  const published = (rows ?? []).filter((row) => row.status === "PUBLISHED" || row.status === "CLOSED");
+  return published.reduce<string | null>((latest, row) => (latest === null || row.month > latest ? row.month : latest), null);
 }
