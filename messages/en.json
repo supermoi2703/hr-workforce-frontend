@@ -3277,7 +3277,7 @@
     "dueSoon": "Due soon",
     "loggedOfEstimate": "Hours logged / estimate",
     "overEstimate": "Logged more than the estimate",
-    "boardLive": "Updates every 3 seconds",
+    "boardLive": "Updates every 15 seconds",
     "backlog": "Backlog",
     "newSprint": "New sprint",
     "startSprint": "Start",
