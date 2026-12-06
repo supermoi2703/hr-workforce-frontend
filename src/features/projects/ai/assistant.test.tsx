@@ -3,9 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import vi from "../../../../messages/vi.json";
 import { skillsQuery } from "../work-api";
-import type { AssigneeSuggestions, SuggestionCandidate } from "../work-types";
+import type { AssigneeSuggestions, SuggestionCandidate, Task } from "../work-types";
 import { AssistantAnswerView } from "./assistant-answer";
-import { criteriaForTask, historyFor, taskFromWork, understoodChips, visibleCandidates } from "./assistant-rules";
+import { criteriaForCreated, criteriaForTask, historyFor, needsAssignee, taskFromWork, understoodChips, visibleCandidates } from "./assistant-rules";
 import type { AssistantAnswer, AssistantEntry, Understood } from "./types";
 
 const base: Understood = {
@@ -111,6 +111,29 @@ describe("trợ lý phân bổ: chip, lịch sử, điền sẵn", () => {
     });
     expect(skillsQuery(criteriaForTask(virtual).skills)).toBe("react:3,ts:1");
     expect(skillsQuery([])).toBeUndefined();
+  });
+
+  it("after creating the task, suggests people from the saved task and the understood office", () => {
+    const saved = {
+      common: false,
+      card: { id: "t9", key: "CRM-9", assignee: null, startDate: "2026-12-01", dueDate: null },
+      skills: [
+        { id: "react", minLevel: 2 },
+        { id: "ts", minLevel: null },
+      ],
+    } as unknown as Task;
+    expect(criteriaForCreated(saved, virtual)).toEqual({
+      skills: [
+        { skillId: "react", minLevel: 2 },
+        { skillId: "ts", minLevel: 1 },
+      ],
+      from: "2026-12-01",
+      to: null,
+      officeId: "hn",
+    });
+    expect(needsAssignee(saved)).toBe(true);
+    expect(needsAssignee({ ...saved, card: { ...saved.card, assignee: { id: "e1" } } } as unknown as Task)).toBe(false);
+    expect(needsAssignee({ ...saved, common: true } as Task)).toBe(false);
   });
 
   it("shows as many people as asked for, five by default", () => {

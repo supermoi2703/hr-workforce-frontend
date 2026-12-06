@@ -1,6 +1,6 @@
 import type { TaskFormInitial } from "../components/task-form-dialog";
 import type { SuggestionInitialCriteria } from "../components/suggest-assignee-dialog";
-import type { SuggestionCandidate } from "../work-types";
+import type { SuggestionCandidate, Task } from "../work-types";
 import type { AssistantEntry, AssistantTurn, Understood } from "./types";
 
 /** Số lượt trước gửi kèm câu hỏi (backend chỉ dùng 2 lượt cuối). */
@@ -66,6 +66,24 @@ export function criteriaForTask(understood: Understood): SuggestionInitialCriter
     to: understood.to,
     officeId: understood.officeId,
   };
+}
+
+/**
+ * Điều kiện mở "Gợi ý người" ngay sau khi tạo việc từ trợ lý. Kỹ năng và ngày lấy theo việc đã lưu (PM có thể đã sửa
+ * trong form); văn phòng lấy theo câu trợ lý đã hiểu vì form không có ô văn phòng.
+ */
+export function criteriaForCreated(task: Task, understood: Understood): SuggestionInitialCriteria {
+  return {
+    skills: task.skills.map((skill) => ({ skillId: skill.id, minLevel: skill.minLevel ?? 1 })),
+    from: task.card.startDate,
+    to: task.card.dueDate,
+    officeId: understood.officeId,
+  };
+}
+
+/** Việc vừa tạo còn cần chọn người: chưa giao ai và không phải việc chung. */
+export function needsAssignee(task: Task): boolean {
+  return !task.common && !task.card.assignee;
 }
 
 /** Người hiện sẵn: theo số người câu hỏi cần (ít nhất 1), mặc định 5; bấm "Xem thêm" thì hiện hết. */
