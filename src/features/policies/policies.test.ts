@@ -161,7 +161,8 @@ describe("groupByModule / policyMessageKey", () => {
   it("mọi khóa đã biết có bản dịch", () => {
     const keys = Object.keys(en.Policies.keys);
     expect(keys).toContain(policyMessageKey("attendance.duplicate_punch_window"));
-    expect(keys).toHaveLength(24);
+    expect(keys).toContain(policyMessageKey("project.workload_yellow_max_percent"));
+    expect(keys).toHaveLength(28);
   });
 });
 
