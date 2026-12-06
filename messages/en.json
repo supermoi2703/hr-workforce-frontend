@@ -2228,7 +2228,8 @@
       "calendar": "Office calendar",
       "attendance": "Attendance",
       "face": "Face check-in",
-      "contract": "Contracts"
+      "contract": "Contracts",
+      "project": "Projects"
     },
     "types": {
       "INTEGER": "Whole number",
@@ -2274,6 +2275,22 @@
       "pastDate": "The start date cannot be in the past."
     },
     "keys": {
+      "project_workload_task_hours_per_day": {
+        "name": "Task hours per day",
+        "description": "Hours of task work one person can take in a full working day. Used as capacity for workload."
+      },
+      "project_workload_yellow_max_percent": {
+        "name": "Yellow load limit (%)",
+        "description": "Weekly load above 100% of capacity up to this percent is yellow (needs agreement); above it is red."
+      },
+      "project_workload_day_max_hours": {
+        "name": "Max task hours in a day",
+        "description": "A day with more task hours than this is red (labour code: at most 12 hours a day including overtime)."
+      },
+      "project_allocation_max_percent": {
+        "name": "Allocation % cap (no longer used)",
+        "description": "No longer used since 25/11: load is computed from task hours, see the other three keys in this group."
+      },
       "approval_leave_hr_step_min_days": {
         "name": "Leave length that needs HR approval",
         "description": "Leave requests of at least this many days get an extra HR approval step."

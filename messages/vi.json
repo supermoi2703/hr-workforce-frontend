@@ -2228,7 +2228,8 @@
       "calendar": "Lịch văn phòng",
       "attendance": "Chấm công",
       "face": "Chấm công khuôn mặt",
-      "contract": "Hợp đồng"
+      "contract": "Hợp đồng",
+      "project": "Dự án"
     },
     "types": {
       "INTEGER": "Số nguyên",
@@ -2274,6 +2275,22 @@
       "pastDate": "Ngày bắt đầu không được ở quá khứ."
     },
     "keys": {
+      "project_workload_task_hours_per_day": {
+        "name": "Giờ làm task mỗi ngày",
+        "description": "Số giờ task một người nhận được trong một ngày làm đủ. Là năng lực dùng để tính tải."
+      },
+      "project_workload_yellow_max_percent": {
+        "name": "Ngưỡng tải vàng (%)",
+        "description": "Tải tuần trên 100% năng lực đến mức này là vàng (cần thoả thuận); vượt mức này là đỏ."
+      },
+      "project_workload_day_max_hours": {
+        "name": "Giờ task tối đa một ngày",
+        "description": "Ngày có số giờ task vượt mức này là đỏ (luật lao động: tối đa 12 giờ một ngày kể cả làm thêm)."
+      },
+      "project_allocation_max_percent": {
+        "name": "Trần % phân bổ (không còn dùng)",
+        "description": "Không còn dùng từ 25/11: tải tính từ giờ task, xem ba khoá tải còn lại trong nhóm này."
+      },
       "approval_leave_hr_step_min_days": {
         "name": "Số ngày nghỉ cần HR duyệt",
         "description": "Đơn nghỉ từ số ngày này trở lên có thêm bước HR duyệt."
