@@ -3503,6 +3503,8 @@
     "inactiveCategory": "ngừng dùng",
     "suggestion": "Gợi ý của nhóm: {hours} · {skills}",
     "applySuggestion": "Áp dụng gợi ý",
+    "aiSkillsInUse": "Đang dùng kỹ năng AI gợi ý.",
+    "useCategorySkills": "Dùng kỹ năng mặc định của nhóm",
     "dateHint": "Để trống: việc trong sprint lấy ngày của sprint, việc ngoài sprint là chưa lên lịch.",
     "dateHintSprint": "Để trống: lấy ngày của sprint ({from} – {to}).",
     "datesInvalid": "Ngày bắt đầu phải trước hoặc trùng hạn.",
@@ -5291,6 +5293,7 @@
       "send": "Gửi",
       "privacy": "Câu hỏi được gửi tới Gemini để hiểu ý. Đừng nhập thông tin cá nhân.",
       "clear": "Xoá hội thoại",
+      "created": "Đã tạo {key}. Chọn người để giao.",
       "intent": {
         "FIND_PEOPLE": "Tìm người:",
         "TEAM_AVAILABILITY": "Ai còn trống:",

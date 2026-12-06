@@ -64,17 +64,21 @@ export type TaskFormInitial = {
 /**
  * Tạo hoặc sửa việc. Nhóm công việc điền sẵn giờ và kỹ năng (PM sửa được); ngày bắt đầu, hạn để trống thì lấy theo
  * sprint; kỹ năng kèm mức tối thiểu là đầu vào của gợi ý người (workload, backend README module project mục 7.1).
+ *
+ * @param onCreated tạo mới xong thì gọi hàm này với việc vừa lưu thay cho `onClose` (trợ lý AI mở tiếp "Gợi ý người")
  */
 export function TaskFormDialog({
   project,
   task,
   initial,
   onClose,
+  onCreated,
 }: {
   project: Project;
   task?: Task;
   initial?: TaskFormInitial;
   onClose: () => void;
+  onCreated?: (created: Task) => void;
 }) {
   const t = useTranslations("ProjectWork");
   const tCommon = useTranslations("Common");
@@ -111,6 +115,8 @@ export function TaskFormDialog({
         },
   );
   const [common, setCommon] = useState(false);
+  // Kỹ năng đang là kỹ năng AI gợi ý: ẩn "Áp dụng gợi ý" của nhóm để không ghi đè nhầm
+  const [aiSkills, setAiSkills] = useState(false);
 
   const category = (categories.data ?? []).find((item) => item.id === categoryId) ?? null;
   const estimateMinutes = parseHours(draft.estimate);
@@ -140,14 +146,29 @@ export function TaskFormDialog({
   });
 
   function chooseCategory(next: WorkCategory | null) {
+    setAiSkills(false);
     setCategoryId(next?.id ?? "");
     setDraft((current) => applyCategory(current, next, mode));
   }
 
   // Gợi ý AI (trợ lý phân bổ, phần A): đặt nhóm mà không chạy luật điền sẵn của nhóm, rồi thay kỹ năng bằng kỹ năng AI.
+  // AI không đoán được kỹ năng nào thì dùng kỹ năng của nhóm (cần nhóm đầy đủ từ danh mục), không xoá trắng.
   function applyProfile(profile: TaskProfile) {
+    const aiCategory = profile.category ? ((categories.data ?? []).find((item) => item.id === profile.category!.id) ?? null) : null;
     if (profile.category) setCategoryId(profile.category.id);
-    setDraft((current) => applyAiProfile(current, profile));
+    setAiSkills(profile.skills.length > 0);
+    setDraft((current) => applyAiProfile(current, { category: aiCategory, skills: profile.skills }));
+  }
+
+  function backToCategorySkills(current: WorkCategory) {
+    setAiSkills(false);
+    setDraft((draftNow) => applySuggestion(draftNow, current));
+  }
+
+  // Tạo mới xong: người gọi có onCreated thì giao lại việc vừa lưu cho người gọi, không thì đóng như cũ
+  function finish(saved: Task) {
+    if (!task && onCreated) onCreated(saved);
+    else onClose();
   }
 
   const people = (members.data ?? []).filter((member) => member.role !== "OBSERVER");
@@ -169,7 +190,7 @@ export function TaskFormDialog({
   const assigneeChanged = !task || (task.card.assignee?.id ?? NOBODY) !== assignee;
 
   function save() {
-    mutation.mutate(undefined, { onSuccess: onClose, onError: (error) => toast.error(errorMessage(error)) });
+    mutation.mutate(undefined, { onSuccess: finish, onError: (error) => toast.error(errorMessage(error)) });
   }
 
   async function submit() {
@@ -249,16 +270,27 @@ export function TaskFormDialog({
                         ? t("suggestion", { hours: formatMinutes(category.defaultMinutes), skills: suggestionSkills(category, skillOptions.data ?? []) })
                         : t("suggestionHoursOnly", { hours: formatMinutes(category.defaultMinutes) })}
                     </span>
-                    {showSuggestion && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className="border-primary/40 text-primary"
-                        onClick={() => setDraft((current) => applySuggestion(current, category))}
-                      >
-                        {t("applySuggestion")}
-                      </Button>
+                    {aiSkills ? (
+                      <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                        {t("aiSkillsInUse")}
+                        {showSuggestion && (
+                          <Button type="button" size="sm" variant="link" className="h-auto p-0 text-xs" onClick={() => backToCategorySkills(category)}>
+                            {t("useCategorySkills")}
+                          </Button>
+                        )}
+                      </span>
+                    ) : (
+                      showSuggestion && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="border-primary/40 text-primary"
+                          onClick={() => setDraft((current) => applySuggestion(current, category))}
+                        >
+                          {t("applySuggestion")}
+                        </Button>
+                      )
                     )}
                   </div>
                 )}
@@ -317,7 +349,10 @@ export function TaskFormDialog({
                 labelledBy="task-skills-label"
                 value={draft.skills}
                 options={skillOptions.data ?? []}
-                onChange={(skills) => setDraft((current) => ({ ...current, skills, skillsTouched: true }))}
+                onChange={(skills) => {
+                  setAiSkills(false);
+                  setDraft((current) => ({ ...current, skills, skillsTouched: true }));
+                }}
               />
             </Section>
           )}
@@ -343,7 +378,7 @@ export function TaskFormDialog({
           onConfirm={() =>
             mutation
               .mutateAsync(undefined)
-              .then(onClose)
+              .then(finish)
               .catch((failure) => {
                 toast.error(errorMessage(failure));
                 throw failure;

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { RotateCcwIcon, SendIcon, SparklesIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
@@ -12,8 +13,10 @@ import { cn } from "@/lib/utils";
 import { SuggestAssigneeDialog } from "../components/suggest-assignee-dialog";
 import { TaskFormDialog } from "../components/task-form-dialog";
 import type { Project } from "../types";
+import type { Task } from "../work-types";
+import type { SuggestionInitialCriteria } from "../components/suggest-assignee-dialog";
 import { AssistantAnswerView, Examples } from "./assistant-answer";
-import { MAX_QUESTION_LENGTH, criteriaForTask, taskFromWork } from "./assistant-rules";
+import { MAX_QUESTION_LENGTH, criteriaForCreated, criteriaForTask, needsAssignee, taskFromWork } from "./assistant-rules";
 import { useAiErrorMessage, type useAssistantConversation } from "./hooks";
 import type { Understood } from "./types";
 
@@ -54,6 +57,8 @@ export function AssistantSheet({
   const [text, setText] = useState("");
   const [suggesting, setSuggesting] = useState<Understood | null>(null);
   const [creating, setCreating] = useState<Understood | null>(null);
+  // Việc vừa tạo từ "Tạo task với yêu cầu này": mở luôn "Gợi ý người" để giao (1 việc = 1 người)
+  const [assigning, setAssigning] = useState<{ taskId: string; taskKey: string; criteria: SuggestionInitialCriteria } | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const { entries, pending, ask, retry, clear } = conversation;
 
@@ -78,6 +83,13 @@ export function AssistantSheet({
     onOpenPerson,
     onAsk: submit,
   };
+
+  function created(task: Task, understood: Understood) {
+    setCreating(null);
+    if (!needsAssignee(task)) return;
+    toast.success(t("created", { key: task.card.key }));
+    setAssigning({ taskId: task.card.id, taskKey: task.card.key, criteria: criteriaForCreated(task, understood) });
+  }
 
   return (
     <>
@@ -193,7 +205,23 @@ export function AssistantSheet({
           onClose={() => setSuggesting(null)}
         />
       )}
-      {creating && <TaskFormDialog project={project} initial={taskFromWork(creating)} onClose={() => setCreating(null)} />}
+      {creating && (
+        <TaskFormDialog
+          project={project}
+          initial={taskFromWork(creating)}
+          onClose={() => setCreating(null)}
+          onCreated={(task) => created(task, creating)}
+        />
+      )}
+      {assigning && (
+        <SuggestAssigneeDialog
+          project={project}
+          taskId={assigning.taskId}
+          taskKey={assigning.taskKey}
+          initialCriteria={assigning.criteria}
+          onClose={() => setAssigning(null)}
+        />
+      )}
     </>
   );
 }

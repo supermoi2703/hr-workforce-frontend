@@ -3503,6 +3503,8 @@
     "inactiveCategory": "inactive",
     "suggestion": "Category suggests: {hours} · {skills}",
     "applySuggestion": "Apply suggestion",
+    "aiSkillsInUse": "Using the skills suggested by AI.",
+    "useCategorySkills": "Use the category's default skills",
     "dateHint": "Leave empty: tasks in a sprint use the sprint dates; others stay unscheduled.",
     "dateHintSprint": "Leave empty to use the sprint dates ({from} – {to}).",
     "datesInvalid": "The start date must be on or before the due date.",
@@ -5291,6 +5293,7 @@
       "send": "Send",
       "privacy": "Your question is sent to Gemini to understand it. Do not enter personal information.",
       "clear": "Clear conversation",
+      "created": "Created {key}. Pick someone to assign.",
       "intent": {
         "FIND_PEOPLE": "Find people:",
         "TEAM_AVAILABILITY": "Who is free:",
