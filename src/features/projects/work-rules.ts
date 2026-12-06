@@ -128,7 +128,7 @@ export function minutesToHoursText(minutes: number): string {
 }
 
 /** Giờ và kỹ năng gợi ý của nhóm, cùng dạng với form. */
-export function categorySuggestion(category: WorkCategory): { estimate: string; skills: TaskSkillInput[] } {
+export function categorySuggestion(category: Pick<WorkCategory, "defaultMinutes" | "skills">): { estimate: string; skills: TaskSkillInput[] } {
   return {
     estimate: minutesToHoursText(category.defaultMinutes),
     skills: category.skills.map((skill) => ({ skillId: skill.skillId, minLevel: skill.minLevel })),
@@ -170,17 +170,26 @@ export function applySuggestion(draft: CategoryDraft, category: WorkCategory): C
 /**
  * Nút "Áp dụng" của gợi ý AI (trợ lý phân bổ, phần A): có nhóm thì lấy giờ mặc định của nhóm; kỹ năng thay bằng kỹ
  * năng AI đoán. Kỹ năng coi như PM đã chọn (đổi nhóm sau đó không ghi đè), giờ coi như chưa tự sửa.
+ * AI không đoán được kỹ năng nào thì không xoá trắng: có nhóm thì dùng kỹ năng của nhóm, không thì giữ kỹ năng đang có.
  */
 export function applyAiProfile(
   draft: CategoryDraft,
-  profile: { category: { defaultMinutes: number } | null; skills: { skillId: string; minLevel: number | null }[] },
+  profile: {
+    category: Pick<WorkCategory, "defaultMinutes" | "skills"> | null;
+    skills: { skillId: string; minLevel: number | null }[];
+  },
 ): CategoryDraft {
-  return {
+  const estimate = {
     estimate: profile.category ? minutesToHoursText(profile.category.defaultMinutes) : draft.estimate,
     estimateTouched: profile.category ? false : draft.estimateTouched,
-    skills: profile.skills.map((skill) => ({ skillId: skill.skillId, minLevel: skill.minLevel })),
-    skillsTouched: true,
   };
+  if (profile.skills.length > 0) {
+    return { ...estimate, skills: profile.skills.map((skill) => ({ skillId: skill.skillId, minLevel: skill.minLevel })), skillsTouched: true };
+  }
+  if (profile.category) {
+    return { ...estimate, skills: categorySuggestion(profile.category).skills, skillsTouched: false };
+  }
+  return { ...estimate, skills: draft.skills, skillsTouched: draft.skillsTouched };
 }
 
 /** Ngày bắt đầu không sau hạn (chuỗi yyyy-MM-dd so sánh được trực tiếp). Thiếu một bên thì hợp lệ. */

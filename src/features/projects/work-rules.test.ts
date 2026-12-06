@@ -179,7 +179,7 @@ describe("work categories", () => {
   it("applies an AI profile: category hours, AI skills, and later category changes keep those skills", () => {
     const typed = { ...EMPTY, estimate: "40", estimateTouched: true, skills: [{ skillId: "sql", minLevel: 3 }] };
     const profile = {
-      category: { defaultMinutes: 720 },
+      category: { ...API, defaultMinutes: 720 },
       skills: [
         { skillId: "react", minLevel: 3 },
         { skillId: "ts", minLevel: null },
@@ -201,6 +201,22 @@ describe("work categories", () => {
     expect(next.estimate).toBe("6");
     expect(next.estimateTouched).toBe(true);
     expect(next.skills).toEqual([{ skillId: "java", minLevel: 2 }]);
+  });
+
+  it("an AI profile with a category but no skills uses the category skills instead of clearing them", () => {
+    const typed = { ...EMPTY, skills: [{ skillId: "react", minLevel: 2 }], skillsTouched: true };
+    const next = applyAiProfile(typed, { category: API, skills: [] });
+    expect(next.estimate).toBe("8");
+    expect(next.skills).toEqual([
+      { skillId: "java", minLevel: 2 },
+      { skillId: "sql", minLevel: 2 },
+    ]);
+    expect(next.skillsTouched).toBe(false);
+  });
+
+  it("an AI profile with neither category nor skills keeps the current skills", () => {
+    const typed = { ...EMPTY, estimate: "6", estimateTouched: true, skills: [{ skillId: "react", minLevel: 2 }], skillsTouched: true };
+    expect(applyAiProfile(typed, { category: null, skills: [] })).toEqual(typed);
   });
 
   it("writes hours for the estimate box", () => {
