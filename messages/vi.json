@@ -1024,7 +1024,7 @@
       "description": "Xin mã ghép dùng một lần từ HR rồi nhập mã trên thiết bị này.",
       "code": "Mã ghép",
       "submit": "Ghép thiết bị",
-      "tokenRejected": "Cần ghép lại thiết bị này. Vui lòng xin mã mới từ HR.",
+      "tokenRejected": "Thiết bị đã bị ngắt ghép vì HR vừa cấp mã mới hoặc thu hồi thiết bị này. Xin mã mới từ HR để ghép lại.",
       "storageError": "Trình duyệt không lưu được thông tin thiết bị. Hãy bật bộ nhớ trang web và xin mã mới từ HR."
     },
     "enroll": {
@@ -1123,7 +1123,7 @@
       "empty": "Văn phòng này chưa có thiết bị",
       "reissue": "Cấp mã mới",
       "reissueTitle": "Cấp mã mới cho {name}?",
-      "reissueDescription": "Mã ghép và kết nối hiện tại sẽ mất hiệu lực ngay. Cần ghép lại thiết bị.",
+      "reissueDescription": "Máy đang dùng thiết bị này sẽ bị ngắt ngay và phải ghép lại bằng mã mới. Muốn thêm một máy chấm công khác thì dùng \"Thêm thiết bị\".",
       "revoke": "Thu hồi thiết bị",
       "revokeTitle": "Thu hồi {name}?",
       "revokeDescription": "Thiết bị sẽ không ghi được lần chấm công cho đến khi được cấp mã mới và ghép lại.",

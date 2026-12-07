@@ -1024,7 +1024,7 @@
       "description": "Ask HR for a one-time pairing code and enter it on this device.",
       "code": "Pairing code",
       "submit": "Pair device",
-      "tokenRejected": "This device must be paired again. Ask HR for a new code.",
+      "tokenRejected": "This device was unpaired because HR issued a new code or revoked it. Ask HR for a new code to pair again.",
       "storageError": "This browser could not save the device credentials. Enable site storage and ask HR for a new code."
     },
     "enroll": {
@@ -1123,7 +1123,7 @@
       "empty": "No devices in this office",
       "reissue": "Issue new code",
       "reissueTitle": "Issue a new code for {name}?",
-      "reissueDescription": "Any previous code and connection will stop working immediately. The device must be paired again.",
+      "reissueDescription": "The kiosk currently using this device is disconnected right away and must pair again with the new code. To add another kiosk, use \"Add device\".",
       "revoke": "Revoke device",
       "revokeTitle": "Revoke {name}?",
       "revokeDescription": "This device will be unable to record punches until you issue a new code and pair it again.",

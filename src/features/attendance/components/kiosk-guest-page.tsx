@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LanguageToggle } from "@/components/shared/language-toggle";
 import { LoadingState } from "@/components/shared/states";
@@ -66,7 +67,12 @@ function KioskPairingForm({ needsPairing, onPaired }: { needsPairing: boolean; o
         <h1 id="kiosk-pairing-title" className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("description")}</p>
       </div>
-      {needsPairing && <Alert><AlertDescription>{t("tokenRejected")}</AlertDescription></Alert>}
+      {needsPairing && (
+        <Alert role="alert" className="border-warning/40 bg-warning/10 text-warning">
+          <TriangleAlertIcon />
+          <AlertDescription className="text-foreground">{t("tokenRejected")}</AlertDescription>
+        </Alert>
+      )}
       {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
       <form className="space-y-4" onSubmit={submit}>
         <div className="space-y-2">
