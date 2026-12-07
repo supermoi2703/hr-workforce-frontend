@@ -107,21 +107,28 @@ export function OverviewTab({
   // Việc có số trước; giữ thứ tự cố định trong mỗi nhóm.
   const sorted = [...reminders].sort((a, b) => Number(b.count > 0) - Number(a.count > 0));
 
+  // Tối đa 4 thẻ: đủ cả HR, Nguồn lực, Đội thì bỏ thẻ thực tế (đã có ở tab Nguồn lực).
+  const showActual = !(hasHr && hasTeam);
+  const heroCount = loading
+    ? 4
+    : (hasHr ? 1 : 0) + (hasResources ? (showActual ? 3 : 2) : 0) + (hasTeam ? 1 : 0);
+
   if (failed) {
     return <ErrorState error={failed.error} onRetry={() => failed.refetch()} />;
   }
 
   return (
     <div className="grid gap-3">
-      <HeroRow>
-        {hasHr && hr.data && <HrHeroes data={hr.data} compact />}
-        {hasResources && resources.data && <ResourceHeroes data={resources.data} compact />}
+      <HeroRow count={heroCount}>
+        {hasHr && hr.data && <HrHeroes data={hr.data} />}
+        {hasResources && resources.data && <ResourceHeroes data={resources.data} showActual={showActual} />}
         {hasTeam && team.data && (
           <HeroStat
             label={tTeam("pendingApprovals")}
             value={team.data.pendingApprovals}
             icon={ClipboardCheckIcon}
-            tone="approval"
+            alert={team.data.pendingApprovals > 0 ? tCommon("needsAttention") : undefined}
+            detail={team.data.pendingApprovals === 0 ? tTeam("noPending") : undefined}
             href="/dashboard?tab=team"
           />
         )}
@@ -174,6 +181,7 @@ export function OverviewTab({
               color="var(--chart-1)"
               seriesLabel={tResources("series.planned")}
               unit="%"
+              minMax={100}
             />
           )}
           {hasHr && hr.data && (

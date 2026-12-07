@@ -4319,27 +4319,39 @@
       "allDepartments": "Mọi phòng ban",
       "range": "Khoảng thời gian",
       "weeks": "{weeks} tuần từ tuần này",
-      "reset": "Bỏ lọc",
-      "hint": "Bộ lọc áp dụng cho khối Nguồn lực và Nhân sự."
+      "reset": "Bỏ lọc"
     },
     "Common": {
-      "pending": "Chờ dữ liệu",
-      "pendingHint": "Sẽ hiện khi module {source} có dữ liệu.",
-      "sources": {
-        "worklog": "log giờ",
-        "payroll": "lương"
-      },
       "noDepartment": "Chưa có phòng",
       "showAll": "Xem tất cả ({count})",
       "showLess": "Thu gọn",
+      "remaining": "Còn {count} người khác",
+      "openAllocations": "Xem ở Phân bổ nhân sự",
       "people": "{count} người",
       "weekOf": "Tuần {date}",
-      "other": "Khác"
+      "other": "Khác",
+      "needsAttention": "Cần xử lý"
     },
     "Me": {
       "title": "Của tôi",
       "noProject": "Hôm nay chưa ở dự án nào",
       "noProfile": "Tài khoản chưa gắn hồ sơ nhân viên nên không có số liệu cá nhân.",
+      "loadTitle": "Tải của tôi theo tuần",
+      "loadPast": "4 tuần qua",
+      "loadNext": "8 tuần tới",
+      "thisWeek": "Tuần này",
+      "legendActual": "Thực tế (giờ đã log)",
+      "legendPlanned": "Kế hoạch (từ việc được giao)",
+      "legendFull": "Đủ việc 100%",
+      "leaveTitle": "Phép năm {year}",
+      "leaveAvailable": "ngày còn dùng được",
+      "leaveTotal": "Cả năm {total} ngày, cộng dần mỗi tháng",
+      "leaveParts": {
+        "used": "Đã dùng",
+        "held": "Đang chờ duyệt",
+        "available": "Còn dùng được",
+        "notYet": "Chưa cộng"
+      },
       "status": {
         "WORK": "Đủ công",
         "LATE": "Đi muộn",
@@ -4355,14 +4367,9 @@
         "LEAVE_PAID": "Nghỉ có lương",
         "LEAVE_UNPAID": "Nghỉ không lương"
       },
-      "timeTitle": "Thời gian của tôi theo dự án hôm nay",
-      "timeCenter": "đã phân bổ",
-      "free": "Còn trống",
-      "leaveTitle": "Phép năm {year}",
-      "leaveCenter": "ngày còn lại",
-      "used": "Đã dùng",
-      "available": "Còn lại",
       "projectsTitle": "Dự án đang tham gia",
+      "allocatedToday": "Hôm nay đã phân bổ {percent}%",
+      "openMyWork": "Việc của tôi",
       "role": {
         "PM": "Quản lý dự án",
         "MEMBER": "Thành viên"
@@ -4374,40 +4381,39 @@
       "export": "Xuất Excel",
       "exporting": "Đang xuất…",
       "exportFailed": "Không xuất được file",
-      "planned": "Utilization theo kế hoạch",
-      "plannedHint": "Trung bình % tải theo kế hoạch mỗi ngày làm việc (giờ task ÷ giờ làm được)",
+      "planned": "Tỷ lệ sử dụng theo kế hoạch",
       "limit": "Đủ việc {limit}%",
       "overLimit": "Trên 100%",
-      "actual": "Utilization thực tế",
-      "actualHint": "Giờ log ÷ giờ làm được",
+      "actualShort": "Thực tế 4 tuần qua",
+      "actualPeriod": "{from} – {to}",
+      "utilizationTitle": "Tỷ lệ sử dụng",
+      "meterPlanned": "Kế hoạch",
+      "meterActual": "Thực tế",
       "bench": "Chưa có việc",
-      "benchDetail": "Không có giờ task đã lên lịch trong khoảng này",
       "overloaded": "Quá tải",
-      "overloadedDetail": "Vùng đỏ · {yellow} người cần thỏa thuận (vàng)",
+      "overloadedDetail": "{yellow} người cần thỏa thuận",
       "billable": "Tính phí",
-      "billableDetail": "Phần thời gian ở dự án tính phí",
       "split": {
         "billable": "Tính phí",
         "nonBillable": "Không tính phí",
         "free": "Còn trống"
       },
-      "trendTitle": "Utilization theo kế hoạch từng tuần",
-      "heatmapTitle": "Utilization theo phòng và tuần",
-      "heatmapDescription": "Ô càng đậm càng nhiều việc theo kế hoạch. Ô đỏ là trên 100%.",
+      "trendTitle": "Tỷ lệ sử dụng theo kế hoạch từng tuần",
+      "heatmapTitle": "Tỷ lệ sử dụng theo phòng và tuần",
       "heatLegendLow": "0%",
       "heatLegendHigh": "{limit}%",
       "heatLegendOver": "Trên {limit}%",
       "heatCell": "{department}, {week}: {percent}%",
       "heatCellEmpty": "{department}, {week}: không có ngày làm việc",
       "department": "Phòng ban",
-      "departmentsTitle": "Utilization theo phòng",
-      "departmentsDescription": "Kế hoạch và thực tế, trung bình mỗi người",
+      "departmentsTitle": "Tỷ lệ sử dụng theo phòng",
+      "departmentsEmpty": "Chưa phòng nào có việc trong khoảng này.",
+      "zeroDepartments": "{count} phòng khác ở mức 0%",
       "series": {
         "planned": "Kế hoạch",
         "actual": "Thực tế"
       },
-      "distributionTitle": "Số người theo mức utilization",
-      "distributionDescription": "Bao nhiêu người ở mỗi mức kế hoạch",
+      "distributionTitle": "Số người theo mức tỷ lệ sử dụng",
       "bucket": {
         "0": "0%",
         "1-50": "1–50%",
@@ -4419,6 +4425,8 @@
       "overloadEmpty": "Không ai quá tải trong khoảng này.",
       "benchTitle": "Chưa có việc",
       "benchEmpty": "Ai cũng có việc trong khoảng này.",
+      "benchAll": "Tất cả",
+      "benchExportHint": "danh sách đủ có trong file Xuất Excel",
       "columns": {
         "person": "Nhân viên",
         "maxDaily": "Tuần cao nhất",
@@ -4431,11 +4439,10 @@
       "weeksOverValue": "{count, plural, =0 {—} other {# tuần}}",
       "plannedNow": "Kế hoạch tuần này",
       "projectsTitle": "Top dự án theo FTE",
-      "projectsDescription": "FTE = thời gian quy ra số người làm toàn thời gian",
+      "projectsDescription": "FTE: số người quy đổi làm toàn thời gian",
       "projectsEmpty": "Không dự án nào có việc trong khoảng này.",
       "fte": "FTE",
-      "timeTitle": "Thời gian theo kế hoạch dành cho đâu",
-      "timeCenter": "kế hoạch",
+      "timeTitle": "Thời gian theo kế hoạch",
       "unscheduled": "Còn {hours} giờ việc chưa lên lịch",
       "reasons": {
         "WEEK_OVER_CAPACITY": "tuần trên 125%",
@@ -4446,10 +4453,9 @@
     },
     "Team": {
       "title": "Đội của tôi",
-      "description": "Cấp dưới của bạn trên sơ đồ tổ chức",
       "people": "Số người",
       "pendingApprovals": "Chờ bạn duyệt",
-      "planned": "Utilization theo kế hoạch",
+      "planned": "Tỷ lệ sử dụng theo kế hoạch",
       "plannedDetail": "4 tuần tới",
       "lateRate": "Đi muộn tháng này",
       "awayTitle": "Vắng trong tuần",
@@ -4461,26 +4467,27 @@
         "MORNING": "Sáng",
         "AFTERNOON": "Chiều"
       },
-      "membersTitle": "Utilization theo kế hoạch từng người",
+      "membersTitle": "Tỷ lệ sử dụng theo kế hoạch từng người",
       "membersEmpty": "Hiện không có ai trong đội đang làm việc.",
+      "countsLabel": "Số người theo trạng thái",
       "badges": {
         "bench": "Chưa có việc",
         "overloaded": "Quá tải",
         "needsAgreement": "Cần thỏa thuận"
       },
-      "distributionTitle": "Đội theo mức utilization",
+      "distributionTitle": "Đội theo mức tỷ lệ sử dụng",
       "distributionCenter": "người",
       "lateRateDetail": "{count} lượt · {people} người",
-      "lateRateNone": "Chưa có bảng công"
+      "lateRateNone": "Chưa có bảng công",
+      "noPending": "Không có đơn"
     },
     "Hr": {
       "title": "Nhân sự",
-      "description": "Số người và biến động trong 12 tháng",
       "headcount": "Số người đang làm",
       "headcountDetail": "{onboarding} người sắp vào",
       "last12Months": "12 tháng qua",
+      "meta": "{people} · 12 tháng qua",
       "turnover": "Tỉ lệ nghỉ việc",
-      "turnoverDetail": "Người nghỉ ÷ số người trung bình",
       "attendance": "Chấm công hôm nay",
       "payroll": "Quỹ lương",
       "movementTitle": "Người vào và nghỉ theo tháng",
@@ -4496,7 +4503,7 @@
         "headcount": "Số người",
         "contracts": "Hợp đồng"
       },
-      "totalTitle": "Tổng số nhân viên",
+      "totalTitle": "Theo loại hình",
       "tenureTitle": "Thâm niên",
       "levelTitle": "Cấp bậc",
       "officeTitle": "Văn phòng",
@@ -4559,7 +4566,7 @@
         "overloaded": "Người quá tải",
         "bench": "Người chưa có dự án"
       },
-      "trendTitle": "Utilization theo kế hoạch từng tuần",
+      "trendTitle": "Tỷ lệ sử dụng theo kế hoạch từng tuần",
       "movementTitle": "Người vào và nghỉ theo tháng",
       "open": "Mở"
     }

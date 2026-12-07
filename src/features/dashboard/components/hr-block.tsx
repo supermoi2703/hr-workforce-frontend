@@ -13,7 +13,6 @@ import {
   RepeatIcon,
   TimerIcon,
   UsersIcon,
-  WalletIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts";
@@ -30,21 +29,38 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { APP_LOCALE, formatDate, formatNumber, formatTime } from "@/lib/format";
 import type { HrQuery } from "../api";
+import { cn } from "@/lib/utils";
 import { useHrDashboard } from "../hooks";
-import { change, lastTwo, SERIES_COLORS, withSeriesColors } from "../rules";
-import type { AttendanceToday, ContractsExpiring, DepartmentCount, HrDashboard, MonthPoint, Slice } from "../types";
+import { change, lastTwo, SERIES_COLORS, withSeriesColors, type Change } from "../rules";
+import type { AttendanceToday, ContractsExpiring, DashboardFilters, DepartmentCount, HrDashboard, MonthPoint, Slice } from "../types";
 import { BlockSection, Panel } from "./block-section";
 import { DonutChart } from "./donut-chart";
-import { HeroRow, HeroStat } from "./hero-stat";
+import { FilterBar } from "./filter-bar";
+import { HeroStat } from "./hero-stat";
 import { StatTile } from "./stat-tile";
 
 /** Tab Nhân sự: HR văn phòng, HR toàn công ty, Admin. */
-export function HrTab({ query }: { query: HrQuery }) {
+export function HrTab({
+  query,
+  filters,
+  onFiltersChange,
+}: {
+  query: HrQuery;
+  filters: DashboardFilters;
+  onFiltersChange: (next: DashboardFilters) => void;
+}) {
   const t = useTranslations("Dashboard.Hr");
+  const tCommon = useTranslations("Dashboard.Common");
   const result = useHrDashboard(query);
 
   return (
-    <BlockSection title={t("title")} description={t("description")}>
+    <BlockSection
+      title={t("title")}
+      toolbar={<FilterBar filters={filters} onChange={onFiltersChange} showRange={false} />}
+      description={
+        result.data ? t("meta", { people: tCommon("people", { count: result.data.headcount }) }) : undefined
+      }
+    >
       {result.isPending ? (
         <div className="grid gap-3">
           <Skeleton className="h-32 rounded-xl" />
@@ -59,55 +75,72 @@ export function HrTab({ query }: { query: HrQuery }) {
   );
 }
 
-/** Hàng thẻ màu đặc của Nhân sự; tab Tổng quan dùng lại thẻ đầu. */
-export function HrHeroes({ data, compact = false }: { data: HrDashboard; compact?: boolean }) {
+/** Thẻ Số người đang làm trên tab Tổng quan (hàng thẻ màu chỉ ở tab đó). */
+export function HrHeroes({ data }: { data: HrDashboard }) {
+  const t = useTranslations("Dashboard.Hr");
+  const tHero = useTranslations("Dashboard.Hero");
+  const { previous } = lastTwo(data.months);
+
+  return (
+    <HeroStat
+      label={t("headcount")}
+      value={formatNumber(data.headcount)}
+      icon={UsersIcon}
+      change={change(previous?.headcount, data.headcount)}
+      changeLabel={tHero("vsEndOfLastMonth")}
+      detail={data.onboarding > 0 ? t("headcountDetail", { onboarding: data.onboarding }) : undefined}
+      href="/dashboard?tab=hr"
+    />
+  );
+}
+
+/** "+2 so với tháng trước"; không đổi hoặc thiếu số thì không ghi. */
+function changeText(value: Change | null, label: string): string | undefined {
+  if (!value || value.direction === "flat") return undefined;
+  return `${value.value > 0 ? "+" : ""}${value.value} ${label}`;
+}
+
+/** Bốn số của tab Nhân sự: ô trắng gọn, không lặp số của các khung bên dưới. */
+function HrStats({ data }: { data: HrDashboard }) {
   const t = useTranslations("Dashboard.Hr");
   const tHero = useTranslations("Dashboard.Hero");
   const { previous, current } = lastTwo(data.months);
 
   return (
-    <>
-      <HeroStat
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <StatTile
         label={t("headcount")}
         value={formatNumber(data.headcount)}
         icon={UsersIcon}
         tone="people"
-        change={change(previous?.headcount, data.headcount)}
-        changeLabel={tHero("vsEndOfLastMonth")}
-        detail={data.onboarding > 0 ? t("headcountDetail", { onboarding: data.onboarding }) : undefined}
-        href={compact ? "/dashboard?tab=hr" : "/employees"}
+        detail={
+          changeText(change(previous?.headcount, data.headcount), tHero("vsEndOfLastMonth")) ??
+          (data.onboarding > 0 ? t("headcountDetail", { onboarding: data.onboarding }) : undefined)
+        }
+        href="/employees"
       />
-      {!compact && (
-        <HeroStat
-          label={t("hiresThisMonth")}
-          value={current?.hires ?? 0}
-          icon={LogInIcon}
-          tone="leave"
-          change={change(previous?.hires, current?.hires)}
-          changeLabel={tHero("vsLastMonth")}
-        />
-      )}
-      {!compact && (
-        <HeroStat
-          label={t("leaversThisMonth")}
-          value={current?.terminations ?? 0}
-          icon={LogOutIcon}
-          tone="approval"
-          change={change(previous?.terminations, current?.terminations)}
-          changeLabel={tHero("vsLastMonth")}
-          upIsGood={false}
-        />
-      )}
-      {!compact && (
-        <HeroStat
-          label={t("turnover")}
-          value={`${data.turnoverPercent}%`}
-          icon={RepeatIcon}
-          tone="time"
-          detail={`${t("turnoverDetail")} · ${t("last12Months")}`}
-        />
-      )}
-    </>
+      <StatTile
+        label={t("hiresThisMonth")}
+        value={current?.hires ?? 0}
+        icon={LogInIcon}
+        tone="leave"
+        detail={changeText(change(previous?.hires, current?.hires), tHero("vsLastMonth"))}
+      />
+      <StatTile
+        label={t("leaversThisMonth")}
+        value={current?.terminations ?? 0}
+        icon={LogOutIcon}
+        tone="neutral"
+        detail={changeText(change(previous?.terminations, current?.terminations), tHero("vsLastMonth"))}
+      />
+      <StatTile
+        label={t("turnover")}
+        value={`${data.turnoverPercent}%`}
+        icon={RepeatIcon}
+        tone="time"
+        detail={t("last12Months")}
+      />
+    </div>
   );
 }
 
@@ -135,20 +168,19 @@ function HrView({ data }: { data: HrDashboard }) {
   const level = withSeriesColors(
     LEVEL_KEYS.map((key) => ({ key, label: t(`level.${key}`), value: count(data.byLevel, key) })),
   );
+  // Một văn phòng thì khung này chỉ lặp lại tổng số: không hiện.
+  const showOffices = data.byOffice.length > 1;
   const offices = withSeriesColors(
     data.byOffice.map((slice) => ({ key: slice.key, label: slice.label ?? tCommon("other"), value: slice.count })),
   );
 
   return (
     <div className="grid gap-3">
-      <HeroRow>
-        <HrHeroes data={data} />
-      </HeroRow>
+      <HrStats data={data} />
 
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className={cn("grid gap-3 md:grid-cols-2", showOffices ? "xl:grid-cols-4" : "xl:grid-cols-3")}>
         <Panel title={t("totalTitle")}>
           <div className="grid gap-3">
-            <span className="text-3xl font-semibold tracking-tight">{formatNumber(data.headcount)}</span>
             <ul className="grid gap-2 text-sm">
               {EMPLOYMENT_KEYS.map((key, index) => {
                 const Icon = EMPLOYMENT_ICONS[key];
@@ -175,9 +207,11 @@ function HrView({ data }: { data: HrDashboard }) {
         <Panel title={t("levelTitle")}>
           <DonutChart parts={level} centerLabel={t("people")} title={t("levelTitle")} />
         </Panel>
-        <Panel title={t("officeTitle")}>
-          <DonutChart parts={offices} centerLabel={t("people")} title={t("officeTitle")} />
-        </Panel>
+        {showOffices && (
+          <Panel title={t("officeTitle")}>
+            <DonutChart parts={offices} centerLabel={t("people")} title={t("officeTitle")} />
+          </Panel>
+        )}
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
@@ -212,12 +246,11 @@ function HrView({ data }: { data: HrDashboard }) {
               alert={data.missingOut.previousMonth > 0}
             />
           )}
-          {data.payroll ? (
+          {/* Chưa có số lương thì không giữ chỗ trống "Chờ dữ liệu". */}
+          {data.payroll && (
             <Panel title={t("payroll")}>
               <PayrollBars payroll={data.payroll} />
             </Panel>
-          ) : (
-            <StatTile label={t("payroll")} icon={WalletIcon} tone="money" value={null} pending="payroll" />
           )}
         </div>
       </div>

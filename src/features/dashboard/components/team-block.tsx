@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardCheckIcon, GaugeIcon, TimerIcon, UsersIcon } from "lucide-react";
+import { ClipboardCheckIcon, GaugeIcon, TimerIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ErrorState } from "@/components/shared/states";
 import { UserAvatar } from "@/components/shared/user-avatar";
@@ -9,13 +9,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useTeamDashboard } from "../hooks";
-import { weekDays, withSeriesColors } from "../rules";
+import { attentionCounts, byAttention, weekDays, withSeriesColors } from "../rules";
 import type { AwayPerson, PersonUtilization, TeamDashboard } from "../types";
 import { BlockSection, Panel } from "./block-section";
 import { DonutChart } from "./donut-chart";
-import { HeroRow, HeroStat } from "./hero-stat";
-import { ExpandButton, useExpandable } from "./expandable";
 import { StatTile } from "./stat-tile";
+import { ExpandButton, MoreFooter, PREVIEW_ROWS, useExpandable } from "./expandable";
 
 /** Tab Đội: người có cấp dưới trên sơ đồ tổ chức. */
 export function TeamTab() {
@@ -23,7 +22,7 @@ export function TeamTab() {
   const query = useTeamDashboard();
 
   return (
-    <BlockSection title={t("title")} description={t("description")}>
+    <BlockSection title={t("title")}>
       {query.isPending ? (
         <div className="grid gap-3">
           <Skeleton className="h-32 rounded-xl" />
@@ -51,6 +50,7 @@ function bucketOf(percent: number): (typeof BUCKETS)[number] {
 function TeamView({ data }: { data: TeamDashboard }) {
   const t = useTranslations("Dashboard.Team");
   const tResources = useTranslations("Dashboard.Resources");
+  const tCommon = useTranslations("Dashboard.Common");
   const parts = withSeriesColors(
     BUCKETS.map((key) => ({
       key,
@@ -61,21 +61,23 @@ function TeamView({ data }: { data: TeamDashboard }) {
 
   return (
     <div className="grid gap-3">
-      <HeroRow>
-        <HeroStat label={t("people")} value={data.people} icon={UsersIcon} tone="people" />
-        <HeroStat
-          label={t("pendingApprovals")}
-          value={data.pendingApprovals}
-          icon={ClipboardCheckIcon}
-          tone="approval"
-          href="/approvals"
-        />
-        <HeroStat
+      {/* Số người đã có ở giữa vòng tròn bên dưới; hàng thẻ màu chỉ ở tab Tổng quan. */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <StatTile
           label={t("planned")}
           value={`${data.plannedPercent}%`}
           icon={GaugeIcon}
           tone="project"
           detail={t("plannedDetail")}
+        />
+        <StatTile
+          label={t("pendingApprovals")}
+          value={data.pendingApprovals}
+          icon={ClipboardCheckIcon}
+          tone="approval"
+          detail={data.pendingApprovals === 0 ? t("noPending") : tCommon("needsAttention")}
+          alert={data.pendingApprovals > 0}
+          href="/approvals"
         />
         <StatTile
           label={t("lateRate")}
@@ -88,7 +90,7 @@ function TeamView({ data }: { data: TeamDashboard }) {
               : t("lateRateNone")
           }
         />
-      </HeroRow>
+      </div>
       <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:items-start">
         <Panel title={t("distributionTitle")}>
           <DonutChart parts={parts} centerLabel={t("distributionCenter")} title={t("distributionTitle")} />
@@ -148,38 +150,66 @@ function AwayPanel({ people, weekStart }: { people: AwayPerson[]; weekStart: str
   );
 }
 
-/** Thanh ngang theo % kế hoạch, kèm nhãn trạng thái chữ khi vượt trần / quá nhiều việc / chưa có dự án. */
+/**
+ * Thanh ngang theo % kế hoạch, kèm nhãn trạng thái chữ. Đội lớn (HR có hàng trăm người) không bung hết: dòng tóm tắt đếm
+ * người theo nhãn, danh sách chỉ nêu 8 người cần chú ý nhất, cả đội xem ở trang Phân bổ nhân sự.
+ */
 function MembersPanel({ members }: { members: PersonUtilization[] }) {
   const t = useTranslations("Dashboard.Team");
   const scale = Math.max(100, ...members.map((member) => member.plannedPercent));
-  const list = useExpandable(members);
+  const shown = byAttention(members).slice(0, PREVIEW_ROWS);
+  const counts = attentionCounts(members);
+  const remaining = members.length - shown.length;
 
   return (
     <Panel title={t("membersTitle")} description={members.length ? undefined : t("membersEmpty")}>
       {members.length > 0 && (
-        <ul className="grid gap-2.5">
-          {list.shown.map((member) => (
-            <li key={member.person.id} className="grid gap-1">
-              <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="truncate font-medium">{member.person.fullName}</span>
-                <span className="flex shrink-0 items-center gap-1.5">
-                  {member.zone === "RED" && <Badge variant="destructive">{t("badges.overloaded")}</Badge>}
-                  {member.zone === "YELLOW" && <Badge variant="warning">{t("badges.needsAgreement")}</Badge>}
-                  {member.bench && <Badge variant="secondary">{t("badges.bench")}</Badge>}
-                  <span className="w-10 text-right tabular-nums">{member.plannedPercent}%</span>
-                </span>
-              </div>
-              <div className="h-2 rounded-full bg-chart-1/15" aria-hidden>
-                <div
-                  className={cn("h-2 rounded-full", member.plannedPercent > 100 ? "bg-destructive" : "bg-chart-1")}
-                  style={{ width: `${(member.plannedPercent / scale) * 100}%` }}
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
+        <>
+          {members.length > PREVIEW_ROWS && (
+            <ul className="flex flex-wrap gap-1.5" aria-label={t("countsLabel")}>
+              <li>
+                <Badge variant={counts.overloaded ? "destructive" : "outline"}>
+                  {t("badges.overloaded")} {counts.overloaded}
+                </Badge>
+              </li>
+              <li>
+                <Badge variant={counts.needsAgreement ? "warning" : "outline"}>
+                  {t("badges.needsAgreement")} {counts.needsAgreement}
+                </Badge>
+              </li>
+              <li>
+                <Badge variant={counts.bench ? "secondary" : "outline"}>
+                  {t("badges.bench")} {counts.bench}
+                </Badge>
+              </li>
+            </ul>
+          )}
+          <ul className="grid gap-2.5">
+            {shown.map((member) => (
+              <li key={member.person.id} className="grid gap-1">
+                <div className="flex items-center justify-between gap-2 text-sm">
+                  <span className="truncate font-medium">{member.person.fullName}</span>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    {member.zone === "RED" && <Badge variant="destructive">{t("badges.overloaded")}</Badge>}
+                    {member.zone === "YELLOW" && <Badge variant="warning">{t("badges.needsAgreement")}</Badge>}
+                    {member.bench && <Badge variant="secondary">{t("badges.bench")}</Badge>}
+                    <span className="w-10 text-right tabular-nums">{member.plannedPercent}%</span>
+                  </span>
+                </div>
+                <div className="h-2 rounded-full bg-chart-1/15" aria-hidden>
+                  <div
+                    className={cn("h-2 rounded-full", member.plannedPercent > 100 ? "bg-destructive" : "bg-chart-1")}
+                    style={{
+                      width: `${(member.plannedPercent / scale) * 100}%`,
+                    }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+          {remaining > 0 && <MoreFooter remaining={remaining} />}
+        </>
       )}
-      <ExpandButton list={list} />
     </Panel>
   );
 }
