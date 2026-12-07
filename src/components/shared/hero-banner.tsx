@@ -48,7 +48,8 @@ const STEP_CLASS =
   "rounded-sm hover:text-hero-foreground hover:underline focus-visible:ring-2 focus-visible:ring-hero-foreground/60 focus-visible:outline-none";
 
 /**
- * Băng tiêu đề nền gradient theo nhóm chức năng: đường dẫn, tiêu đề, số lớn và vài số phụ, icon lớn mờ ở góc. Là khối màu
+ * Băng tiêu đề nền gradient theo nhóm chức năng: đường dẫn, tiêu đề, số lớn và vài số phụ. Icon chỉ ở ô nhỏ cạnh tiêu đề
+ * (bỏ icon lớn mờ ở góc từ 08/12: bị cắt nửa, trông như lỗi, không thêm thông tin). Là khối màu
  * đặc duy nhất của trang (quy ước ở docs/huong-dan-khung-frontend.md mục 7); phần còn lại của trang giữ nền trắng.
  */
 export function HeroBanner({
@@ -68,11 +69,6 @@ export function HeroBanner({
   const hasFigures = value != null || (stats?.length ?? 0) > 0 || aside != null;
   return (
     <section className={cn("relative overflow-hidden p-5 text-hero-foreground", HERO_TONE_BG[tone], className)}>
-      <Icon
-        aria-hidden
-        strokeWidth={1.5}
-        className="pointer-events-none absolute -right-6 -bottom-10 size-40 text-hero-foreground/15"
-      />
       <div className="relative flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-hero-foreground/15" aria-hidden>

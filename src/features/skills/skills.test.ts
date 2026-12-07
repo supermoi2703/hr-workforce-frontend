@@ -19,6 +19,9 @@ import {
   criteriaFromStorage,
   criteriaToStorage,
   hasCriteria,
+  mySkillView,
+  filterMySkills,
+  undeclaredMatches,
 } from "./rules";
 import type { EmployeeSkill, Skill, SkillTab } from "./types";
 
@@ -205,6 +208,30 @@ describe("skillStatus", () => {
   });
 });
 
+describe("mySkillView", () => {
+  const skills = [
+    employeeSkill({ skillId: "aws", skillName: "AWS", category: "CLOUD_DEVOPS", level: 3 }),
+    employeeSkill({ skillId: "go", skillName: "Go", level: 2 }),
+    employeeSkill({ skillId: "java", skillName: "Java", level: 5 }),
+    employeeSkill({ skillId: "dart", skillName: "Dart", level: 5 }),
+  ];
+
+  it("orders by category, then higher level, then name, and counts only present categories", () => {
+    const view = mySkillView(skills, "all");
+    expect(view.items.map((s) => s.skillId)).toEqual(["dart", "java", "go", "aws"]);
+    expect(view.counts).toEqual([
+      { category: "PROGRAMMING_LANGUAGE", count: 3 },
+      { category: "CLOUD_DEVOPS", count: 1 },
+    ]);
+  });
+
+  it("filters by category without changing the counts", () => {
+    const view = mySkillView(skills, "CLOUD_DEVOPS");
+    expect(view.items.map((s) => s.skillId)).toEqual(["aws"]);
+    expect(view.counts).toHaveLength(2);
+  });
+});
+
 describe("catalog helpers", () => {
   const skills = [
     skill({ id: "en", code: "ENGLISH", name: "Tiếng Anh", category: "FOREIGN_LANGUAGE" }),
@@ -251,5 +278,40 @@ describe("years of experience", () => {
     expect(isValidYears(-1)).toBe(false);
     expect(isValidYears(51)).toBe(false);
     expect(isValidYears(Number.NaN)).toBe(false);
+  });
+});
+
+describe("tìm trong tab Của tôi", () => {
+  const label = (category: string) => ({ PROGRAMMING_LANGUAGE: "Ngôn ngữ lập trình", FOREIGN_LANGUAGE: "Ngoại ngữ" })[category] ?? category;
+  const mine = [
+    employeeSkill({ skillId: "java", confirmed: true, confirmedLevel: 3 }),
+    employeeSkill({ skillId: "en", skillCode: "ENGLISH", skillName: "Tiếng Anh", category: "FOREIGN_LANGUAGE" }),
+  ];
+
+  it("lọc theo tên không dấu, mã, tên nhóm và trạng thái", () => {
+    const ids = (text: string, status: "all" | "confirmed" | "pending" = "all") =>
+      filterMySkills(mine, { text, status }, label).map((s) => s.skillId);
+    expect(ids("")).toEqual(["java", "en"]);
+    expect(ids("tieng")).toEqual(["en"]);
+    expect(ids("english")).toEqual(["en"]);
+    expect(ids("ngoai ngu")).toEqual(["en"]);
+    expect(ids("", "confirmed")).toEqual(["java"]);
+    expect(ids("", "pending")).toEqual(["en"]);
+    expect(ids("java", "pending")).toEqual([]);
+  });
+
+  it("gợi ý kỹ năng chưa khai khớp chữ tìm, khớp đầu tên trước, bỏ ngừng dùng và đã khai", () => {
+    const catalog = [
+      skill({ id: "java", code: "JAVA", name: "Java" }),
+      skill({ id: "js", code: "JAVASCRIPT", name: "JavaScript" }),
+      skill({ id: "rn", code: "REACT_NATIVE", name: "React Native" }),
+      skill({ id: "old", code: "JAVA_EE", name: "Java EE", active: false }),
+      skill({ id: "dk", code: "DOCKER", name: "Docker" }),
+    ];
+    expect(undeclaredMatches(catalog, mine, "jav").map((s) => s.id)).toEqual(["js"]);
+    expect(undeclaredMatches(catalog, mine, "native").map((s) => s.id)).toEqual(["rn"]);
+    expect(undeclaredMatches(catalog, mine, "doc").map((s) => s.id)).toEqual(["dk"]);
+    expect(undeclaredMatches(catalog, mine, "  ")).toEqual([]);
+    expect(undeclaredMatches(catalog, mine, "xyz")).toEqual([]);
   });
 });

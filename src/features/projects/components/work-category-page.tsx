@@ -26,7 +26,6 @@ import {
   nextSortOrder,
   type CategoryStatus,
 } from "../work-rules";
-import { PHASE_COLOR } from "../timeline/timeline-colors";
 import type { WorkCategory } from "../work-types";
 import { WorkCategoryFormDialog, type WorkCategoryFormTarget } from "./work-category-form-dialog";
 
@@ -35,8 +34,8 @@ const COLUMN_COUNT = 5;
 type Pending = { kind: "toggle" | "delete"; category: WorkCategory } | null;
 
 /**
- * Trang /work-categories (work-category:manage: ADMIN, MANAGER): bảng nhóm công việc gom theo giai đoạn (màu chấm như
- * thanh Gantt), cột giờ mặc định thẳng hàng để so, kỹ năng gợi ý kèm mức, số việc đang dùng. Nhóm đã có việc chỉ ngừng dùng; nhóm chưa việc nào dùng
+ * Trang /work-categories (work-category:manage: ADMIN, MANAGER): bảng nhóm công việc gom theo giai đoạn (dòng tiêu đề
+ * vạch primary bên trái, một màu như bảng danh mục kỹ năng), cột giờ mặc định thẳng hàng để so, kỹ năng gợi ý kèm mức, số việc đang dùng. Nhóm đã có việc chỉ ngừng dùng; nhóm chưa việc nào dùng
  * (tạo nhầm) xoá được. Danh mục nhỏ (~10–30 nhóm) nên tải một lần, lọc ở frontend. Luật: README backend module project
  * mục 7.1.
  */
@@ -146,7 +145,7 @@ export function WorkCategoryPage() {
               {groups.map((group) => (
                 <Fragment key={group.phase}>
                   <TableRow className="bg-muted/60 hover:bg-muted/60">
-                    <TableCell colSpan={COLUMN_COUNT} className="border-l-4 py-2.5" style={{ borderLeftColor: PHASE_COLOR[group.phase] }}>
+                    <TableCell colSpan={COLUMN_COUNT} className="border-l-4 border-l-primary py-2.5">
                       <span className="flex items-center gap-2">
                         <span className="text-sm font-semibold">{tWork(`phase.${group.phase}`)}</span>
                         <Badge variant="secondary" className="tabular-nums">

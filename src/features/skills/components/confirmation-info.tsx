@@ -51,12 +51,15 @@ export function ConfirmedByLine({ skill, viewer, className }: ConfirmationInfoPr
   const status = skillStatus(skill);
   if (status === "pending") return null;
 
-  const parts = [
-    status === "adjusted" ? t(viewer === "self" ? "declaredSelf" : "declaredOther", { level: skill.selfLevel ?? 0 }) : null,
-    skill.confirmedByName ?? t("someone"),
-    formatDate(skill.confirmedAt),
-  ].filter(Boolean);
-  return <p className={cn("text-xs text-muted-foreground", className)}>{parts.join(" · ")}</p>;
+  // Ghi rõ ai làm gì ("Chi xác nhận · ngày"), không chỉ tên và ngày: người đọc không phải đoán đó là người khai hay xác nhận.
+  const values = { name: skill.confirmedByName ?? t("someone"), date: formatDate(skill.confirmedAt) };
+  const text =
+    status === "adjusted"
+      ? t(viewer === "self" ? "adjustedSelf" : "adjustedOther", { ...values, self: skill.selfLevel ?? 0, confirmed: skill.confirmedLevel ?? 0 })
+      : status === "addedByManager"
+        ? t("addedBy", values)
+        : t("confirmedBy", values);
+  return <p className={cn("text-xs text-muted-foreground", className)}>{text}</p>;
 }
 
 /**

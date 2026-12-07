@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LoadingState } from "@/components/shared/states";
 import { usePendingCount, useSkillPageState } from "../hooks";
+import { EMPTY_MY_FILTER, type MySkillFilter } from "../rules";
 import type { SkillTab } from "../types";
 import { MySkills } from "./my-skills";
 import { PendingQueue } from "./pending-queue";
@@ -22,6 +24,8 @@ export function SkillsPage() {
   const { state, setState, tabs, loading } = useSkillPageState();
   const canVerify = tabs.includes("pending");
   const pendingCount = usePendingCount(canVerify).data ?? 0;
+  // Ô tìm / chip trạng thái của tab "Của tôi" giữ ở đây để đổi tab rồi quay lại vẫn còn (không đưa lên URL: chỉ riêng mình).
+  const [myFilter, setMyFilter] = useState<MySkillFilter>(EMPTY_MY_FILTER);
 
   if (loading) return <LoadingState />;
 
@@ -53,6 +57,8 @@ export function SkillsPage() {
           <MySkills
             pendingCount={canVerify ? pendingCount : undefined}
             onOpenPending={canVerify ? () => setState({ ...state, tab: "pending" }) : undefined}
+            filter={myFilter}
+            onFilterChange={setMyFilter}
           />
         )}
         {state.tab === "pending" && <PendingQueue />}

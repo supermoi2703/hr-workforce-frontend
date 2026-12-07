@@ -2590,6 +2590,16 @@
     },
     "Mine": {
       "add": "Declare a skill",
+      "search": "Search my skills",
+      "searchClear": "Clear search",
+      "noMatchTitle": "You have not declared any skill matching “{text}”",
+      "noMatchDeclare": "Matching skills from the catalog are below; click to declare one.",
+      "noMatchCatalog": "The catalog has no skill matching “{text}”. Ask an administrator to add it if needed.",
+      "noMatchStatusTitle": "No skills with this status",
+      "noMatchStatus": "Click the status chip again or clear the filter to see all.",
+      "declareNamed": "Declare {name}",
+      "clearFilters": "Clear filters",
+      "alsoUndeclared": "Not declared yet:",
       "emptyTitle": "You haven't declared any skills",
       "empty": "Declaring skills helps managers and PMs find the right people. Your direct manager confirms the level you declare.",
       "noProfileTitle": "No employee profile",
@@ -2641,7 +2651,6 @@
     },
     "Pending": {
       "description": "Skills your team just declared, oldest first. Confirm the level, or set a different one if it's off.",
-      "count": "{count} waiting",
       "employee": "Employee",
       "skill": "Skill",
       "declaredLevel": "Declared level",
@@ -2709,6 +2718,7 @@
     },
     "Catalog": {
       "search": "Search by name or code",
+      "groupCount": "{count, plural, one {# skill} other {# skills}}",
       "category": "Category",
       "allCategories": "All categories",
       "add": "Add skill",
@@ -2783,8 +2793,6 @@
       "adjustedSelf": "You declared level {self}; {name} set level {confirmed} · {date}",
       "adjustedOther": "Self-declared level {self}; {name} set level {confirmed} · {date}",
       "addedBy": "Added by {name} · {date}",
-      "declaredSelf": "You declared level {level}",
-      "declaredOther": "Self-declared level {level}",
       "noteTitleAdjusted": "{name} set level {self} → {confirmed}",
       "noteTitle": "{name}"
     }

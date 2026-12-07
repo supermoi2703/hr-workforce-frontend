@@ -173,8 +173,13 @@ const { user, can, hasRole, hasPermission } = useCurrentUser();
   - Icon là ô nhỏ nền trắng trong mờ ở góc trên phải, ngang nhãn; không dùng icon lớn mờ làm nền.
   - Không dùng cho nội dung thường.
 - Mỗi trang có **tối đa một khối màu đặc**: hàng thẻ số ở trang phân tích, hoặc băng tiêu đề `<HeroBanner tone=...>`
-  (`components/shared/hero-banner.tsx`: đường dẫn, tiêu đề, số lớn, vài số phụ) ở đầu khung chi tiết, như trang
-  `/organization`. Phần còn lại giữ nền trắng. Băng tiêu đề và màu nhấn khác lấy theo nhóm chức năng (tone), không tô mỗi
+  (`components/shared/hero-banner.tsx`: đường dẫn, tiêu đề, số lớn, vài số phụ; icon chỉ ở ô nhỏ cạnh tiêu đề, không có
+  icon lớn mờ ở góc) ở đầu khung chi tiết, như trang `/organization`. Phần còn lại giữ nền trắng.
+  - Chỉ dùng băng khi khung có đủ nội dung để tóm tắt (đơn vị, dự án, một người). Trang chỉ có vài con số (tab "Của tôi"
+    ở `/skills`, `/work-categories`) dùng một hàng tóm tắt gọn: số tổng, chip trạng thái `TintChip`, nút chính bên phải.
+- Bảng gom nhóm (danh mục kỹ năng, nhóm công việc): dòng tiêu đề nhóm nền `bg-muted/60`, vạch trái `border-l-4
+  border-l-primary` (một màu cho mọi nhóm, không tô mỗi nhóm một màu), tên `text-sm font-semibold`, số mục là `Badge
+  variant="secondary"`. Băng tiêu đề và màu nhấn khác lấy theo nhóm chức năng (tone), không tô mỗi
   mục một màu (riêng hàng thẻ số theo quy tắc ở trên). Mục
   đang chọn luôn là `primary`. Nút đặt trên băng màu dùng `variant="outline"`.
 - Sơ đồ (cây tổ chức...):
