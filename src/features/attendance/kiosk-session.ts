@@ -28,6 +28,9 @@ export async function pairKioskBrowser(code: string) {
   const { token } = await pairKiosk(code);
   window.localStorage.setItem(TOKEN_KEY, token);
   window.dispatchEvent(new Event(TOKEN_CHANGE));
+  // Xin trình duyệt không tự dọn bộ nhớ của trang khi máy đầy (Android), để máy chấm công không mất ghép.
+  // Bị từ chối thì vẫn chạy bình thường.
+  void navigator.storage?.persist?.().catch(() => false);
 }
 
 export function clearKioskToken(rejectedToken: string) {

@@ -68,6 +68,21 @@ it("KD-1 ghép mã hợp lệ và lưu token thiết bị khi đang có phiên H
   expect(request.headers.has("X-Kiosk-Token")).toBe(false);
 });
 
+it("KD-1b ghép xong xin giữ bộ nhớ lâu dài; trình duyệt từ chối thì vẫn giữ token", async () => {
+  const persist = vi.fn().mockRejectedValue(new Error("denied"));
+  vi.stubGlobal("navigator", { storage: { persist } });
+  fetchMock.mockResolvedValueOnce(response({ token: DEVICE_TOKEN }));
+  await pairKioskBrowser("ASDF1234");
+  expect(persist).toHaveBeenCalledTimes(1);
+  expect(getKioskToken()).toBe(DEVICE_TOKEN);
+});
+
+it("KD-4b câu báo bị ngắt ghép nói rõ lý do (vi/en)", () => {
+  expect(viMessages.Attendance.kioskPairing.tokenRejected).toContain("cấp mã mới hoặc thu hồi");
+  expect(en.Attendance.kioskPairing.tokenRejected).toContain("issued a new code or revoked");
+  expect(viMessages.KioskManagement.devices.reissueDescription).toContain("Thêm thiết bị");
+});
+
 it.each(["KD-2 đã dùng", "KD-3 hết hạn"])("%s: từ chối mã và giữ trạng thái chưa ghép", async () => {
   fetchMock.mockResolvedValueOnce(response(null, 400, "KIOSK_PAIRING_CODE_INVALID"));
   await expect(pairKioskBrowser("ASDF1234")).rejects.toMatchObject({ code: "KIOSK_PAIRING_CODE_INVALID" });
