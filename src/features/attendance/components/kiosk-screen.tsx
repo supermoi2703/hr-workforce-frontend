@@ -17,6 +17,9 @@ import type { ScanResult } from "../types";
 import { BlinkHint } from "./blink-hint";
 import { CameraView } from "./camera-view";
 
+// Nút nổi trên camera khi toàn màn hình: nền tối mờ để đọc được trên mọi khung hình.
+const FLOATING_BUTTON = "border-white/30 bg-black/40 text-white backdrop-blur hover:bg-black/60 hover:text-white dark:bg-black/40 dark:hover:bg-black/60";
+
 // Thời gian hiện kết quả trước khi quay lại chờ người tiếp theo.
 const RESULT_MS = 3500;
 
@@ -26,6 +29,37 @@ type KioskState =
   | { kind: "result"; result: ScanResult }
   | { kind: "confirm"; result: ScanResult }
   | { kind: "error"; message: string };
+
+// Safari cũ chỉ có bản tiền tố webkit của API toàn màn hình.
+type FullscreenElement = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
+type FullscreenDocument = Document & {
+  webkitFullscreenEnabled?: boolean;
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+};
+
+/** iPhone (Safari, và cả Chrome/Brave trên iOS vì cùng nhân WebKit) báo không hỗ trợ toàn màn hình cho phần tử trang. */
+function fullscreenSupported() {
+  const doc = document as FullscreenDocument;
+  return doc.fullscreenEnabled === true || doc.webkitFullscreenEnabled === true;
+}
+
+function fullscreenElement() {
+  const doc = document as FullscreenDocument;
+  return doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+}
+
+async function exitFullscreen() {
+  const doc = document as FullscreenDocument;
+  if (doc.exitFullscreen) await doc.exitFullscreen();
+  else await doc.webkitExitFullscreen?.();
+}
+
+/** Đã mở từ biểu tượng trên màn hình chính (không còn thanh trình duyệt). */
+function isStandalone() {
+  return window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
+    || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
 
 /**
  * Máy chấm công ở văn phòng: camera tự chụp khi có một người trong khung và người đó chớp mắt
@@ -41,6 +75,7 @@ export function KioskScreen({ token, onTokenRejected }: { token: string; onToken
   const [state, setState] = useState<KioskState>({ kind: "waiting" });
   const [recent, setRecent] = useState<ScanResult[]>([]);
   const [fullscreen, setFullscreen] = useState(false);
+  const [pseudoFullscreen, setPseudoFullscreen] = useState(false);
 
   const running = camera.status === "ready";
   useWakeLock(running);
@@ -89,9 +124,17 @@ export function KioskScreen({ token, onTokenRejected }: { token: string; onToken
   }, [state]);
 
   useEffect(() => {
-    const onChange = () => setFullscreen(document.fullscreenElement === containerRef.current);
+    const onChange = () => {
+      const native = fullscreenElement() === containerRef.current;
+      setFullscreen(native);
+      if (native) setPseudoFullscreen(false);
+    };
     document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
+    document.addEventListener("webkitfullscreenchange", onChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      document.removeEventListener("webkitfullscreenchange", onChange);
+    };
   }, []);
 
   async function answer(accepted: boolean) {
@@ -115,58 +158,100 @@ export function KioskScreen({ token, onTokenRejected }: { token: string; onToken
     setState({ kind: "waiting" });
   }
 
-  function toggleFullscreen() {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void containerRef.current?.requestFullscreen();
+  async function toggleFullscreen() {
+    if (pseudoFullscreen) {
+      setPseudoFullscreen(false);
+      return;
+    }
+    if (fullscreenElement()) {
+      await exitFullscreen().catch(() => undefined);
+      return;
+    }
+    const element = containerRef.current as FullscreenElement | null;
+    if (!element) return;
+    // iPhone không cho phần tử trang vào toàn màn hình: phủ kín trang bằng CSS thay thế. Gọi xong mà vẫn không vào
+    // (trình duyệt lặng lẽ bỏ qua) cũng chuyển sang cách này.
+    const request = element.requestFullscreen?.bind(element) ?? element.webkitRequestFullscreen?.bind(element);
+    try {
+      if (!request || !fullscreenSupported()) throw new Error("Fullscreen API unavailable");
+      await request();
+      if (!fullscreenElement()) setPseudoFullscreen(true);
+    } catch {
+      setPseudoFullscreen(true);
+    }
   }
+
+  const expanded = fullscreen || pseudoFullscreen;
+
+  const cameraView = (
+    <CameraView
+      videoRef={camera.videoRef}
+      status={camera.status}
+      error={camera.error}
+      face={face}
+      fill={expanded}
+      className={cn(expanded && "absolute inset-0")}
+      overlay={running && <KioskOverlay state={state} blinkStatus={blinkStatus} onAnswer={answer} />}
+    />
+  );
+  const powerButton = running ? (
+    <Button variant="outline" onClick={stopCamera} className={cn(expanded && FLOATING_BUTTON)}>
+      <PowerIcon /> {t("stop")}
+    </Button>
+  ) : (
+    <Button onClick={camera.start} disabled={camera.status === "starting"}>
+      <PowerIcon /> {t("start")}
+    </Button>
+  );
+  const fullscreenButton = (
+    <Button variant="outline" onClick={toggleFullscreen} className={cn(expanded && FLOATING_BUTTON)}>
+      {expanded ? <MinimizeIcon /> : <MaximizeIcon />} {expanded ? t("exitFullscreen") : t("fullscreen")}
+    </Button>
+  );
 
   return (
     <>
-      {!fullscreen && <PageHeader title={t("title")} description={t("description")} />}
+      {!expanded && <PageHeader title={t("title")} description={t("description")} />}
       <div
         ref={containerRef}
-        className={cn("grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]", fullscreen && "h-svh items-center bg-background p-6")}
+        className={cn(
+          expanded ? "relative h-svh w-full overflow-hidden bg-black" : "grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]",
+          pseudoFullscreen && "fixed inset-0 z-50",
+        )}
       >
-        <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-          <CameraView
-            videoRef={camera.videoRef}
-            status={camera.status}
-            error={camera.error}
-            face={face}
-            overlay={running && <KioskOverlay state={state} blinkStatus={blinkStatus} onAnswer={answer} />}
-          />
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {running ? (
-              <Button variant="outline" onClick={stopCamera}>
-                <PowerIcon /> {t("stop")}
-              </Button>
-            ) : (
-              <Button onClick={camera.start} disabled={camera.status === "starting"}>
-                <PowerIcon /> {t("start")}
-              </Button>
+        {/* Giữ nguyên cây phần tử khi đổi chế độ (chỉ đổi class) để thẻ <video> không bị dựng lại, mất luồng camera.
+            Toàn màn hình: camera phủ kín như máy chấm công chuyên dụng, nút nổi ở góc trên. */}
+        <div className={cn(expanded ? "absolute inset-0" : "mx-auto flex w-full max-w-xl flex-col gap-3")}>
+          {cameraView}
+          <div className={cn("flex flex-col gap-2", expanded ? "absolute inset-x-0 top-0 items-end p-3" : "items-center gap-3")}>
+            <div className={cn("flex flex-wrap gap-2", expanded ? "justify-end" : "justify-center")}>
+              {powerButton}
+              {fullscreenButton}
+            </div>
+            {expanded && pseudoFullscreen && !isStandalone() && (
+              <p className="max-w-xs rounded-lg bg-black/50 px-3 py-2 text-right text-xs text-white">{t("homeScreenHint")}</p>
             )}
-            <Button variant="outline" onClick={toggleFullscreen}>
-              {fullscreen ? <MinimizeIcon /> : <MaximizeIcon />} {fullscreen ? t("exitFullscreen") : t("fullscreen")}
-            </Button>
+            {!expanded && !running && <p className="text-center text-sm text-muted-foreground">{t("idleHint")}</p>}
           </div>
-          {!running && <p className="text-center text-sm text-muted-foreground">{t("idleHint")}</p>}
         </div>
 
-        <section className="rounded-xl border p-4">
-          <h2 className="mb-3 text-sm font-medium">{t("recent")}</h2>
-          {recent.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("recentEmpty")}</p>
-          ) : (
-            <ul className="space-y-2">
-              {recent.map((item, index) => (
-                <li key={`${item.punch?.id}-${index}`} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="truncate">{item.employee?.fullName}</span>
-                  <span className="shrink-0 text-muted-foreground tabular-nums">{formatTime(item.punch?.punchedAt)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        {!expanded && (
+          <section className="rounded-xl border p-4">
+            <h2 className="mb-3 text-sm font-medium">{t("recent")}</h2>
+            {recent.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("recentEmpty")}</p>
+            ) : (
+              <ul className="space-y-2">
+                {recent.map((item, index) => (
+                  <li key={`${item.punch?.id}-${index}`} className="flex items-center justify-between gap-2 text-sm">
+                    <span className="truncate">{item.employee?.fullName}</span>
+                    <span className="shrink-0 text-muted-foreground tabular-nums">{formatTime(item.punch?.punchedAt)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
       </div>
     </>
   );

@@ -1004,6 +1004,7 @@
       "stop": "Tắt camera",
       "fullscreen": "Toàn màn hình",
       "exitFullscreen": "Thoát toàn màn hình",
+      "homeScreenHint": "Trên iPhone, để ẩn hẳn thanh trình duyệt: bấm Chia sẻ → Thêm vào MH chính, rồi mở máy chấm công từ biểu tượng đó.",
       "idleHint": "Máy chấm công đang tắt.",
       "processing": "Đang nhận diện...",
       "welcome": "Xin chào {name}",
@@ -1066,6 +1067,7 @@
         "left": "Ảnh 2/3: quay nhẹ sang trái",
         "right": "Ảnh 3/3: quay nhẹ sang phải"
       },
+      "posesDone": "Đã đủ 3 ảnh. Có thể chụp thêm tối đa 5 ảnh hoặc lưu luôn.",
       "capture": "Chụp ảnh",
       "photoCount": "Đã chụp {count} ảnh (cần {min}–{max})",
       "photoAlt": "Ảnh mẫu số {index}",

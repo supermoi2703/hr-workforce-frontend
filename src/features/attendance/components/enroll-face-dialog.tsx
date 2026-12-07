@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useFaceTracking } from "../blink-capture";
 import { captureSquare, useCamera } from "../camera";
 import { failedPhotoIndex, scorePercent } from "../daily";
+import type { FaceSource } from "../face-box";
 import { createPoseHold, ENROLLMENT_POSES, nextEnrollmentPose, type FacePose } from "../face-pose";
 import { useAttendanceErrorMessage, useEnrollFace } from "../hooks";
 import type { EmployeeFaceStatus } from "../types";
@@ -24,6 +25,14 @@ const MIN_PHOTOS = ENROLLMENT_POSES.length;
 const MAX_PHOTOS = 5;
 
 type Shot = { blob: Blob; url: string; pose: FacePose | null };
+
+// Nút Lưu đậm dần theo số ảnh: chưa đủ thì xám, đủ 3 ảnh xanh nhạt, 4 ảnh vừa, 5 ảnh xanh đậm như nút chính.
+function saveTone(count: number) {
+  if (count < MIN_PHOTOS) return "bg-muted text-muted-foreground disabled:opacity-100";
+  if (count === MIN_PHOTOS) return "bg-[color-mix(in_oklch,var(--primary)_65%,var(--background))] hover:bg-[color-mix(in_oklch,var(--primary)_75%,var(--background))]";
+  if (count < MAX_PHOTOS) return "bg-[color-mix(in_oklch,var(--primary)_82%,var(--background))] hover:bg-[color-mix(in_oklch,var(--primary)_90%,var(--background))]";
+  return "bg-primary";
+}
 
 function shotOrder({ pose }: Shot) {
   return pose === null ? ENROLLMENT_POSES.length : ENROLLMENT_POSES.indexOf(pose);
@@ -44,7 +53,7 @@ export function EnrollFaceDialog({ employee, onClose }: { employee: EmployeeFace
   const [poseHold] = useState(createPoseHold);
   const shotUrls = useRef(new Set<string>());
   const capturing = useRef(false);
-  const latestFace = useRef<{ signal: AbortSignal; at: number } | null>(null);
+  const latestFace = useRef<{ signal: AbortSignal; at: number; source: FaceSource } | null>(null);
   const { start, stop } = camera;
   const pose = nextEnrollmentPose(shots);
 
@@ -74,7 +83,7 @@ export function EnrollFaceDialog({ employee, onClose }: { employee: EmployeeFace
     capturing.current = true;
     poseHold.reset();
     try {
-      const blob = await captureSquare(video).catch(() => null);
+      const blob = await captureSquare(video, current.source).catch(() => null);
       if (!blob || current.signal.aborted || video.srcObject !== stream) return;
       const url = URL.createObjectURL(blob);
       shotUrls.current.add(url);
@@ -87,7 +96,7 @@ export function EnrollFaceDialog({ employee, onClose }: { employee: EmployeeFace
 
   const { status: trackingStatus, face } = useFaceTracking(camera.videoRef, camera.status === "ready", {
     observeFrame(frame, landmarks, now, signal) {
-      latestFace.current = frame.status === "ok" ? { signal, at: performance.now() } : null;
+      latestFace.current = frame.status === "ok" ? { signal, at: performance.now(), source: frame.source } : null;
       if (pose && !capturing.current && !enroll.isPending && poseHold.observe(pose, frame, landmarks, now)) {
         void capture(pose);
       }
@@ -123,13 +132,12 @@ export function EnrollFaceDialog({ employee, onClose }: { employee: EmployeeFace
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_12rem]">
           <CameraView videoRef={camera.videoRef} status={camera.status} error={camera.error} face={face} className="mx-auto max-w-[50svh]" />
           <div className="flex flex-col gap-3">
-            {camera.status === "ready" && (
-              <div className="text-sm text-muted-foreground">
-                {trackingStatus !== "guide" ? <BlinkHint status={trackingStatus} /> : pose && (
-                  <p role="status">{t(`poses.${pose}`)}</p>
-                )}
-              </div>
-            )}
+            {/* Giữ chỗ 2 dòng để nút và ảnh bên dưới không nhảy khi câu chỉ dẫn đổi hoặc trống. */}
+            <div className="min-h-10 text-sm text-muted-foreground">
+              {camera.status === "ready" && (trackingStatus !== "guide" ? <BlinkHint status={trackingStatus} /> : (
+                <p role="status">{pose ? t(`poses.${pose}`) : t("posesDone")}</p>
+              ))}
+            </div>
             <Button onClick={() => void capture(pose)} disabled={camera.status !== "ready" || face.status !== "ok" || shots.length >= MAX_PHOTOS || enroll.isPending}>
               <CameraIcon /> {t("capture")}
             </Button>
@@ -173,7 +181,11 @@ export function EnrollFaceDialog({ employee, onClose }: { employee: EmployeeFace
           <Button variant="outline" onClick={onClose}>
             {t("cancel")}
           </Button>
-          <Button onClick={submit} disabled={consentRequired || shots.length < MIN_PHOTOS || enroll.isPending}>
+          <Button
+            onClick={submit}
+            disabled={consentRequired || shots.length < MIN_PHOTOS || enroll.isPending}
+            className={cn("transition-colors duration-500", saveTone(shots.length))}
+          >
             {enroll.isPending && <Spinner />} {t("submit")}
           </Button>
         </DialogFooter>

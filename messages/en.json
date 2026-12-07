@@ -1004,6 +1004,7 @@
       "stop": "Turn off camera",
       "fullscreen": "Full screen",
       "exitFullscreen": "Exit full screen",
+      "homeScreenHint": "On iPhone, to hide the browser bar completely: tap Share → Add to Home Screen, then open the kiosk from that icon.",
       "idleHint": "The kiosk is off.",
       "processing": "Recognizing...",
       "welcome": "Hello {name}",
@@ -1066,6 +1067,7 @@
         "left": "Photo 2/3: turn slightly to your left",
         "right": "Photo 3/3: turn slightly to your right"
       },
+      "posesDone": "All 3 photos taken. Take up to 5, or save now.",
       "capture": "Take photo",
       "photoCount": "{count} photos taken (need {min}–{max})",
       "photoAlt": "Sample photo {index}",

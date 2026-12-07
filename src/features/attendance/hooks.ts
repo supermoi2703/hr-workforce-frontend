@@ -73,7 +73,11 @@ export function useEnrollFace() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ employeeId, photos }: { employeeId: string; photos: Blob[] }) => enrollFace(employeeId, photos),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attendance", "face-profiles"] }),
+    // Làm mới cả bảng lẫn khung "Ảnh mẫu" đang mở của nhân viên vừa đăng ký lại.
+    onSuccess: (_profile, { employeeId }) => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["attendance", "face-profiles"] }),
+      queryClient.invalidateQueries({ queryKey: attendanceKeys.faceProfile(employeeId) }),
+    ]),
     onError: (error) => {
       if (isApiError(error) && error.code === "CONSENT_REQUIRED") {
         void queryClient.invalidateQueries({ queryKey: ["attendance", "face-profiles"] });

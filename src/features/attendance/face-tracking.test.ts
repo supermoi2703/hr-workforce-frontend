@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import type { Landmark } from "./blink";
+import { squareRegion } from "./camera";
 import { locateFace, type FaceFrame } from "./face-box";
 import { createPoseHold, estimateYaw, nextEnrollmentPose, type FacePose } from "./face-pose";
 
@@ -37,7 +38,7 @@ it("F1-7 tính yaw thẳng, trái và phải theo góc nhìn của người trư
 it("F1-8 chụp đủ ba tư thế sau khi giữ yên, xóa ảnh hai chỉ chụp lại tư thế trái", () => {
   const hold = createPoseHold();
   const shots: { pose: FacePose }[] = [];
-  const frame: FaceFrame = { status: "ok", box: { left: 30, top: 20, right: 70, bottom: 70 } };
+  const frame: FaceFrame = { status: "ok", box: { left: 30, top: 20, right: 70, bottom: 70 }, source: { x: 400, y: 150, width: 300, height: 360 } };
 
   function holdForPhoto(noseX: number, start: number, observation: FaceFrame = frame) {
     const pose = nextEnrollmentPose(shots);
@@ -64,4 +65,27 @@ it("F1-8 chụp đủ ba tư thế sau khi giữ yên, xóa ảnh hai chỉ ch�
   expect(shots.at(-1)?.pose).toBe("left");
   expect(nextEnrollmentPose(shots)).toBeNull();
   expect(shots).toHaveLength(3);
+});
+
+it("kiosk toàn màn hình dọc: quy khung mặt theo vùng video hiển thị 9:16", () => {
+  // Video dọc 720×1280 hiển thị đầy màn hình 9:19,5: cắt bớt hai bên, mặt ở giữa vẫn ở giữa.
+  const result = locateFace([[{ x: 0.35, y: 0.3 }, { x: 0.65, y: 0.5 }]], 720, 1280, 9 / 19.5);
+  expect(result.status).toBe("ok");
+  expect((result.box!.left + result.box!.right) / 2).toBeCloseTo(50);
+  const { x, y, width, height } = result.source!;
+  [x, y, width, height].forEach((value, index) => expect(value).toBeCloseTo([252, 384, 216, 256][index]));
+});
+
+it("cắt ảnh vuông quanh mặt, không vượt khỏi video", () => {
+  expect(squareRegion(1280, 720)).toEqual({ x: 280, y: 0, side: 720 });
+  // Mặt 200×240 ở giữa → cạnh 240×2,2 = 528, tâm trùng tâm mặt.
+  const centred = squareRegion(1280, 720, { x: 540, y: 200, width: 200, height: 240 });
+  expect(centred.side).toBeCloseTo(528);
+  expect(centred.x + centred.side / 2).toBeCloseTo(640);
+  expect(centred.y + centred.side / 2).toBeCloseTo(320);
+  // Mặt sát mép phải → bị đẩy vào trong.
+  const edge = squareRegion(1280, 720, { x: 1150, y: 300, width: 120, height: 150 });
+  expect(edge.x + edge.side).toBeCloseTo(1280);
+  // Mặt rất to → không quá cạnh ngắn của video.
+  expect(squareRegion(1280, 720, { x: 300, y: 0, width: 600, height: 700 }).side).toBe(720);
 });

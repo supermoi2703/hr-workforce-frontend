@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useState, type RefObject } from "react";
 import { createBlinkDetector, type Landmark } from "./blink";
 import { captureSquare } from "./camera";
-import { faceBoxChanged, locateFace, type FaceFrame } from "./face-box";
+import { faceBoxChanged, locateFace, type FaceFrame, type FaceSource } from "./face-box";
 
 const ASSETS = "/mediapipe/0.10.21";
 
@@ -24,7 +24,22 @@ type VisionModule = {
   };
 };
 
+let tfliteInfoMuted = false;
+
+// WASM của MediaPipe in dòng INFO "Created TensorFlow Lite XNNPACK delegate for CPU." qua console.error ở khung hình
+// đầu tiên; Next dev coi đó là lỗi và bật bảng đỏ. Chỉ bỏ đúng các dòng "INFO:" này, lỗi khác vẫn in như cũ.
+function muteTfliteInfo() {
+  if (tfliteInfoMuted) return;
+  tfliteInfoMuted = true;
+  const original = console.error.bind(console);
+  console.error = (...args: unknown[]) => {
+    if (typeof args[0] === "string" && args[0].startsWith("INFO: ")) return;
+    original(...args);
+  };
+}
+
 async function loadLandmarker(): Promise<FaceLandmarker> {
+  muteTfliteInfo();
   const { FilesetResolver, FaceLandmarker }: VisionModule = await import(
     /* webpackIgnore: true */ `${ASSETS}/vision_bundle.mjs`
   );
@@ -69,10 +84,10 @@ export function watchBlinkCapture({ video, landmarker, isArmed, report, onCaptur
     report(status);
   }
 
-  async function takeBlinkPhoto() {
+  async function takeBlinkPhoto(face: FaceSource) {
     capturing = true;
     try {
-      const image = await captureSquare(video);
+      const image = await captureSquare(video, face);
       if (!isCurrent()) return;
       if (!image) reportStatus("error");
       else if (isArmed() && !document.hidden) await onCapture(image, signal);
@@ -93,12 +108,13 @@ export function watchBlinkCapture({ video, landmarker, isArmed, report, onCaptur
       } else if (video.currentTime !== previousFrame) {
         previousFrame = video.currentTime;
         const { faceLandmarks } = landmarker.detectForVideo(video, now);
-        const face = locateFace(faceLandmarks, video.videoWidth, video.videoHeight);
+        // Tỉ lệ thẻ <video> đang hiển thị (vuông trong dialog, theo màn hình khi kiosk toàn màn hình).
+        const face = locateFace(faceLandmarks, video.videoWidth, video.videoHeight, video.clientWidth / video.clientHeight);
         observeFrame?.(face, faceLandmarks[0] ?? [], now, signal);
         reportStatus(face.status === "ok" || face.status === "none" ? "guide" : face.status);
         if (face.status !== "ok") detector.reset();
         else if (armed && !capturing && detector.observe(faceLandmarks, video.videoWidth / video.videoHeight, now) === "blink") {
-          capture = takeBlinkPhoto().catch(() => {
+          capture = takeBlinkPhoto(face.source).catch(() => {
             if (isCurrent()) reportStatus("error");
           });
         }

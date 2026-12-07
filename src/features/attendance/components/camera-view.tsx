@@ -15,17 +15,19 @@ type CameraViewProps = {
   face: FaceFrame;
   /** Lớp phủ trên video (kết quả nhận diện, nút xác nhận...). */
   overlay?: ReactNode;
+  /** Phủ kín phần tử cha (kiosk toàn màn hình) thay vì khung vuông bo góc. */
+  fill?: boolean;
   className?: string;
 };
 
 /**
- * Video lật gương và cắt vuông ở giữa, cùng vùng ảnh với captureSquare.
+ * Video lật gương, cắt vuông ở giữa (hoặc phủ kín khi `fill`), có khung 4 góc bám theo mặt.
  */
-export function CameraView({ videoRef, status, error, face, overlay, className }: CameraViewProps) {
+export function CameraView({ videoRef, status, error, face, overlay, fill, className }: CameraViewProps) {
   const t = useTranslations("Attendance.camera");
 
   return (
-    <div className={cn("relative aspect-square w-full overflow-hidden rounded-xl bg-muted", className)}>
+    <div className={cn("relative w-full overflow-hidden bg-muted", fill ? "h-full" : "aspect-square rounded-xl", className)}>
       <video
         ref={videoRef}
         className={cn("size-full -scale-x-100 object-cover", status !== "ready" && "invisible")}
