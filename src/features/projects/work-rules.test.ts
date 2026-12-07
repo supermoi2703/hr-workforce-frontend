@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  groupSkillOptions,
+  categoryCounts,
+  filterCategories,
+  groupByPhase,
+  nextSortOrder,
+  toCategoryInput,
   applyAiProfile,
   assignWarning,
   hoursText,
@@ -31,6 +37,7 @@ import {
   type MyWork,
   type SuggestionCandidate,
   type TaskCard,
+  type SkillOption,
   type WorkCategory,
 } from "./work-types";
 
@@ -142,6 +149,7 @@ const API: WorkCategory = {
     { skillId: "java", minLevel: 2 },
     { skillId: "sql", minLevel: 2 },
   ],
+  taskCount: 0,
 };
 const EMPTY: CategoryDraft = { estimate: "", skills: [], estimateTouched: false, skillsTouched: false };
 
@@ -336,5 +344,95 @@ describe("suggestionLines", () => {
       (min) => `(cần ≥ ${min})`,
     );
     expect(text).toBe("Java 3, SQL 1 (cần ≥ 3)");
+  });
+});
+
+describe("trang quản lý nhóm công việc", () => {
+  const make = (patch: Partial<WorkCategory>): WorkCategory => ({ ...API, ...patch });
+  const list = [
+    make({ id: "a", code: "API", name: "API nghiệp vụ", sortOrder: 4 }),
+    make({ id: "b", code: "TESTING", name: "Kiểm thử", phase: "TESTING_OPERATIONS", sortOrder: 8 }),
+    make({ id: "c", code: "OLD", name: "Màn hình cũ", sortOrder: 1, active: false }),
+    make({ id: "d", code: "REQUIREMENT", name: "Phân tích yêu cầu", phase: "ANALYSIS_DESIGN", sortOrder: 1, description: "Viết đặc tả" }),
+    make({ id: "e", code: "MEETING", name: "Họp", phase: "MANAGEMENT_SUPPORT", sortOrder: 0 }),
+  ];
+
+  it("đếm theo trạng thái", () => {
+    expect(categoryCounts(list)).toEqual({ active: 4, inactive: 1, all: 5 });
+  });
+
+  it("lọc theo trạng thái và chữ không dấu, cả mô tả", () => {
+    expect(filterCategories(list, { status: "inactive", text: "" }).map((c) => c.id)).toEqual(["c"]);
+    expect(filterCategories(list, { status: "all", text: "kiem thu" }).map((c) => c.id)).toEqual(["b"]);
+    expect(filterCategories(list, { status: "active", text: "dac ta" }).map((c) => c.id)).toEqual(["d"]);
+    expect(filterCategories(list, { status: "active", text: "old" })).toEqual([]);
+  });
+
+  it("gom theo giai đoạn đúng vòng đời, nhóm ngừng dùng cuối giai đoạn, bỏ giai đoạn trống", () => {
+    const groups = groupByPhase(list);
+    expect(groups.map((g) => g.phase)).toEqual(["ANALYSIS_DESIGN", "DEVELOPMENT", "TESTING_OPERATIONS", "MANAGEMENT_SUPPORT"]);
+    expect(groups[1].items.map((c) => c.id)).toEqual(["a", "c"]);
+    expect(groupByPhase([list[1]]).map((g) => g.phase)).toEqual(["TESTING_OPERATIONS"]);
+  });
+
+  it("nhóm mới xếp sau mọi nhóm đang có, không quá 1000", () => {
+    expect(nextSortOrder(list)).toBe(9);
+    expect(nextSortOrder([])).toBe(1);
+    expect(nextSortOrder([make({ sortOrder: 1000 })])).toBe(1000);
+  });
+
+  it("đổi form thành request: mã viết hoa, giờ ra phút, mô tả rỗng thành null, bỏ kỹ năng trùng", () => {
+    expect(
+      toCategoryInput({
+        code: " mobile_screen ",
+        name: " Màn hình di động ",
+        description: "  ",
+        phase: "DEVELOPMENT",
+        hours: "1:30",
+        sortOrder: 11,
+        skills: [
+          { skillId: "java", minLevel: 3 },
+          { skillId: "java", minLevel: 2 },
+          { skillId: "react", minLevel: null },
+        ],
+      }),
+    ).toEqual({
+      code: "MOBILE_SCREEN",
+      name: "Màn hình di động",
+      description: null,
+      phase: "DEVELOPMENT",
+      defaultMinutes: 90,
+      sortOrder: 11,
+      skills: [
+        { skillId: "java", minLevel: 3 },
+        { skillId: "react", minLevel: 1 },
+      ],
+    });
+  });
+});
+
+describe("ô thêm kỹ năng", () => {
+  const skill = (id: string, name: string, category: string, active = true): SkillOption => ({ id, name, category, active });
+  const options = [
+    skill("1", "Spring Boot", "FRAMEWORK"),
+    skill("2", "Java", "PROGRAMMING_LANGUAGE"),
+    skill("3", "React", "FRAMEWORK"),
+    skill("4", "Tiếng Anh", "FOREIGN_LANGUAGE"),
+    skill("5", "COBOL", "PROGRAMMING_LANGUAGE", false),
+    skill("6", "Lạ", "NEW_KIND"),
+  ];
+
+  it("gom theo loại theo thứ tự trang Kỹ năng, loại lạ cuối, trong loại theo tên; bỏ kỹ năng ngừng dùng", () => {
+    const groups = groupSkillOptions(options, new Set(), "");
+    expect(groups.map((g) => g.category)).toEqual(["PROGRAMMING_LANGUAGE", "FRAMEWORK", "FOREIGN_LANGUAGE", "NEW_KIND"]);
+    expect(groups[0].items.map((o) => o.name)).toEqual(["Java"]);
+    expect(groups[1].items.map((o) => o.name)).toEqual(["React", "Spring Boot"]);
+  });
+
+  it("bỏ kỹ năng đã chọn, lọc theo tên không dấu, không khớp thì rỗng", () => {
+    expect(groupSkillOptions(options, new Set(["3"]), "").find((g) => g.category === "FRAMEWORK")?.items.map((o) => o.id)).toEqual(["1"]);
+    expect(groupSkillOptions(options, new Set(), "tieng").flatMap((g) => g.items.map((o) => o.id))).toEqual(["4"]);
+    expect(groupSkillOptions(options, new Set(), " JAV ").flatMap((g) => g.items.map((o) => o.id))).toEqual(["2"]);
+    expect(groupSkillOptions(options, new Set(), "xyz")).toEqual([]);
   });
 });

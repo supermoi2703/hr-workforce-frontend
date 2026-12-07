@@ -5,11 +5,15 @@ import type { TaskStatus, WorkPhase } from "../work-types";
 // thái thể hiện bằng độ đậm. Xanh lá / cam / đỏ để dành cho vùng tải. Dùng token biểu đồ trong globals.css nên chế độ
 // tối tự đổi theo.
 
-/** Giai đoạn → biến màu: tím = phân tích & thiết kế, xanh dương = lập trình, xanh ngọc = kiểm thử & vận hành. */
+/**
+ * Giai đoạn → biến màu: tím = phân tích & thiết kế, xanh dương = lập trình, xanh ngọc = kiểm thử & vận hành, tím hồng =
+ * quản lý & hỗ trợ.
+ */
 export const PHASE_COLOR: Record<WorkPhase, string> = {
   ANALYSIS_DESIGN: "var(--chart-5)",
   DEVELOPMENT: "var(--chart-1)",
   TESTING_OPERATIONS: "var(--chart-2)",
+  MANAGEMENT_SUPPORT: "var(--phase-support)",
 };
 
 /** Việc chưa có nhóm công việc. */

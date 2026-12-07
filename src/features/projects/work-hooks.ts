@@ -33,6 +33,7 @@ import {
   getTaskAttachments,
   getTasks,
   getWorkCategories,
+  getWorkCategoryCatalog,
   getWorklogs,
   skillsQuery,
   type CandidateQuery,
@@ -137,6 +138,9 @@ export const useMyWork = () => useQuery({ queryKey: key("my-work"), queryFn: get
 export const useSkillOptions = () => useQuery({ queryKey: key("skills"), queryFn: getSkillOptions, staleTime: 300_000 });
 export const useWorkCategories = () =>
   useQuery({ queryKey: key("work-categories"), queryFn: getWorkCategories, staleTime: 300_000 });
+/** Trang quản lý: cả nhóm ngừng dùng, kèm số việc. Sửa qua useWorkMutation (làm mới mọi key "projects", cả form task). */
+export const useWorkCategoryCatalog = () =>
+  useQuery({ queryKey: key("work-categories", "all"), queryFn: getWorkCategoryCatalog });
 export const useSprints = (projectId: string, enabled: boolean) =>
   useQuery({ queryKey: key("sprints", projectId), queryFn: () => getSprints(projectId), enabled });
 export const useSprintCapacity = (id: string | undefined) =>
@@ -220,6 +224,8 @@ const ERROR_KEYS: readonly string[] = [
   "TASK_INVALID_DATES",
   "WORK_CATEGORY_NOT_FOUND",
   "WORK_CATEGORY_INACTIVE",
+  "WORK_CATEGORY_CODE_EXISTS",
+  "WORK_CATEGORY_IN_USE",
   "TASK_LINK_INVALID",
   "TASK_LINK_CYCLE",
   "TASK_HAS_WORKLOG",

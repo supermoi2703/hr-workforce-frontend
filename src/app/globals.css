@@ -19,6 +19,7 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
+  --color-phase-support: var(--phase-support);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
@@ -101,6 +102,8 @@
   --chart-3: oklch(0.666 0.179 58.318);
   --chart-4: oklch(0.645 0.246 16.439);
   --chart-5: oklch(0.541 0.247 293.009);
+  /* Giai đoạn "quản lý & hỗ trợ" của nhóm công việc (thanh Gantt, board): fuchsia, tránh xanh lá / cam / đỏ của vùng tải. */
+  --phase-support: oklch(0.591 0.293 322.896); /* fuchsia-600 */
   /* Thẻ số màu đặc (dashboard): gradient theo nhóm chức năng, chữ trắng đạt >= 5:1 ở cả hai đầu. Dùng chung hai theme. */
   --hero-foreground: oklch(1 0 0);
   --hero-project-from: oklch(0.546 0.245 262.881); /* blue-600 */
@@ -164,6 +167,7 @@
   --chart-3: oklch(0.666 0.179 58.318); /* amber-600 */
   --chart-4: oklch(0.645 0.246 16.439); /* rose-500 */
   --chart-5: oklch(0.606 0.25 292.717); /* violet-500 */
+  --phase-support: oklch(0.667 0.295 322.15); /* fuchsia-500 */
   --sidebar: oklch(0.2 0.022 262);
   --sidebar-foreground: oklch(0.86 0.015 262);
   --sidebar-primary: oklch(0.623 0.214 259.815);

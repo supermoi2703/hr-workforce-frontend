@@ -11,8 +11,38 @@ import type {
   TaskSkillInput,
   WeekCell,
   WorkCategory,
+  WorkCategoryInput,
+  WorkPhase,
+  SkillOption,
   ZoneReason,
 } from "./work-types";
+import { foldText } from "@/lib/text";
+import { SKILL_CATEGORY_ORDER, WORK_PHASES } from "./work-types";
+
+export type SkillOptionGroup = { category: string; items: SkillOption[] };
+
+/**
+ * Ô thêm kỹ năng: bỏ kỹ năng ngừng dùng và đã chọn, lọc theo tên (không dấu), gom theo loại theo thứ tự trang Kỹ năng,
+ * trong loại sắp theo tên.
+ */
+export function groupSkillOptions(options: SkillOption[], chosen: ReadonlySet<string>, text: string): SkillOptionGroup[] {
+  const needle = foldText(text.trim());
+  const rank = (category: string) => {
+    const index = (SKILL_CATEGORY_ORDER as readonly string[]).indexOf(category);
+    return index === -1 ? SKILL_CATEGORY_ORDER.length : index;
+  };
+  const groups = new Map<string, SkillOption[]>();
+  for (const option of options) {
+    if (!option.active || chosen.has(option.id)) continue;
+    if (needle && !foldText(option.name).includes(needle)) continue;
+    const list = groups.get(option.category) ?? [];
+    list.push(option);
+    groups.set(option.category, list);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
+    .map(([category, items]) => ({ category, items: items.sort((a, b) => a.name.localeCompare(b.name, "vi")) }));
+}
 
 const MINUTES_PER_HOUR = 60;
 
@@ -265,4 +295,65 @@ export function skillFitText(skills: SkillFit[], belowLabel: (min: number) => st
   return skills
     .map((skill) => `${skill.skillName} ${skill.level}${skill.level < skill.minLevel ? ` ${belowLabel(skill.minLevel)}` : ""}`)
     .join(", ");
+}
+
+// ===== Trang quản lý nhóm công việc
+
+export const CATEGORY_STATUSES = ["active", "inactive", "all"] as const;
+export type CategoryStatus = (typeof CATEGORY_STATUSES)[number];
+
+/** Số nhóm theo từng tab trạng thái. */
+export function categoryCounts(categories: WorkCategory[]): Record<CategoryStatus, number> {
+  const active = categories.filter((category) => category.active).length;
+  return { active, inactive: categories.length - active, all: categories.length };
+}
+
+/** Lọc theo trạng thái và chữ (tên, mã, mô tả; không phân biệt hoa thường, dấu). */
+export function filterCategories(categories: WorkCategory[], filter: { status: CategoryStatus; text: string }): WorkCategory[] {
+  const needle = foldText(filter.text);
+  return categories.filter((category) => {
+    if (filter.status === "active" && !category.active) return false;
+    if (filter.status === "inactive" && category.active) return false;
+    if (!needle) return true;
+    return [category.name, category.code, category.description ?? ""].some((text) => foldText(text).includes(needle));
+  });
+}
+
+/** Gom theo giai đoạn đúng thứ tự vòng đời; trong giai đoạn: theo thứ tự hiển thị, nhóm ngừng dùng xuống cuối. */
+export function groupByPhase(categories: WorkCategory[]): { phase: WorkPhase; items: WorkCategory[] }[] {
+  return WORK_PHASES.map((phase) => ({
+    phase,
+    items: categories
+      .filter((category) => category.phase === phase)
+      .sort((a, b) => Number(b.active) - Number(a.active) || a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, "vi")),
+  })).filter((group) => group.items.length > 0);
+}
+
+/** Nhóm mới đứng cuối giai đoạn của nó (danh sách luôn gom theo giai đoạn nên chỉ cần lớn hơn mọi thứ tự đang có). */
+export function nextSortOrder(categories: WorkCategory[]): number {
+  return Math.min(1000, categories.reduce((max, category) => Math.max(max, category.sortOrder), 0) + 1);
+}
+
+/** Giá trị form → thân request. Giờ đã kiểm ở form; kỹ năng trùng chỉ giữ một. */
+export function toCategoryInput(values: {
+  code: string;
+  name: string;
+  description: string;
+  phase: WorkPhase;
+  hours: string;
+  skills: TaskSkillInput[];
+  sortOrder?: number;
+}): WorkCategoryInput {
+  const seen = new Set<string>();
+  return {
+    code: values.code.trim().toUpperCase(),
+    name: values.name.trim(),
+    description: values.description.trim() || null,
+    phase: values.phase,
+    defaultMinutes: parseHours(values.hours) ?? 0,
+    sortOrder: values.sortOrder,
+    skills: values.skills
+      .filter((skill) => !seen.has(skill.skillId) && seen.add(skill.skillId))
+      .map((skill) => ({ skillId: skill.skillId, minLevel: skill.minLevel ?? 1 })),
+  };
 }

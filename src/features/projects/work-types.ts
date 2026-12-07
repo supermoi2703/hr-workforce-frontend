@@ -181,7 +181,7 @@ export type TaskSkillInput = { skillId: string; minLevel: number | null };
 
 // ===== Nhóm công việc (workload bước 1), backend README module project mục 7.1
 
-export const WORK_PHASES = ["ANALYSIS_DESIGN", "DEVELOPMENT", "TESTING_OPERATIONS"] as const;
+export const WORK_PHASES = ["ANALYSIS_DESIGN", "DEVELOPMENT", "TESTING_OPERATIONS", "MANAGEMENT_SUPPORT"] as const;
 export type WorkPhase = (typeof WORK_PHASES)[number];
 
 export type WorkCategory = {
@@ -193,6 +193,19 @@ export type WorkCategory = {
   defaultMinutes: number;
   sortOrder: number;
   active: boolean;
+  skills: { skillId: string; minLevel: number }[];
+  /** Số việc (mọi trạng thái) đang gắn nhóm; 0 thì xoá được. */
+  taskCount: number;
+};
+
+/** Thân POST / PUT `/api/work-categories`: PUT thay toàn bộ, kể cả danh sách kỹ năng. */
+export type WorkCategoryInput = {
+  code: string;
+  name: string;
+  description: string | null;
+  phase: WorkPhase;
+  defaultMinutes: number;
+  sortOrder?: number;
   skills: { skillId: string; minLevel: number }[];
 };
 
@@ -518,4 +531,18 @@ export type TeamLoad = { from: string; to: string; total: number; counts: Record
 export type TeamLoadFilter = { officeId?: string; departmentId?: string; teamId?: string; keyword?: string; from?: string; to?: string };
 
 export type OrgTeam = { id: string; code: string; name: string; departmentName: string };
-export type SkillOption = { id: string; name: string; active: boolean };
+/** Kỹ năng trong danh mục (GET /api/skills); `category` là SkillCategory của backend. */
+export type SkillOption = { id: string; name: string; active: boolean; category: string };
+
+/** Thứ tự loại kỹ năng như trang Kỹ năng (bản chép: feature không import chéo). Loại lạ xếp cuối. */
+export const SKILL_CATEGORY_ORDER = [
+  "PROGRAMMING_LANGUAGE",
+  "FRAMEWORK",
+  "DATABASE",
+  "CLOUD_DEVOPS",
+  "TESTING",
+  "FOREIGN_LANGUAGE",
+  "SOFT_SKILL",
+  "DOMAIN",
+  "OTHER",
+] as const;
