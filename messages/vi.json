@@ -980,18 +980,20 @@
       }
     },
     "blink": {
-      "loading": "Đang tải bộ phát hiện chớp mắt…",
+      "loading": "Đang tải bộ phát hiện khuôn mặt…",
       "guide": "Đặt mặt trong khung, nhìn thẳng vào camera và chớp mắt một lần.",
       "multipleFaces": "Mỗi lần chỉ một người đứng trước camera.",
-      "error": "Không bật được bộ phát hiện chớp mắt. Hãy bật lại camera hoặc mở lại hộp thoại để thử lại."
+      "tooSmall": "Lại gần camera hơn",
+      "outside": "Đưa cả khuôn mặt vào khung",
+      "error": "Không bật được bộ phát hiện khuôn mặt. Hãy bật lại camera hoặc mở lại hộp thoại để thử lại."
     },
     "personal": {
       "title": "Chấm công bằng khuôn mặt",
-      "description": "Bấm Bắt đầu chấm công rồi chớp mắt để chụp ảnh. Hệ thống so với khuôn mặt đã đăng ký của bạn.",
+      "description": "Nhìn vào camera và chớp mắt một lần để chấm công. Hệ thống so với khuôn mặt đã đăng ký của bạn.",
       "capture": "Bắt đầu chấm công",
-      "success": "Đã chấm công lúc {time}.",
+      "success": "Đã chấm công lúc {time} (khớp {score})",
       "duplicate": "Bạn vừa chấm lúc {time}, không ghi thêm.",
-      "score": "Độ khớp {score}.",
+      "remoteWorkWarning": "Hôm nay bạn chưa có đơn làm từ xa được duyệt. Vẫn chấm được, ngày này sẽ được HR rà soát (chấm ngoài văn phòng).",
       "close": "Đóng"
     },
     "kiosk": {
@@ -1002,6 +1004,7 @@
       "stop": "Tắt camera",
       "fullscreen": "Toàn màn hình",
       "exitFullscreen": "Thoát toàn màn hình",
+      "homeScreenHint": "Trên iPhone, để ẩn hẳn thanh trình duyệt: bấm Chia sẻ → Thêm vào MH chính, rồi mở máy chấm công từ biểu tượng đó.",
       "idleHint": "Máy chấm công đang tắt.",
       "processing": "Đang nhận diện...",
       "welcome": "Xin chào {name}",
@@ -1058,7 +1061,13 @@
       "revokeConfirmDescription": "Dữ liệu khuôn mặt (embedding) bị xóa, nhân viên không chấm công bằng khuôn mặt được cho tới khi đăng ký lại.",
       "revoked": "Đã gỡ khuôn mặt của {name}.",
       "dialogTitle": "Đăng ký khuôn mặt: {name}",
-      "dialogDescription": "Chụp {min}–{max} ảnh, mỗi ảnh nghiêng mặt nhẹ hoặc đổi biểu cảm. Các ảnh phải là cùng một người.",
+      "dialogDescription": "Camera tự chụp khi bạn giữ yên theo hướng dẫn. Có thể chụp thủ công, tối đa {max} ảnh. Các ảnh phải là cùng một người.",
+      "poses": {
+        "straight": "Ảnh 1/3: nhìn thẳng",
+        "left": "Ảnh 2/3: quay nhẹ sang trái",
+        "right": "Ảnh 3/3: quay nhẹ sang phải"
+      },
+      "posesDone": "Đã đủ 3 ảnh. Có thể chụp thêm tối đa 5 ảnh hoặc lưu luôn.",
       "capture": "Chụp ảnh",
       "photoCount": "Đã chụp {count} ảnh (cần {min}–{max})",
       "photoAlt": "Ảnh mẫu số {index}",
@@ -1136,9 +1145,14 @@
   },
   "FaceConsent": {
     "title": "Đồng ý dữ liệu khuôn mặt",
-    "currentVersion": "Phiên bản đồng ý {version}",
-    "acceptedAt": "Ghi nhận đồng ý lúc {date}.",
-    "acceptedVersionAt": "Đã đồng ý phiên bản {version} lúc {date}.",
+    "agreement": "Thỏa thuận xử lý dữ liệu khuôn mặt",
+    "acceptedAt": "Bạn đã đồng ý lúc {date}",
+    "faceEnrolled": "Đã đăng ký khuôn mặt ({count} ảnh) lúc {date}",
+    "faceNotEnrolled": "Chưa đăng ký khuôn mặt. Liên hệ HR văn phòng để đăng ký.",
+    "personalStatus": {
+      "CURRENT": "Đã đồng ý",
+      "PREVIOUS_VERSION": "Cần xác nhận lại"
+    },
     "withdrawnAt": "Đã rút đồng ý lúc {date}.",
     "accept": "Tôi đồng ý",
     "requestWithdrawal": "Yêu cầu rút đồng ý",
@@ -4073,6 +4087,7 @@
       "CONTRACT_EXPIRING": "Hợp đồng {contractNumber} của {employeeName} hết hạn ngày {endDate}",
       "MISSING_CHECKOUT": "Bạn chưa chấm giờ ra ngày {workDate}",
       "FACE_CONSENT_WITHDRAWAL_REQUESTED": "Có nhân viên yêu cầu rút đồng ý dữ liệu khuôn mặt. Hãy xem các yêu cầu đang chờ.",
+      "FACE_ENROLLED": "HR đã đăng ký khuôn mặt cho bạn ({photoCount} ảnh). Từ giờ bạn chấm công được bằng khuôn mặt.",
       "KPI_RATING_OPENED": "Đã mở chấm điểm KPI tháng {month}.",
       "KPI_REVIEW_READY": "KPI tháng {month} đã sẵn sàng để duyệt.",
       "KPI_LOCKED": "KPI của bạn tháng {month} đã khóa.",

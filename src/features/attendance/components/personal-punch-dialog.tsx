@@ -1,18 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CameraIcon, CircleCheckIcon } from "lucide-react";
+import { CameraIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { formatTime } from "@/lib/format";
-import { useBlinkCapture } from "../blink-capture";
+import { useCurrentUser } from "@/lib/auth/auth-provider";
+import { formatTime, todayIsoDate } from "@/lib/format";
+import { useFaceTracking } from "../blink-capture";
 import { useCamera } from "../camera";
 import { scorePercent } from "../daily";
-import { useAttendanceErrorMessage, usePunchWithMyFace } from "../hooks";
-import type { ScanResult } from "../types";
+import { useAttendanceErrorMessage, useMyRemoteWork, usePunchWithMyFace } from "../hooks";
 import { BlinkHint } from "./blink-hint";
 import { CameraView } from "./camera-view";
 
@@ -25,9 +26,13 @@ export function PersonalPunchDialog({ onClose }: { onClose: () => void }) {
   const errorMessage = useAttendanceErrorMessage();
   const camera = useCamera();
   const punch = usePunchWithMyFace();
-  const [result, setResult] = useState<ScanResult | null>(null);
+  const remoteWork = useMyRemoteWork(useCurrentUser().user?.employeeId ?? null);
   const [armed, setArmed] = useState(false);
   const { start, stop } = camera;
+  const today = todayIsoDate();
+  const showRemoteWorkWarning = remoteWork.isSuccess && !remoteWork.isFetching && !remoteWork.data.some((request) =>
+    request.workDate === today && request.status === "APPROVED" && request.cancelStatus !== "APPROVED",
+  );
 
   useEffect(() => {
     void start();
@@ -36,19 +41,19 @@ export function PersonalPunchDialog({ onClose }: { onClose: () => void }) {
 
   async function captureAndPunch(image: Blob, signal: AbortSignal) {
     setArmed(false);
-    try {
-      const result = await punch.mutateAsync({ image, signal });
-      if (!signal.aborted) setResult(result);
-    } catch {
-      // Lỗi hiện ở Alert bên dưới (punch.error).
-    }
+    const result = await punch.mutateAsync({ image, signal }).catch(() => null);
+    if (!result || signal.aborted) return;
+
+    const time = formatTime(result.punch?.punchedAt);
+    close();
+    if (result.status === "DUPLICATE") toast.info(t("duplicate", { time }));
+    else toast.success(t("success", { time, score: scorePercent(result.score) }));
   }
 
   const ready = camera.status === "ready";
-  const blinkStatus = useBlinkCapture(camera.videoRef, ready, armed, captureAndPunch);
+  const { status: blinkStatus, face } = useFaceTracking(camera.videoRef, ready, { armed, onCapture: captureAndPunch });
 
   function startPunch() {
-    setResult(null);
     punch.reset();
     setArmed(true);
   }
@@ -66,23 +71,18 @@ export function PersonalPunchDialog({ onClose }: { onClose: () => void }) {
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
 
-        <CameraView videoRef={camera.videoRef} status={camera.status} error={camera.error} className="mx-auto max-w-[50svh]" />
+        <CameraView videoRef={camera.videoRef} status={camera.status} error={camera.error} face={face} className="mx-auto max-w-[50svh]" />
 
-        {ready && (armed || blinkStatus === "loading" || blinkStatus === "error") && (
+        {ready && (armed || blinkStatus !== "guide") && (
           <div className="text-center text-sm text-muted-foreground">
             <BlinkHint status={blinkStatus} />
           </div>
         )}
 
-        {result && (
-          <Alert>
-            <CircleCheckIcon className="text-success" />
-            <AlertDescription>
-              {result.status === "DUPLICATE"
-                ? t("duplicate", { time: formatTime(result.punch?.punchedAt) })
-                : t("success", { time: formatTime(result.punch?.punchedAt) })}{" "}
-              {t("score", { score: scorePercent(result.score) })}
-            </AlertDescription>
+        {showRemoteWorkWarning && (
+          <Alert className="border-warning/40 bg-warning/10 text-warning">
+            <TriangleAlertIcon />
+            <AlertDescription className="text-foreground">{t("remoteWorkWarning")}</AlertDescription>
           </Alert>
         )}
         {punch.isError && (

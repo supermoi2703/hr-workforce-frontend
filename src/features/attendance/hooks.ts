@@ -14,6 +14,7 @@ import {
   kioskConfirm,
   kioskScan,
   listFaceProfiles,
+  listMyRemoteWork,
   listPunches,
   punchWithMyFace,
   requestMyFaceConsentWithdrawal,
@@ -27,6 +28,7 @@ export const attendanceKeys = {
     ["attendance", "face-profiles", keyword, page, size, withdrawalRequested] as const,
   faceProfile: (employeeId: string) => ["attendance", "face-profile", employeeId] as const,
   myFaceConsent: (employeeId: string | null) => ["attendance", "face-consent", employeeId] as const,
+  myRemoteWork: (employeeId: string | null) => ["attendance", "remote-work", employeeId] as const,
   photo: (fileId: string) => ["attendance", "photo", fileId] as const,
 };
 
@@ -71,7 +73,11 @@ export function useEnrollFace() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ employeeId, photos }: { employeeId: string; photos: Blob[] }) => enrollFace(employeeId, photos),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attendance", "face-profiles"] }),
+    // Làm mới cả bảng lẫn khung "Ảnh mẫu" đang mở của nhân viên vừa đăng ký lại.
+    onSuccess: (_profile, { employeeId }) => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["attendance", "face-profiles"] }),
+      queryClient.invalidateQueries({ queryKey: attendanceKeys.faceProfile(employeeId) }),
+    ]),
     onError: (error) => {
       if (isApiError(error) && error.code === "CONSENT_REQUIRED") {
         void queryClient.invalidateQueries({ queryKey: ["attendance", "face-profiles"] });
@@ -94,6 +100,15 @@ export function useMyFaceConsent(employeeId: string | null) {
     queryFn: ({ signal }) => getMyFaceConsent(signal),
     enabled: employeeId !== null,
     refetchOnWindowFocus: "always",
+  });
+}
+
+export function useMyRemoteWork(employeeId: string | null) {
+  return useQuery({
+    queryKey: attendanceKeys.myRemoteWork(employeeId),
+    queryFn: ({ signal }) => listMyRemoteWork(signal),
+    enabled: employeeId !== null,
+    retry: false,
   });
 }
 

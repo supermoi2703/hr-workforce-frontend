@@ -1,7 +1,7 @@
 import { http } from "@/lib/api/http-client";
 import type { PageResponse } from "@/lib/api/types";
 import { kioskRequestOptions } from "./kiosk-api";
-import type { EmployeeFaceStatus, FaceProfile, MyFaceConsent, Punch, PunchFilters, ScanResult } from "./types";
+import type { EmployeeFaceStatus, FaceProfile, MyFaceConsent, MyRemoteWorkRequest, Punch, PunchFilters, ScanResult } from "./types";
 
 // Backend giới hạn 100 dòng mỗi trang; bản demo lấy một trang (đủ cho vài người chấm thử).
 const PUNCH_PAGE_SIZE = 100;
@@ -20,6 +20,9 @@ export const listPunches = (filters: PunchFilters) =>
 /** Chấm công cá nhân: so 1:1 với khuôn mặt đã đăng ký của người đang đăng nhập. */
 export const punchWithMyFace = (image: Blob, signal?: AbortSignal) =>
   http.post<ScanResult>("/api/attendance-punches/me", imageForm(image), { signal });
+
+export const listMyRemoteWork = (signal?: AbortSignal) =>
+  http.get<MyRemoteWorkRequest[]>("/api/remote-work-requests/me", { signal });
 
 /** Kiosk: nhận diện 1:N, khớp cao thì ghi lần chấm luôn. */
 export const kioskScan = (image: Blob, token: string, signal?: AbortSignal) =>

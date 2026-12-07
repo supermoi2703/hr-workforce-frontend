@@ -10,9 +10,9 @@ vi.mock("./camera", () => ({ captureSquare: vi.fn() }));
 
 // Điểm mí mắt dùng cùng tọa độ chuẩn hóa như MediaPipe, trên khung video 2:1.
 function faceAtLidHeight(height: number): Landmark[] {
-  const face: Landmark[] = [];
+  const face: Landmark[] = Array.from({ length: 388 }, () => ({ x: 0.5, y: 0.4 }));
   for (const [outer, inner, top1, bottom1, top2, bottom2, left] of [
-    [33, 133, 160, 144, 158, 153, 0.2],
+    [33, 133, 160, 144, 158, 153, 0.3],
     [362, 263, 385, 380, 387, 373, 0.6],
   ]) {
     face[outer] = { x: left, y: 0.4 };
@@ -28,7 +28,7 @@ function faceAtLidHeight(height: number): Landmark[] {
 const openEyes = faceAtLidHeight(0.06);
 const closedEyes = faceAtLidHeight(0.02);
 
-function startCameraLoop() {
+function startCameraLoop(isArmed = () => true) {
   let nextFrame: FrameRequestCallback | undefined;
   vi.stubGlobal("window", {
     requestAnimationFrame: (callback: FrameRequestCallback) => {
@@ -49,7 +49,7 @@ function startCameraLoop() {
   watchBlinkCapture({
     video: video as HTMLVideoElement,
     landmarker: { detectForVideo },
-    isArmed: () => true,
+    isArmed,
     report,
     onCapture,
     signal: controller.signal,
@@ -64,7 +64,7 @@ function startCameraLoop() {
     return callback(now);
   }
 
-  return { report, onCapture, controller, image, video, frame };
+  return { report, onCapture, controller, detectForVideo, image, video, frame };
 }
 
 afterEach(() => {
@@ -104,7 +104,7 @@ describe("Chớp mắt trước khi chụp ảnh chấm công", () => {
     expect(onCapture).not.toHaveBeenCalled();
   });
 
-  it("BL-3 không chụp khi một mặt thứ hai xuất hiện trong lúc chớp mắt", async () => {
+  it("BL-3 / F1-3 không chụp khi một mặt thứ hai xuất hiện trong lúc chớp mắt", async () => {
     const { frame, report, onCapture } = startCameraLoop();
     await frame(0, openEyes);
     await frame(50, closedEyes);
@@ -112,6 +112,37 @@ describe("Chớp mắt trước khi chụp ảnh chấm công", () => {
     expect(report).toHaveBeenLastCalledWith("multipleFaces");
 
     await frame(150, openEyes);
+    expect(captureSquare).not.toHaveBeenCalled();
+    expect(onCapture).not.toHaveBeenCalled();
+  });
+
+  it("F1-2 không chụp khi mặt lòi khỏi phần video cắt vuông", async () => {
+    const { frame, report, onCapture } = startCameraLoop();
+    const outside = (face: Landmark[]) => face.map(({ x, y }) => ({ x: x - 0.1, y }));
+    await frame(0, outside(openEyes));
+    await frame(50, outside(closedEyes));
+    await frame(100, outside(openEyes));
+    expect(report).toHaveBeenLastCalledWith("outside");
+    expect(captureSquare).not.toHaveBeenCalled();
+    expect(onCapture).not.toHaveBeenCalled();
+  });
+
+  it("F1-4 theo dõi trước khi bấm Bắt đầu nhưng không chụp, kể cả khi đã bật mà mặt quá nhỏ", async () => {
+    let armed = false;
+    const { frame, report, detectForVideo, onCapture } = startCameraLoop(() => armed);
+    await frame(0, openEyes);
+    await frame(50, closedEyes);
+    await frame(100, openEyes);
+    expect(detectForVideo).toHaveBeenCalledTimes(3);
+    expect(captureSquare).not.toHaveBeenCalled();
+    expect(onCapture).not.toHaveBeenCalled();
+
+    armed = true;
+    const small = (face: Landmark[]) => face.map(({ x, y }) => ({ x: 0.5 + (x - 0.5) / 4, y: 0.5 + (y - 0.5) / 4 }));
+    await frame(150, small(openEyes));
+    await frame(200, small(closedEyes));
+    await frame(250, small(openEyes));
+    expect(report).toHaveBeenLastCalledWith("tooSmall");
     expect(captureSquare).not.toHaveBeenCalled();
     expect(onCapture).not.toHaveBeenCalled();
   });

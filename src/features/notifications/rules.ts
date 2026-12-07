@@ -32,6 +32,7 @@ const PARAM_KEYS: Record<NotificationType, readonly string[]> = {
   CONTRACT_EXPIRING: ["contractNumber", "employeeName", "endDate"],
   MISSING_CHECKOUT: ["workDate"],
   FACE_CONSENT_WITHDRAWAL_REQUESTED: [],
+  FACE_ENROLLED: ["photoCount"],
   PAYSLIP_PUBLISHED: ["period", "complaintDeadline"],
   ANNOUNCEMENT_PUBLISHED: ["title"],
   OVERTIME_ASSIGNED: ["taskKey", "workDate", "startTime", "endTime", "assignerName"],

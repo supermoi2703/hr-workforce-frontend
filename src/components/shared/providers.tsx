@@ -15,7 +15,8 @@ export function Providers({ children }: { children: ReactNode }) {
   const content = (
     <TooltipProvider>
       {children}
-      <Toaster richColors position="top-right" />
+      {/* Góc dưới: góc trên phải trùng chỗ nút thao tác của PageHeader, thông báo đè lên nút vài giây. */}
+      <Toaster richColors position="bottom-right" />
     </TooltipProvider>
   );
   return (
