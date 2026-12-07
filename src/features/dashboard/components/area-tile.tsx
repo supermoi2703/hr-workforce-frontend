@@ -20,16 +20,18 @@ type AreaTileProps = {
   /** Tên chuỗi trong tooltip. */
   seriesLabel: string;
   unit?: string;
+  /** Trục dọc tối thiểu tới mức này (vd. 100 cho %), để số nhỏ không bị phóng thành dốc lớn. */
+  minMax?: number;
   className?: string;
 };
 
-/** Thẻ trắng: số ở trên, biểu đồ vùng màu chạy hết đáy thẻ (không trục; tooltip có số từng điểm). */
-export function AreaTile({ label, icon, tone, value, detail, points, color, seriesLabel, unit = "", className }: AreaTileProps) {
+/** Thẻ trắng: số ở trên, biểu đồ vùng màu lấp phần còn lại tới đáy thẻ (không trục; tooltip có số từng điểm). */
+export function AreaTile({ label, icon, tone, value, detail, points, color, seriesLabel, unit = "", minMax = 0, className }: AreaTileProps) {
   const gradientId = `area-${useId().replace(/:/g, "")}`;
   const config = { value: { label: seriesLabel, color } } satisfies ChartConfig;
 
   return (
-    <div className={cn("grid content-between overflow-hidden rounded-xl border bg-card", className)}>
+    <div className={cn("flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card", className)}>
       <div className="flex items-start justify-between gap-3 p-4 pb-0">
         <div className="grid gap-0.5">
           <span className="text-sm text-muted-foreground">{label}</span>
@@ -40,7 +42,7 @@ export function AreaTile({ label, icon, tone, value, detail, points, color, seri
       </div>
       <ChartContainer
         config={config}
-        className="aspect-auto h-20 w-full"
+        className="aspect-auto min-h-20 w-full flex-1"
         role="img"
         aria-label={`${seriesLabel}: ${points.map((point) => `${point.label} ${point.value}${unit}`).join(", ")}`}
       >
@@ -52,7 +54,7 @@ export function AreaTile({ label, icon, tone, value, detail, points, color, seri
             </linearGradient>
           </defs>
           <XAxis dataKey="label" hide />
-          <YAxis hide domain={[0, "dataMax"]} />
+          <YAxis hide domain={[0, (max: number) => Math.max(max, minMax)]} />
           <ChartTooltip
             cursor={false}
             content={<ChartTooltipContent indicator="line" formatter={(v) => `${seriesLabel}: ${v}${unit}`} />}

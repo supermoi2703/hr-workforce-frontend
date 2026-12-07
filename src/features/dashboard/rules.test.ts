@@ -1,18 +1,26 @@
 import { describe, expect, it } from "vitest";
 import {
+  attentionCounts,
   availableTabs,
+  benchByDepartment,
+  byAttention,
   billableSplit,
   change,
   filtersFromSearchParams,
   filtersToSearchParams,
   foldParts,
   heatLevel,
+  leaveParts,
   lastTwo,
   resolveTab,
   resourceRange,
+  visibleDepartments,
+  visibleProjects,
+  weekAverage,
   weekDays,
   withSeriesColors,
 } from "./rules";
+import type { BenchPerson, DepartmentLoad, PersonUtilization, ProjectLoad } from "./types";
 
 const OFFICE = "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b";
 
@@ -115,3 +123,99 @@ describe("so sánh và donut", () => {
   });
 });
 
+describe("weekAverage", () => {
+  it("bỏ tuần null, làm tròn", () => {
+    expect(weekAverage([null, 50, 75, null, 76])).toBe(67);
+    expect(weekAverage([null, null])).toBeNull();
+  });
+});
+
+describe("leaveParts", () => {
+  it("bốn đoạn cộng lại đủ phép cả năm", () => {
+    const parts = leaveParts({ annualDays: 12, accrued: 11, used: 2, held: 1, available: 8 });
+    expect(parts).toEqual([
+      { key: "used", days: 2 },
+      { key: "held", days: 1 },
+      { key: "available", days: 8 },
+      { key: "notYet", days: 1 },
+    ]);
+    expect(parts.reduce((sum, part) => sum + part.days, 0)).toBe(12);
+  });
+
+  it("còn dùng được không âm", () => {
+    expect(leaveParts({ annualDays: 12, accrued: 12, used: 13, held: 0, available: -1 })[2].days).toBe(0);
+  });
+});
+
+describe("byAttention / attentionCounts", () => {
+  const member = (id: string, plannedPercent: number, zone: PersonUtilization["zone"], bench = false) =>
+    ({ person: { id }, plannedPercent, zone, bench }) as PersonUtilization;
+  const members = [
+    member("bench", 0, "GREEN", true),
+    member("busy", 95, "GREEN"),
+    member("yellow", 110, "YELLOW"),
+    member("light", 40, "GREEN"),
+    member("red", 80, "RED"),
+  ];
+
+  it("quá tải trước, rồi cần thỏa thuận, rồi % kế hoạch giảm dần", () => {
+    expect(byAttention(members).map((m) => m.person.id)).toEqual(["red", "yellow", "busy", "light", "bench"]);
+    expect(members[0].person.id).toBe("bench"); // không đổi mảng gốc
+  });
+
+  it("đếm theo nhãn", () => {
+    expect(attentionCounts(members)).toEqual({ overloaded: 1, needsAgreement: 1, bench: 1 });
+  });
+});
+
+describe("visibleProjects / visibleDepartments", () => {
+  const project = (code: string, fte: number): ProjectLoad => ({ projectId: code, code, name: code, billable: true, people: 1, fte });
+  const department = (name: string, plannedPercent: number, actualPercent: number | null): DepartmentLoad => ({
+    department: { id: name, code: name, name },
+    people: 1,
+    plannedPercent,
+    actualPercent,
+    weeks: [],
+  });
+
+  it("bỏ dự án FTE 0", () => {
+    expect(visibleProjects([project("A", 0.4), project("B", 0)]).map((p) => p.code)).toEqual(["A"]);
+  });
+
+  it("bỏ phòng kế hoạch và thực tế đều 0, đếm số phòng bị bỏ", () => {
+    const { shown, zero } = visibleDepartments([
+      department("KD", 0, null),
+      department("PT", 3, 5),
+      department("KT", 0, 4),
+      department("BGD", 0, 0),
+    ]);
+    expect(shown.map((row) => row.department?.name)).toEqual(["PT", "KT"]);
+    expect(zero).toBe(2);
+  });
+});
+
+describe("benchByDepartment", () => {
+  const person = (id: string, department: string | null): BenchPerson => ({
+    person: {
+      id,
+      employeeCode: id,
+      fullName: id,
+      department: department ? { id: department, code: department, name: department } : null,
+      office: null,
+    },
+    skills: [],
+    unscheduledMinutes: 0,
+  });
+
+  it("đếm theo phòng, nhiều trước, phòng trống gộp một nhóm", () => {
+    const groups = benchByDepartment(
+      [person("1", "Kế toán"), person("2", "Kinh doanh"), person("3", "Kinh doanh"), person("4", null)],
+      "Chưa có phòng",
+    );
+    expect(groups).toEqual([
+      { key: "Kinh doanh", label: "Kinh doanh", count: 2 },
+      { key: "none", label: "Chưa có phòng", count: 1 },
+      { key: "Kế toán", label: "Kế toán", count: 1 },
+    ]);
+  });
+});

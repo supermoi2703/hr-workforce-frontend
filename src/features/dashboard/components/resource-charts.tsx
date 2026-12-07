@@ -13,7 +13,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { heatLevel, SERIES_COLORS } from "../rules";
+import { heatLevel, OTHER_COLOR, SERIES_COLORS, visibleDepartments } from "../rules";
 import type { Bucket, DepartmentLoad, ProjectLoad } from "../types";
 
 /** Dòng tooltip "Tên ......... 59%" (shadcn mặc định không có đơn vị). */
@@ -39,12 +39,28 @@ const ARC_LENGTH = Math.PI * ARC_RADIUS;
  * Utilization trung bình: số lớn ở giữa, cung tô theo %, vạch trần. Thang kéo tới 125% trần để phần vượt trần nhìn thấy
  * được; vượt trần thì cung đổi màu cảnh báo và có nhãn chữ (không chỉ màu).
  */
-export function UtilizationMeter({ percent, limit }: { percent: number; limit: number }) {
+type UtilizationMeterProps = {
+  /** null = chưa có số: vòng trống, hiện "—". */
+  percent: number | null;
+  limit: number;
+  /** Tên đồng hồ khi đặt hai cái cạnh nhau ("Kế hoạch", "Thực tế"). */
+  label?: string;
+  /** Kỳ của số, dưới tên (vd. "09/11 – 06/12"). */
+  period?: string;
+  /** Màu cung: kế hoạch chart-1, thực tế chart-2 (cùng màu hai chuỗi ở biểu đồ theo phòng). */
+  tone?: "planned" | "actual";
+  /** Ghi "Đủ việc 100%" dưới đồng hồ; hai đồng hồ cạnh nhau thì khung ghi một lần. */
+  showLimit?: boolean;
+};
+
+export function UtilizationMeter({ percent, limit, label, period, tone = "planned", showLimit = true }: UtilizationMeterProps) {
   const t = useTranslations("Dashboard.Resources");
-  const scale = Math.max(limit * 1.25, percent);
-  const filled = Math.min(percent / scale, 1);
+  const value = percent ?? 0;
+  const scale = Math.max(limit * 1.25, value);
+  const filled = Math.min(value / scale, 1);
   const limitAngle = Math.PI * (1 - limit / scale);
-  const over = percent > limit;
+  const over = value > limit;
+  const arc = tone === "actual" ? "stroke-chart-2" : "stroke-chart-1";
   const tick = {
     x1: 100 + (ARC_RADIUS - 12) * Math.cos(limitAngle),
     y1: 96 - (ARC_RADIUS - 12) * Math.sin(limitAngle),
@@ -54,13 +70,18 @@ export function UtilizationMeter({ percent, limit }: { percent: number; limit: n
 
   return (
     <figure className="grid justify-items-center gap-1">
-      <svg viewBox="0 0 200 110" className="w-full max-w-56" role="img" aria-label={`${t("planned")}: ${percent}% · ${t("limit", { limit })}`}>
+      <svg
+        viewBox="0 0 200 110"
+        className="w-full max-w-56"
+        role="img"
+        aria-label={`${label ?? t("planned")}: ${percent === null ? "—" : `${percent}%`} · ${t("limit", { limit })}`}
+      >
         <path
           d={`M ${100 - ARC_RADIUS} 96 A ${ARC_RADIUS} ${ARC_RADIUS} 0 0 1 ${100 + ARC_RADIUS} 96`}
           fill="none"
           strokeWidth={14}
           strokeLinecap="round"
-          className="stroke-chart-1/15"
+          className={tone === "actual" ? "stroke-chart-2/15" : "stroke-chart-1/15"}
         />
         <path
           d={`M ${100 - ARC_RADIUS} 96 A ${ARC_RADIUS} ${ARC_RADIUS} 0 0 1 ${100 + ARC_RADIUS} 96`}
@@ -68,18 +89,68 @@ export function UtilizationMeter({ percent, limit }: { percent: number; limit: n
           strokeWidth={14}
           strokeLinecap="round"
           strokeDasharray={`${ARC_LENGTH * filled} ${ARC_LENGTH}`}
-          className={over ? "stroke-destructive" : "stroke-chart-1"}
+          className={over ? "stroke-destructive" : arc}
         />
         <line {...tick} strokeWidth={2} className="stroke-foreground/60" />
         <text x={100} y={86} textAnchor="middle" className="fill-foreground text-[40px] font-semibold">
-          {percent}%
+          {percent === null ? "—" : `${percent}%`}
         </text>
       </svg>
-      <figcaption className="text-center text-xs text-muted-foreground">
-        {over ? <span className="font-medium text-destructive">{t("overLimit")} · </span> : null}
-        {t("limit", { limit })}
+      <figcaption className="grid gap-0.5 text-center text-xs text-muted-foreground">
+        {label && <span className="text-sm font-medium text-foreground">{label}</span>}
+        {period && <span>{period}</span>}
+        {(over || showLimit) && (
+          <span>
+            {over && <span className="font-medium text-destructive">{t("overLimit")}</span>}
+            {over && showLimit && " · "}
+            {showLimit && t("limit", { limit })}
+          </span>
+        )}
       </figcaption>
     </figure>
+  );
+}
+
+// ===== Thời gian theo kế hoạch: tính phí / không tính phí / còn trống =====
+
+/** Một thanh ngang chia 100% thời gian làm được, chú giải chữ kèm %; phần 0 không vẽ. Màu cùng biểu đồ top dự án. */
+export function TimeSplitBar({ billable, nonBillable, free }: { billable: number; nonBillable: number; free: number }) {
+  const t = useTranslations("Dashboard.Resources");
+  const parts = [
+    { key: "billable", value: billable, color: SERIES_COLORS[0] },
+    { key: "nonBillable", value: nonBillable, color: SERIES_COLORS[1] },
+    { key: "free", value: free, color: OTHER_COLOR },
+  ] as const;
+  const summary = parts.map((part) => `${t(`split.${part.key}`)} ${part.value}%`).join(", ");
+
+  return (
+    <div className="grid gap-2">
+      <span className="text-xs font-medium text-muted-foreground">{t("timeTitle")}</span>
+      <div className="flex h-2.5 overflow-hidden rounded-full bg-muted" role="img" aria-label={`${t("timeTitle")}: ${summary}`}>
+        {parts
+          .filter((part) => part.value > 0)
+          .map((part) => (
+            <div
+              key={part.key}
+              className="h-full"
+              style={{ width: `${part.value}%`, background: part.color, opacity: part.key === "free" ? 0.35 : 1 }}
+            />
+          ))}
+      </div>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        {parts.map((part) => (
+          <li key={part.key} className="flex items-center gap-1.5">
+            <span
+              className="size-2.5 rounded-sm"
+              style={{ background: part.color, opacity: part.key === "free" ? 0.35 : 1 }}
+              aria-hidden
+            />
+            {t(`split.${part.key}`)}
+            <span className="font-medium text-foreground tabular-nums">{part.value}%</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -186,19 +257,23 @@ export function DepartmentHeatmap({
 /** Thanh ngang mỗi phòng. Chưa có số thực tế thì chỉ một chuỗi, không có chú thích (tiêu đề đã nói chuỗi đó là gì). */
 export function DepartmentBars({ departments, noDepartment }: { departments: DepartmentLoad[]; noDepartment: string }) {
   const t = useTranslations("Dashboard.Resources");
-  const hasActual = departments.some((row) => row.actualPercent !== null);
+  const { shown, zero } = visibleDepartments(departments);
+  const hasActual = shown.some((row) => row.actualPercent !== null);
   const config = {
     planned: { label: t("series.planned"), color: "var(--chart-1)" },
     actual: { label: t("series.actual"), color: "var(--chart-2)" },
   } satisfies ChartConfig;
-  const data = departments.map((row) => ({
+  const data = shown.map((row) => ({
     name: row.department?.name ?? noDepartment,
     planned: row.plannedPercent,
     actual: row.actualPercent,
   }));
 
+  if (!data.length) return <p className="text-sm text-muted-foreground">{t("departmentsEmpty")}</p>;
+
   return (
-    <ChartContainer config={config} className="aspect-auto w-full" style={{ height: Math.max(160, data.length * (hasActual ? 52 : 40) + 40) }}>
+    <div className="grid gap-2">
+    <ChartContainer config={config} className="aspect-auto w-full" style={{ height: Math.max(112, data.length * (hasActual ? 52 : 40) + 56) }}>
       <BarChart data={data} layout="vertical" margin={{ left: 4, right: 40 }} barGap={2}>
         <CartesianGrid horizontal={false} />
         <XAxis type="number" domain={[0, (max: number) => Math.max(100, Math.ceil(max / 10) * 10)]} tickFormatter={(v) => `${v}%`} tickLine={false} axisLine={false} />
@@ -207,10 +282,16 @@ export function DepartmentBars({ departments, noDepartment }: { departments: Dep
         <Bar isAnimationActive={false} dataKey="planned" fill="var(--color-planned)" radius={[0, 4, 4, 0]} maxBarSize={20}>
           <LabelList dataKey="planned" position="right" formatter={(value) => `${value}%`} className="fill-muted-foreground text-xs" />
         </Bar>
-        {hasActual && <Bar isAnimationActive={false} dataKey="actual" fill="var(--color-actual)" radius={[0, 4, 4, 0]} maxBarSize={20} />}
+        {hasActual && (
+          <Bar isAnimationActive={false} dataKey="actual" fill="var(--color-actual)" radius={[0, 4, 4, 0]} maxBarSize={20}>
+            <LabelList dataKey="actual" position="right" formatter={(value) => `${value}%`} className="fill-muted-foreground text-xs" />
+          </Bar>
+        )}
         {hasActual && <ChartLegend content={<ChartLegendContent />} />}
       </BarChart>
     </ChartContainer>
+    {zero > 0 && <p className="text-xs text-muted-foreground">{t("zeroDepartments", { count: zero })}</p>}
+    </div>
   );
 }
 
@@ -259,7 +340,7 @@ export function ProjectBars({ projects }: { projects: ProjectLoad[] }) {
 
   return (
     <div className="grid gap-2">
-      <ChartContainer config={config} className="aspect-auto w-full" style={{ height: Math.max(160, data.length * 34 + 24) }}>
+      <ChartContainer config={config} className="aspect-auto w-full" style={{ height: Math.max(88, data.length * 34 + 40) }}>
         <BarChart data={data} layout="vertical" margin={{ left: 4, right: 48 }}>
           <CartesianGrid horizontal={false} />
           <XAxis type="number" tickLine={false} axisLine={false} allowDecimals />

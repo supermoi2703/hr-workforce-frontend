@@ -4319,27 +4319,39 @@
       "allDepartments": "All departments",
       "range": "Period",
       "weeks": "{weeks} weeks from this week",
-      "reset": "Clear filters",
-      "hint": "Filters apply to Resources and HR."
+      "reset": "Clear filters"
     },
     "Common": {
-      "pending": "Waiting for data",
-      "pendingHint": "Shows once the {source} module provides data.",
-      "sources": {
-        "worklog": "work log",
-        "payroll": "payroll"
-      },
       "noDepartment": "No department",
       "showAll": "Show all ({count})",
       "showLess": "Show less",
+      "remaining": "{count, plural, one {# more person} other {# more people}}",
+      "openAllocations": "Open in Resource allocation",
       "people": "{count, plural, one {# person} other {# people}}",
       "weekOf": "Week of {date}",
-      "other": "Other"
+      "other": "Other",
+      "needsAttention": "Needs attention"
     },
     "Me": {
       "title": "My overview",
       "noProject": "Not on a project today",
       "noProfile": "Your account is not linked to an employee profile, so personal figures are not shown.",
+      "loadTitle": "My workload by week",
+      "loadPast": "Last 4 weeks",
+      "loadNext": "Next 8 weeks",
+      "thisWeek": "This week",
+      "legendActual": "Actual (logged hours)",
+      "legendPlanned": "Planned (assigned work)",
+      "legendFull": "Fully loaded 100%",
+      "leaveTitle": "Annual leave {year}",
+      "leaveAvailable": "days available",
+      "leaveTotal": "{total} days a year, accrued monthly",
+      "leaveParts": {
+        "used": "Used",
+        "held": "Pending approval",
+        "available": "Available",
+        "notYet": "Not yet accrued"
+      },
       "status": {
         "WORK": "On time",
         "LATE": "Late",
@@ -4355,14 +4367,9 @@
         "LEAVE_PAID": "Paid leave",
         "LEAVE_UNPAID": "Unpaid leave"
       },
-      "timeTitle": "My time by project today",
-      "timeCenter": "allocated",
-      "free": "Free",
-      "leaveTitle": "Annual leave {year}",
-      "leaveCenter": "days left",
-      "used": "Used",
-      "available": "Left",
       "projectsTitle": "My projects",
+      "allocatedToday": "{percent}% allocated today",
+      "openMyWork": "My work",
       "role": {
         "PM": "Project manager",
         "MEMBER": "Member"
@@ -4375,17 +4382,17 @@
       "exporting": "Exporting…",
       "exportFailed": "Could not export the file",
       "planned": "Planned utilization",
-      "plannedHint": "Average planned load per working day (task hours ÷ available hours)",
       "limit": "Full at {limit}%",
       "overLimit": "Over 100%",
-      "actual": "Actual utilization",
-      "actualHint": "Logged hours ÷ available hours",
+      "actualShort": "Actual, last 4 weeks",
+      "actualPeriod": "{from} – {to}",
+      "utilizationTitle": "Utilization",
+      "meterPlanned": "Planned",
+      "meterActual": "Actual",
       "bench": "No work",
-      "benchDetail": "No scheduled task hours in this period",
       "overloaded": "Overloaded",
-      "overloadedDetail": "Red zone · {yellow} need agreement (yellow)",
+      "overloadedDetail": "{yellow} need agreement",
       "billable": "Billable",
-      "billableDetail": "Share of time on billable projects",
       "split": {
         "billable": "Billable",
         "nonBillable": "Non-billable",
@@ -4393,7 +4400,6 @@
       },
       "trendTitle": "Planned utilization by week",
       "heatmapTitle": "Planned utilization by department and week",
-      "heatmapDescription": "Darker cells mean more planned work. Red cells are over 100%.",
       "heatLegendLow": "0%",
       "heatLegendHigh": "{limit}%",
       "heatLegendOver": "Over {limit}%",
@@ -4401,13 +4407,13 @@
       "heatCellEmpty": "{department}, {week}: no working days",
       "department": "Department",
       "departmentsTitle": "Utilization by department",
-      "departmentsDescription": "Planned and actual, average per person",
+      "departmentsEmpty": "No department has work in this period.",
+      "zeroDepartments": "{count, plural, one {# other department} other {# other departments}} at 0%",
       "series": {
         "planned": "Planned",
         "actual": "Actual"
       },
       "distributionTitle": "People by planned utilization",
-      "distributionDescription": "How many people sit in each band",
       "bucket": {
         "0": "0%",
         "1-50": "1–50%",
@@ -4419,6 +4425,8 @@
       "overloadEmpty": "Nobody is overloaded in this period.",
       "benchTitle": "No work",
       "benchEmpty": "Everyone has work in this period.",
+      "benchAll": "All",
+      "benchExportHint": "the full list is in the Excel export",
       "columns": {
         "person": "Person",
         "maxDaily": "Busiest week",
@@ -4431,11 +4439,10 @@
       "weeksOverValue": "{count, plural, =0 {—} one {# week} other {# weeks}}",
       "plannedNow": "Planned this week",
       "projectsTitle": "Top projects by FTE",
-      "projectsDescription": "FTE = time converted to full-time people",
+      "projectsDescription": "FTE: time converted to full-time people",
       "projectsEmpty": "No project has work in this period.",
       "fte": "FTE",
-      "timeTitle": "Where planned time goes",
-      "timeCenter": "planned",
+      "timeTitle": "Planned time",
       "unscheduled": "{hours} h of work not scheduled yet",
       "reasons": {
         "WEEK_OVER_CAPACITY": "a week over 125%",
@@ -4446,7 +4453,6 @@
     },
     "Team": {
       "title": "My team",
-      "description": "Your reports on the org chart",
       "people": "People",
       "pendingApprovals": "Waiting for your approval",
       "planned": "Planned utilization",
@@ -4463,6 +4469,7 @@
       },
       "membersTitle": "Planned utilization by person",
       "membersEmpty": "Nobody in your team is working right now.",
+      "countsLabel": "People by status",
       "badges": {
         "bench": "No work",
         "overloaded": "Overloaded",
@@ -4471,16 +4478,16 @@
       "distributionTitle": "Team by planned utilization",
       "distributionCenter": "people",
       "lateRateDetail": "{count, plural, one {# time} other {# times}} · {people, plural, one {# person} other {# people}}",
-      "lateRateNone": "No timesheet yet"
+      "lateRateNone": "No timesheet yet",
+      "noPending": "No requests"
     },
     "Hr": {
       "title": "People",
-      "description": "Headcount and movement over 12 months",
       "headcount": "Headcount",
       "headcountDetail": "{onboarding} starting soon",
       "last12Months": "Last 12 months",
+      "meta": "{people} · last 12 months",
       "turnover": "Turnover",
-      "turnoverDetail": "Leavers ÷ average headcount",
       "attendance": "Attendance today",
       "payroll": "Payroll",
       "movementTitle": "Hires and leavers by month",
@@ -4496,7 +4503,7 @@
         "headcount": "Headcount",
         "contracts": "Contracts"
       },
-      "totalTitle": "Total employees",
+      "totalTitle": "By employment type",
       "tenureTitle": "Tenure",
       "levelTitle": "Level",
       "officeTitle": "Office",

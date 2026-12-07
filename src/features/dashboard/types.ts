@@ -68,6 +68,9 @@ export type ProjectLoad = { projectId: string; code: string; name: string; billa
 export type ResourceDashboard = {
   from: string;
   to: string;
+  /** Kỳ của tỷ lệ sử dụng thực tế: 4 tuần trọn trước tuần này, không theo from–to. */
+  actualFrom: string;
+  actualTo: string;
   limitPercent: number;
   summary: ResourceSummary;
   weeks: string[];
@@ -171,14 +174,28 @@ export type HrDashboard = {
 
 export type MyProject = { projectId: string; code: string; name: string | null; role: "PM" | "MEMBER"; percent: number };
 
+/** Tải của tôi một tuần: tuần đã qua có `actualPercent`, từ tuần này có `plannedPercent`. */
+export type MyWeek = { weekStart: string; plannedPercent: number | null; actualPercent: number | null };
+
 export type MyDashboard = {
   pendingRequests: number;
   /** null = tài khoản chưa gắn hồ sơ nhân viên. */
-  leave: { year: number; annualDays: number; used: number; available: number } | null;
+  leave: {
+    year: number;
+    annualDays: number;
+    /** Đã được cộng tới nay (cộng dần theo tháng). */
+    accrued: number;
+    used: number;
+    /** Đang giữ cho đơn nghỉ chờ duyệt. */
+    held: number;
+    available: number;
+  } | null;
   projects: MyProject[];
   allocatedPercent: number;
   today: { status: string; firstIn: string | null; lastOut: string | null; lateMinutes: number } | null;
   payslip: { month: string; netAmount: number } | null;
+  /** 4 tuần đã qua rồi 8 tuần từ tuần này; rỗng khi không có hồ sơ. */
+  weeks: MyWeek[];
 };
 
 // ===== Bộ lọc (trên URL) =====

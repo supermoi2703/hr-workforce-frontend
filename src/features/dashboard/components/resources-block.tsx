@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { AlertTriangleIcon, ArmchairIcon, DownloadIcon, GaugeIcon, HandCoinsIcon } from "lucide-react";
+import { AlertTriangleIcon, DownloadIcon, GaugeIcon, HistoryIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ErrorState } from "@/components/shared/states";
@@ -13,20 +14,35 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useErrorMessage } from "@/lib/api/use-error-message";
 import { saveFile } from "@/lib/download";
 import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { downloadResourceExport, type ResourceQuery } from "../api";
-import { billableSplit, change, OTHER_COLOR, withSeriesColors } from "../rules";
+import { benchByDepartment, billableSplit, change, visibleProjects } from "../rules";
 import { useResourceDashboard } from "../hooks";
-import type { BenchPerson, OverloadedPerson, PersonRef, ResourceDashboard } from "../types";
+import type { BenchPerson, DashboardFilters, OverloadedPerson, PersonRef, ResourceDashboard } from "../types";
 import { BlockSection, Panel } from "./block-section";
-import { DepartmentBars, DepartmentHeatmap, DistributionChart, ProjectBars, UtilizationMeter } from "./resource-charts";
+import {
+  DepartmentBars,
+  DepartmentHeatmap,
+  DistributionChart,
+  ProjectBars,
+  TimeSplitBar,
+  UtilizationMeter,
+} from "./resource-charts";
 import { AreaTile } from "./area-tile";
-import { DonutChart } from "./donut-chart";
-import { HeroRow, HeroStat } from "./hero-stat";
-import { ExpandButton, useExpandable } from "./expandable";
-import { StatTile } from "./stat-tile";
+import { HeroStat } from "./hero-stat";
+import { ExpandButton, MoreFooter, PREVIEW_ROWS, useExpandable } from "./expandable";
+import { FilterBar } from "./filter-bar";
 
 /** Tab Nguồn lực: utilization, bench, tính phí, quá tải, top dự án, xuất Excel. */
-export function ResourcesTab({ query }: { query: ResourceQuery }) {
+export function ResourcesTab({
+  query,
+  filters,
+  onFiltersChange,
+}: {
+  query: ResourceQuery;
+  filters: DashboardFilters;
+  onFiltersChange: (next: DashboardFilters) => void;
+}) {
   const t = useTranslations("Dashboard.Resources");
   const tCommon = useTranslations("Dashboard.Common");
   const result = useResourceDashboard(query);
@@ -35,6 +51,7 @@ export function ResourcesTab({ query }: { query: ResourceQuery }) {
   return (
     <BlockSection
       title={t("title")}
+      toolbar={<FilterBar filters={filters} onChange={onFiltersChange} showRange />}
       description={
         data
           ? t("description", {
@@ -60,15 +77,19 @@ export function ResourcesTab({ query }: { query: ResourceQuery }) {
   );
 }
 
-/** Hàng thẻ màu đặc của Nguồn lực; tab Tổng quan dùng lại hai thẻ đầu. */
-export function ResourceHeroes({ data, compact = false }: { data: ResourceDashboard; compact?: boolean }) {
+/**
+ * Thẻ của khối Nguồn lực trên tab Tổng quan: Kế hoạch tuần này · Thực tế 4 tuần qua · Quá tải (`showActual=false` khi hàng
+ * đã đủ 4 thẻ). Tab Nguồn lực không có hàng thẻ: các số này đã có ở đồng hồ, biểu đồ và khung Quá tải.
+ */
+export function ResourceHeroes({ data, showActual = true }: { data: ResourceDashboard; showActual?: boolean }) {
   const t = useTranslations("Dashboard.Resources");
   const tHero = useTranslations("Dashboard.Hero");
+  const tCommon = useTranslations("Dashboard.Common");
   const now = data.trend[0];
   const end = data.trend.at(-1);
   // Khoảng xem bắt đầu từ tuần này nên chỉ so được tuần này với cuối kỳ.
   const plannedChange = data.trend.length > 1 ? change(now?.plannedPercent, end?.plannedPercent) : null;
-  const benchChange = data.trend.length > 1 ? change(now?.benchCount, end?.benchCount) : null;
+  const href = "/dashboard?tab=resources";
 
   return (
     <>
@@ -76,42 +97,35 @@ export function ResourceHeroes({ data, compact = false }: { data: ResourceDashbo
         label={t("plannedNow")}
         value={`${now?.plannedPercent ?? data.summary.plannedPercent}%`}
         icon={GaugeIcon}
-        tone="project"
         change={plannedChange}
         changeUnit={tHero("points")}
         changeLabel={tHero("endOfPeriod")}
-        detail={t("plannedHint")}
-        href={compact ? "/dashboard?tab=resources" : undefined}
+        href={href}
       />
+      {showActual && (
+        <HeroStat
+          label={t("actualShort")}
+          value={data.summary.actualPercent === null ? "—" : `${data.summary.actualPercent}%`}
+          icon={HistoryIcon}
+          detail={t("actualPeriod", {
+            from: formatDate(data.actualFrom).slice(0, 5),
+            to: formatDate(data.actualTo).slice(0, 5),
+          })}
+          href={href}
+        />
+      )}
       <HeroStat
         label={t("overloaded")}
         value={data.summary.overloadedCount}
         icon={AlertTriangleIcon}
-        tone="approval"
-        detail={t("overloadedDetail", { yellow: data.summary.needsAgreementCount })}
-        href={compact ? "/dashboard?tab=resources" : undefined}
+        alert={data.summary.overloadedCount > 0 ? tCommon("needsAttention") : undefined}
+        detail={
+          data.summary.needsAgreementCount > 0
+            ? t("overloadedDetail", { yellow: data.summary.needsAgreementCount })
+            : undefined
+        }
+        href={href}
       />
-      {!compact && (
-        <HeroStat
-          label={t("bench")}
-          value={now?.benchCount ?? data.summary.benchCount}
-          icon={ArmchairIcon}
-          tone="people"
-          change={benchChange}
-          changeLabel={tHero("endOfPeriod")}
-          upIsGood={false}
-          detail={t("benchDetail")}
-        />
-      )}
-      {!compact && (
-        <HeroStat
-          label={t("billable")}
-          value={`${data.summary.billablePercent}%`}
-          icon={HandCoinsIcon}
-          tone="leave"
-          detail={t("billableDetail")}
-        />
-      )}
     </>
   );
 }
@@ -122,74 +136,75 @@ function ResourceView({ data }: { data: ResourceDashboard }) {
   const { summary } = data;
   const noDepartment = tCommon("noDepartment");
   const split = billableSplit(summary.plannedPercent, summary.billablePercent);
-  const timeParts = withSeriesColors([
-    { key: "billable", label: t("split.billable"), value: split.billable },
-    { key: "nonBillable", label: t("split.nonBillable"), value: split.nonBillable },
-  ]).concat({ key: "free", label: t("split.free"), value: split.free, color: OTHER_COLOR });
+  const projects = visibleProjects(data.projects);
 
   return (
     <div className="grid gap-3">
-      <HeroRow>
-        <ResourceHeroes data={data} />
-      </HeroRow>
-
       <div className="grid gap-3 lg:grid-cols-3">
-        <Panel title={t("planned")} description={t("plannedHint")}>
-          <UtilizationMeter percent={summary.plannedPercent} limit={data.limitPercent} />
-        </Panel>
-        <Panel title={t("timeTitle")}>
-          <DonutChart
-            parts={timeParts}
-            centerValue={`${Math.min(summary.plannedPercent, 100)}%`}
-            centerLabel={t("timeCenter")}
-            title={t("timeTitle")}
-            format={(value) => `${value}%`}
-          />
+        <Panel title={t("utilizationTitle")}>
+          <div className="grid gap-4">
+            <div className="grid gap-1">
+              <div className="grid grid-cols-2 gap-2">
+                <UtilizationMeter
+                  percent={summary.plannedPercent}
+                  limit={data.limitPercent}
+                  label={t("meterPlanned")}
+                  period={`${formatDate(data.from)} – ${formatDate(data.to)}`}
+                  showLimit={false}
+                />
+                <UtilizationMeter
+                  percent={summary.actualPercent}
+                  limit={data.limitPercent}
+                  label={t("meterActual")}
+                  period={`${formatDate(data.actualFrom)} – ${formatDate(data.actualTo)}`}
+                  tone="actual"
+                  showLimit={false}
+                />
+              </div>
+              <p className="text-center text-xs text-muted-foreground">{t("limit", { limit: data.limitPercent })}</p>
+            </div>
+            <TimeSplitBar billable={split.billable} nonBillable={split.nonBillable} free={split.free} />
+          </div>
         </Panel>
         <AreaTile
           label={t("trendTitle")}
           icon={GaugeIcon}
           tone="project"
           value={`${summary.plannedPercent}%`}
-          detail={t("plannedHint")}
           points={data.trend.map((point) => ({ label: formatDate(point.weekStart).slice(0, 5), value: point.plannedPercent }))}
           color="var(--chart-1)"
           seriesLabel={t("series.planned")}
           unit="%"
+          minMax={100}
+          className="lg:col-span-2"
         />
       </div>
 
-      <Panel title={t("heatmapTitle")} description={t("heatmapDescription")}>
+      <Panel title={t("heatmapTitle")}>
         <DepartmentHeatmap departments={data.departments} weeks={data.weeks} limit={data.limitPercent} noDepartment={noDepartment} />
       </Panel>
 
       <div className="grid gap-3 lg:grid-cols-2">
-        <Panel title={t("projectsTitle")} description={data.projects.length ? t("projectsDescription") : t("projectsEmpty")}>
-          {data.projects.length > 0 && <ProjectBars projects={data.projects} />}
-        </Panel>
-        <Panel title={t("departmentsTitle")} description={t("departmentsDescription")}>
+        <Panel title={t("departmentsTitle")}>
           <DepartmentBars departments={data.departments} noDepartment={noDepartment} />
+        </Panel>
+        <Panel title={t("distributionTitle")}>
+          <DistributionChart buckets={data.distribution} />
         </Panel>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
-        <Panel title={t("distributionTitle")} description={t("distributionDescription")}>
-          <DistributionChart buckets={data.distribution} />
+      <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
+        <Panel title={t("projectsTitle")} description={projects.length ? t("projectsDescription") : t("projectsEmpty")}>
+          {projects.length > 0 && <ProjectBars projects={projects} />}
         </Panel>
-        <StatTile
-          label={t("actual")}
-          icon={GaugeIcon}
-          tone="project"
-          value={summary.actualPercent === null ? null : `${summary.actualPercent}%`}
-          detail={t("actualHint")}
-          pending="worklog"
+        <OverloadPanel
+          people={data.overloaded}
+          needsAgreement={summary.needsAgreementCount}
+          noDepartment={noDepartment}
         />
       </div>
 
-      <div className="grid gap-3 xl:grid-cols-2">
-        <OverloadPanel people={data.overloaded} noDepartment={noDepartment} />
-        <BenchPanel people={data.bench} noDepartment={noDepartment} />
-      </div>
+      <BenchPanel people={data.bench} noDepartment={noDepartment} />
     </div>
   );
 }
@@ -209,12 +224,25 @@ function PersonCell({ person, noDepartment }: { person: PersonRef; noDepartment:
   );
 }
 
-function OverloadPanel({ people, noDepartment }: { people: OverloadedPerson[]; noDepartment: string }) {
+function OverloadPanel({
+  people,
+  needsAgreement,
+  noDepartment,
+}: {
+  people: OverloadedPerson[];
+  needsAgreement: number;
+  noDepartment: string;
+}) {
   const t = useTranslations("Dashboard.Resources");
   const rows = useExpandable(people);
+  // Vùng vàng (cần thỏa thuận) không có danh sách riêng: ghi số ở đây, trước là dòng phụ của thẻ Quá tải.
+  const notes = [
+    people.length ? null : t("overloadEmpty"),
+    needsAgreement > 0 ? t("overloadedDetail", { yellow: needsAgreement }) : null,
+  ].filter(Boolean);
 
   return (
-    <Panel title={t("overloadTitle")} description={people.length ? undefined : t("overloadEmpty")}>
+    <Panel title={t("overloadTitle")} description={notes.length ? notes.join(" · ") : undefined}>
       {people.length > 0 && (
         <>
           <Table>
@@ -253,53 +281,109 @@ function OverloadPanel({ people, noDepartment }: { people: OverloadedPerson[]; n
   );
 }
 
+/** Chưa có việc: lọc theo phòng (kèm số người), 8 dòng đầu rồi mỗi lần xem thêm 20, khung cuộn riêng khi đã mở. */
 function BenchPanel({ people, noDepartment }: { people: BenchPerson[]; noDepartment: string }) {
   const t = useTranslations("Dashboard.Resources");
-  const rows = useExpandable(people);
+  const [group, setGroup] = useState<string | null>(null);
+  const groups = benchByDepartment(people, noDepartment);
+  const rows = group === null ? people : people.filter(({ person }) => (person.department?.id ?? "none") === group);
 
   return (
     <Panel title={t("benchTitle")} description={people.length ? undefined : t("benchEmpty")}>
       {people.length > 0 && (
         <>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("columns.person")}</TableHead>
-                <TableHead>{t("columns.skills")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.shown.map((row) => (
-                <TableRow key={row.person.id}>
-                  <TableCell>
-                    <PersonCell person={row.person} noDepartment={noDepartment} />
-                  </TableCell>
-                  <TableCell>
-                    {row.skills.length ? (
-                      <div className="flex flex-wrap gap-1">
-                        {row.skills.map((skill) => (
-                          <Badge key={skill} variant="outline">
-                            {skill}
-                          </Badge>
-                        ))}
-                      </div>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">{t("noSkills")}</span>
-                    )}
-                    {row.unscheduledMinutes > 0 && (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {t("unscheduled", { hours: Math.round(row.unscheduledMinutes / 6) / 10 })}
-                      </p>
-                    )}
-                  </TableCell>
-                </TableRow>
+          {groups.length > 1 && (
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("department")}>
+              <BenchChip
+                label={t("benchAll")}
+                count={people.length}
+                active={group === null}
+                onClick={() => setGroup(null)}
+              />
+              {groups.map((item) => (
+                <BenchChip
+                  key={item.key}
+                  label={item.label}
+                  count={item.count}
+                  active={group === item.key}
+                  onClick={() => setGroup(item.key)}
+                />
               ))}
-            </TableBody>
-          </Table>
-          <ExpandButton list={rows} />
+            </div>
+          )}
+          <BenchList rows={rows} noDepartment={noDepartment} />
         </>
       )}
     </Panel>
+  );
+}
+
+function BenchChip({
+  label,
+  count,
+  active,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Button variant={active ? "default" : "outline"} size="sm" aria-pressed={active} onClick={onClick}>
+      {label}
+      <span className={cn("tabular-nums", active ? "opacity-80" : "text-muted-foreground")}>{count}</span>
+    </Button>
+  );
+}
+
+/** 8 người đầu của nhóm đang chọn; danh sách đủ ở file Xuất Excel và trang Phân bổ nhân sự, không bung trên dashboard. */
+function BenchList({ rows: people, noDepartment }: { rows: BenchPerson[]; noDepartment: string }) {
+  const t = useTranslations("Dashboard.Resources");
+  const shown = people.slice(0, PREVIEW_ROWS);
+  const remaining = people.length - shown.length;
+
+  return (
+    <>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("columns.person")}</TableHead>
+            <TableHead>{t("columns.skills")}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {shown.map((row) => (
+            <TableRow key={row.person.id}>
+              <TableCell>
+                <PersonCell person={row.person} noDepartment={noDepartment} />
+              </TableCell>
+              <TableCell>
+                {row.skills.length ? (
+                  <div className="flex flex-wrap gap-1">
+                    {row.skills.map((skill) => (
+                      <Badge key={skill} variant="outline">
+                        {skill}
+                      </Badge>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="text-xs text-muted-foreground">{t("noSkills")}</span>
+                )}
+                {row.unscheduledMinutes > 0 && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {t("unscheduled", {
+                      hours: Math.round(row.unscheduledMinutes / 6) / 10,
+                    })}
+                  </p>
+                )}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      {remaining > 0 && <MoreFooter remaining={remaining} hint={t("benchExportHint")} />}
+    </>
   );
 }
 
@@ -319,4 +403,3 @@ function ExportButton({ query, disabled }: { query: ResourceQuery; disabled: boo
     </Button>
   );
 }
-

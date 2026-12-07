@@ -4,6 +4,10 @@ import {
   type DashboardBlock,
   type DashboardFilters,
   type DashboardTab,
+  type BenchPerson,
+  type DepartmentLoad,
+  type PersonUtilization,
+  type ProjectLoad,
   type RangeWeeks,
 } from "./types";
 
@@ -133,4 +137,72 @@ export function foldParts(parts: DonutPart[], max: number, otherLabel: string): 
     ...nonZero.filter((part) => keptKeys.has(part.key)),
     { key: "other", label: otherLabel, value: rest, color: OTHER_COLOR },
   ];
+}
+
+/** Trung bình các tuần có số (bỏ null), làm tròn; không tuần nào có số thì null. */
+export function weekAverage(values: (number | null)[]): number | null {
+  const known = values.filter((value): value is number => value !== null);
+  return known.length ? Math.round(known.reduce((sum, value) => sum + value, 0) / known.length) : null;
+}
+
+export type LeavePart = { key: "used" | "held" | "available" | "notYet"; days: number };
+
+/**
+ * Chia phép cả năm thành bốn đoạn cộng lại đủ `annualDays`: đã dùng, đang giữ cho đơn chờ duyệt, còn dùng được, chưa được
+ * cộng (phép cộng dần theo tháng). Còn dùng được không âm (đơn vượt phép do điều chỉnh tay thì về 0).
+ */
+export function leaveParts(leave: { annualDays: number; accrued: number; used: number; held: number; available: number }): LeavePart[] {
+  const used = Number(leave.used);
+  const held = Number(leave.held);
+  const available = Math.max(0, Number(leave.available));
+  const notYet = Math.max(0, Number(leave.annualDays) - Number(leave.accrued));
+  return [
+    { key: "used", days: used },
+    { key: "held", days: held },
+    { key: "available", days: available },
+    { key: "notYet", days: notYet },
+  ];
+}
+
+const ZONE_RANK: Record<string, number> = { RED: 0, YELLOW: 1 };
+
+/** Người cần chú ý trước: quá tải, rồi cần thỏa thuận, rồi theo % kế hoạch giảm dần (người chưa có việc 0% ở cuối). */
+export function byAttention(members: PersonUtilization[]): PersonUtilization[] {
+  return [...members].sort(
+    (a, b) => (ZONE_RANK[a.zone] ?? 2) - (ZONE_RANK[b.zone] ?? 2) || b.plannedPercent - a.plannedPercent,
+  );
+}
+
+/** Đếm người theo nhãn trạng thái, cho dòng tóm tắt trên danh sách đội. */
+export function attentionCounts(members: PersonUtilization[]) {
+  return {
+    overloaded: members.filter((member) => member.zone === "RED").length,
+    needsAgreement: members.filter((member) => member.zone === "YELLOW").length,
+    bench: members.filter((member) => member.bench).length,
+  };
+}
+
+/** Dự án có việc trong khoảng xem (FTE > 0); dự án 0 không vẽ. */
+export function visibleProjects(projects: ProjectLoad[]): ProjectLoad[] {
+  return projects.filter((project) => project.fte > 0);
+}
+
+/** Phòng có số (kế hoạch > 0 hoặc thực tế > 0) để vẽ, và số phòng còn lại đều 0%. */
+export function visibleDepartments(rows: DepartmentLoad[]): { shown: DepartmentLoad[]; zero: number } {
+  const shown = rows.filter((row) => row.plannedPercent > 0 || (row.actualPercent ?? 0) > 0);
+  return { shown, zero: rows.length - shown.length };
+}
+
+export type BenchGroup = { key: string; label: string; count: number };
+
+/** Người chưa có việc theo phòng, nhiều trước ít sau (cùng số thì theo tên phòng); phòng trống gộp một nhóm. */
+export function benchByDepartment(people: BenchPerson[], noDepartment: string): BenchGroup[] {
+  const groups = new Map<string, BenchGroup>();
+  for (const { person } of people) {
+    const key = person.department?.id ?? "none";
+    const group = groups.get(key) ?? { key, label: person.department?.name ?? noDepartment, count: 0 };
+    group.count += 1;
+    groups.set(key, group);
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "vi"));
 }
