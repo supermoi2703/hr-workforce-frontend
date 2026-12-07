@@ -164,11 +164,18 @@ const { user, can, hasRole, hasPermission } = useCurrentUser();
   Màu lấy từ token `--chart-*`. Có nhiều chuỗi thì dùng theo thứ tự `--chart-1, 3, 2, 5, 4` (xanh, cam, teal, tím, hồng):
   thứ tự này đã kiểm phân biệt được với người mù màu ở cả hai theme. Màu đi theo nhóm, không theo thứ hạng; vượt ngưỡng
   thì dùng màu trạng thái kèm chữ. Ví dụ đầy đủ: `features/dashboard` (donut, biểu đồ vùng, heatmap).
-- Thẻ số nổi bật nền màu đặc (hàng đầu trang phân tích): utility `bg-hero-project | people | time | approval | leave`
-  (gradient theo nhóm, chữ trắng đạt tương phản ≥ 5:1). Không dùng cho nội dung thường.
+- Hàng thẻ số nền màu đặc (`HeroRow` + `HeroStat`, `features/dashboard/components/hero-stat.tsx`) **chỉ ở trang tóm tắt**
+  (tab Tổng quan của `/dashboard`). Tab chi tiết không lặp hàng này: số đã có ở biểu đồ / khung thì không làm thẻ; số chưa
+  có chỗ khác dùng ô trắng `StatTile`.
+  - Màu theo **vị trí** ô, lặp mỗi 4 ô: xanh dương, tím, xanh ngọc, cam (utility `hero-row` ở globals.css). Màu để phân
+    biệt ô khi lướt, không mang nghĩa; chữ trắng đạt tương phản ≥ 4.5:1.
+  - Cảnh báo (quá tải, chờ duyệt > 0) nói bằng nhãn trắng "Cần xử lý" trong ô (prop `alert`), không đổi màu ô.
+  - Icon là ô nhỏ nền trắng trong mờ ở góc trên phải, ngang nhãn; không dùng icon lớn mờ làm nền.
+  - Không dùng cho nội dung thường.
 - Mỗi trang có **tối đa một khối màu đặc**: hàng thẻ số ở trang phân tích, hoặc băng tiêu đề `<HeroBanner tone=...>`
   (`components/shared/hero-banner.tsx`: đường dẫn, tiêu đề, số lớn, vài số phụ) ở đầu khung chi tiết, như trang
-  `/organization`. Phần còn lại giữ nền trắng. Màu nhấn lấy theo nhóm chức năng (tone), không tô mỗi mục một màu. Mục
+  `/organization`. Phần còn lại giữ nền trắng. Băng tiêu đề và màu nhấn khác lấy theo nhóm chức năng (tone), không tô mỗi
+  mục một màu (riêng hàng thẻ số theo quy tắc ở trên). Mục
   đang chọn luôn là `primary`. Nút đặt trên băng màu dùng `variant="outline"`.
 - Sơ đồ (cây tổ chức...):
   - Vùng vẽ: `bg-muted/30 bg-dot-grid`.
