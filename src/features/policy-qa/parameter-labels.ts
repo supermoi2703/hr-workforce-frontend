@@ -136,6 +136,21 @@ export function humanizeExcerpt(text: string, t: ParameterTranslate): string {
     .replace(/(\S) {2,}/g, "$1 ");
 }
 
+/**
+ * Giá trị đang áp dụng của các tham số mà đoạn trích nhắc tên, kèm nhãn. Hiện ngay trên đoạn trích để số mặc định viết
+ * trong tài liệu không bị hiểu là số đang dùng. Tham số không có nhãn thì bỏ.
+ */
+export function excerptParameters(
+  excerpt: string,
+  parameters: { key: string; value: string }[],
+  t: ParameterTranslate,
+): { key: string; label: string; value: string }[] {
+  return parameters.flatMap(({ key, value }) => {
+    const label = excerpt.includes(`\`${key}\``) ? parameterLabel(key, t) : null;
+    return label ? [{ key, label, value: formatParameterValue(key, value, t) }] : [];
+  });
+}
+
 /** Tiêu đề bài đăng trong mục của nguồn bảng tin ("Bảng tin › <tiêu đề>"). */
 export function announcementTitle(section: string): string {
   return section.slice(section.indexOf("›") + 1).trim();

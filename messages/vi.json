@@ -2413,12 +2413,15 @@
       "lunch": "Giờ nghỉ trưa là mấy giờ?",
       "approval": "Đơn nghỉ từ mấy ngày thì cần HR duyệt thêm?"
     },
-    "noAnswer": "Không tìm thấy nội dung này trong tài liệu chính sách hay bảng tin. Bạn có thể hỏi HR nếu cần.",
+    "noAnswer": "Mình chưa tìm thấy thông tin này trong chính sách và các bài bảng tin bạn được xem. Bạn thử nêu rõ hơn (tên sự kiện, thời gian), hoặc hỏi HR.",
+    "noAnswerPersonal": "Trợ lý không xem được số liệu cá nhân như phép còn lại, lương, chấm công.",
+    "openBoard": "Mở Bảng tin",
+    "appliedNow": "Đang áp dụng:",
     "sourcesTitle": "Căn cứ ({count})",
     "announcementPosted": "Đăng ngày {date}",
     "openAnnouncement": "Mở bài đăng",
     "sourceFile": "Tài liệu: {file}",
-    "defaultNote": "Số trong đoạn trích có thể là giá trị mặc định của tài liệu. Giá trị đang áp dụng là số ở mục \"Giá trị đang áp dụng\" phía trên.",
+    "defaultNote": "Số viết trong đoạn dưới đây là mặc định của tài liệu.",
     "parameters": {
       "title": "Giá trị đang áp dụng",
       "upcoming": "Từ {date}: {value}",

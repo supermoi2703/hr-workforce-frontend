@@ -6,6 +6,7 @@ import { ApiError } from "@/lib/api/errors";
 import { booleanOf, HISTORY_TURNS, isValidQuestion, MAX_QUESTION_LENGTH, toHistory } from "./conversation";
 import { getPolicyQaError } from "./error-messages";
 import {
+  excerptParameters,
   formatParameterValue,
   humanizeExcerpt,
   PARAMETER_KEYS,
@@ -209,5 +210,29 @@ describe("bản dịch", () => {
         expect(messages.PolicyQa.suggestions).toHaveProperty(key);
       }
     }
+  });
+});
+
+describe("excerptParameters", () => {
+  const t = parameterTranslator(vi, "vi");
+  const parameters = [
+    { key: "leave.annual_days", value: "14" },
+    { key: "payroll.complaint_days", value: "5" },
+  ];
+
+  it("chỉ lấy tham số mà đoạn trích nhắc tên, với giá trị đang áp dụng", () => {
+    const applied = excerptParameters("12 ngày phép năm. Tham số `leave.annual_days`.", parameters, t);
+
+    expect(applied).toEqual([
+      {
+        key: "leave.annual_days",
+        label: parameterLabel("leave.annual_days", t),
+        value: formatParameterValue("leave.annual_days", "14", t),
+      },
+    ]);
+  });
+
+  it("đoạn không nhắc tham số nào thì không có gì", () => {
+    expect(excerptParameters("Giờ nghỉ trưa.", parameters, t)).toEqual([]);
   });
 });
