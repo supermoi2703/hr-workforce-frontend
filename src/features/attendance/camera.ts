@@ -73,7 +73,7 @@ export function useCamera() {
 
 /**
  * Chụp một khung hình vuông 1:1 ở giữa video (cắt, không phóng to), thu về tối đa `size` px, JPEG.
- * Ảnh vuông khớp với khung oval hướng dẫn trên màn hình; backend chỉ lưu ảnh nhỏ quanh mặt.
+ * Vùng ảnh vuông khớp với phần video hiển thị; backend chỉ lưu ảnh nhỏ quanh mặt.
  */
 export function captureSquare(video: HTMLVideoElement, size = 640, quality = 0.9): Promise<Blob | null> {
   const width = video.videoWidth;

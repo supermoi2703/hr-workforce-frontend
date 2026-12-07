@@ -3,6 +3,12 @@
 export type MatchLevel = "HIGH" | "MEDIUM" | "LOW";
 export type PunchSource = "KIOSK" | "WEB";
 
+export type MyRemoteWorkRequest = {
+  workDate: string;
+  status: string;
+  cancelStatus: string | null;
+};
+
 export type EmployeeRef = {
   id: string;
   employeeCode: string | null;
@@ -52,6 +58,8 @@ export type MyFaceConsent = {
   withdrawalRequestedAt: string | null;
   withdrawnAt: string | null;
   canRequestWithdrawal: boolean;
+  faceEnrolledAt: string | null;
+  facePhotoCount: number | null;
 };
 
 export type EmployeeFaceStatus = {

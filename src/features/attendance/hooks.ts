@@ -14,6 +14,7 @@ import {
   kioskConfirm,
   kioskScan,
   listFaceProfiles,
+  listMyRemoteWork,
   listPunches,
   punchWithMyFace,
   requestMyFaceConsentWithdrawal,
@@ -27,6 +28,7 @@ export const attendanceKeys = {
     ["attendance", "face-profiles", keyword, page, size, withdrawalRequested] as const,
   faceProfile: (employeeId: string) => ["attendance", "face-profile", employeeId] as const,
   myFaceConsent: (employeeId: string | null) => ["attendance", "face-consent", employeeId] as const,
+  myRemoteWork: (employeeId: string | null) => ["attendance", "remote-work", employeeId] as const,
   photo: (fileId: string) => ["attendance", "photo", fileId] as const,
 };
 
@@ -94,6 +96,15 @@ export function useMyFaceConsent(employeeId: string | null) {
     queryFn: ({ signal }) => getMyFaceConsent(signal),
     enabled: employeeId !== null,
     refetchOnWindowFocus: "always",
+  });
+}
+
+export function useMyRemoteWork(employeeId: string | null) {
+  return useQuery({
+    queryKey: attendanceKeys.myRemoteWork(employeeId),
+    queryFn: ({ signal }) => listMyRemoteWork(signal),
+    enabled: employeeId !== null,
+    retry: false,
   });
 }
 

@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
+import { Children, type ComponentProps, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { NotificationItem } from "@/features/notifications/components/notification-item";
+import { Button } from "@/components/ui/button";
+import { formatDateTime } from "@/lib/format";
 import en from "../../../messages/en.json";
 import viMessages from "../../../messages/vi.json";
 import { acceptMyFaceConsent, enrollFace, getMyFaceConsent, listFaceProfiles, requestMyFaceConsentWithdrawal, revokeFace } from "./api";
@@ -13,6 +15,14 @@ import { attendanceKeys } from "./hooks";
 import type { EmployeeFaceStatus, MyFaceConsent } from "./types";
 
 vi.mock("@/lib/auth/auth-provider", () => ({ useCurrentUser: () => ({ user: { employeeId: "employee-an" } }) }));
+const renderedButtons: ComponentProps<typeof Button>[] = [];
+vi.mock("@/components/ui/button", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/ui/button")>();
+  return { ...actual, Button: (props: ComponentProps<typeof Button>) => {
+    renderedButtons.push(props);
+    return <actual.Button {...props} />;
+  } };
+});
 
 const fetchMock = vi.fn<typeof fetch>();
 const instant = "2026-11-25T03:30:00Z";
@@ -20,6 +30,7 @@ const notice = {
   currentVersion: 2, contentVi: "Nội dung phiên bản hai.\nĐọc tại đây.", contentEn: "Second version text.\nRead it here.",
   status: "NOT_CONSENTED", consentedVersion: null, consentedAt: null, withdrawalRequestedAt: null, withdrawnAt: null,
   canRequestWithdrawal: false,
+  faceEnrolledAt: null, facePhotoCount: null,
 } satisfies MyFaceConsent;
 const agreed: MyFaceConsent = {
   ...notice, status: "CURRENT", consentedVersion: 2, consentedAt: instant, canRequestWithdrawal: true,
@@ -59,6 +70,7 @@ function hrPage(rows: EmployeeFaceStatus[], withdrawalOnly = false, locale: "vi"
 }
 
 beforeEach(() => {
+  renderedButtons.length = 0;
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -71,7 +83,7 @@ it("CS-1 hiển thị nguyên văn đúng ngôn ngữ và đồng ý với phiê
     const content = locale === "vi" ? notice.contentVi : notice.contentEn;
     expect(markup).toContain(content);
     expect(markup).not.toContain(locale === "vi" ? notice.contentEn : notice.contentVi);
-    expect(markup).toContain(locale === "vi" ? "Phiên bản đồng ý 2" : "Consent version 2");
+    expect(markup).toContain((locale === "vi" ? viMessages : en).FaceConsent.agreement);
   }
 
   fetchMock.mockResolvedValueOnce(response(notice)).mockResolvedValueOnce(response(agreed));
@@ -117,7 +129,7 @@ it("CS-4 xác nhận và rút đồng ý đều dùng endpoint của chính mìn
 it("CS-5 giao diện không còn hành động xác nhận sau khi ghi nhận đồng ý", () => {
   expect(selfPage(notice)).toContain(en.FaceConsent.accept);
   const markup = selfPage(agreed);
-  expect(markup).toContain(en.FaceConsent.status.CURRENT);
+  expect(markup).toContain(en.FaceConsent.personalStatus.CURRENT);
   expect(markup).not.toContain(`>${en.FaceConsent.accept}</button>`);
   expect(markup).toContain(en.FaceConsent.requestWithdrawal);
 });
@@ -130,8 +142,8 @@ it("CS-6 giữ hồ sơ đang dùng khi phiên bản đổi, cần đồng ý ph
   expect(hr).toContain(en.Attendance.enroll.consentRequiredHint);
 
   const self = selfPage({ ...agreed, status: "PREVIOUS_VERSION", consentedVersion: 1 });
-  expect(self).toContain("Agreed to version 1");
-  expect(self).toContain("Consent version 2");
+  expect(self).toContain(en.FaceConsent.personalStatus.PREVIOUS_VERSION);
+  expect(self).toContain(en.FaceConsent.agreement);
   expect(self).toContain(en.FaceConsent.accept);
 });
 
@@ -169,4 +181,23 @@ it("CS-9 hồ sơ cũ còn hoạt động và hiển thị đồng ý đã ghi n
   const markup = hrPage([legacy], false, "vi");
   expect(markup).toContain(viMessages.FaceConsent.status.LEGACY);
   expect(markup).toContain("Đã đăng ký · 3 ảnh");
+});
+
+it("F1-9 trang đồng ý ẩn số phiên bản, gửi currentVersion và hiện trạng thái khuôn mặt", async () => {
+  const consent = { ...agreed, status: "PREVIOUS_VERSION", consentedVersion: 1, currentVersion: 3, contentVi: "Nội dung thỏa thuận." } as const;
+  const markup = selfPage(consent, "vi");
+  expect(markup).not.toMatch(/phiên bản/i);
+  expect(markup).toContain("Thỏa thuận xử lý dữ liệu khuôn mặt");
+  expect(markup).toContain(`Bạn đã đồng ý lúc ${formatDateTime(instant)}`);
+  expect(markup).toContain("Chưa đăng ký khuôn mặt. Liên hệ HR văn phòng để đăng ký.");
+  expect(selfPage({ ...consent, faceEnrolledAt: instant, facePhotoCount: 3 }, "vi"))
+    .toContain(`Đã đăng ký khuôn mặt (3 ảnh) lúc ${formatDateTime(instant)}`);
+
+  fetchMock.mockResolvedValueOnce(response({ ...consent, status: "CURRENT" }));
+  const accept = renderedButtons.find((button) => Children.toArray(button.children).includes(viMessages.FaceConsent.accept));
+  expect(accept?.onClick).toBeDefined();
+  accept?.onClick?.({} as Parameters<NonNullable<typeof accept.onClick>>[0]);
+  await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledWith(
+    "/api/face-consents/me", expect.objectContaining({ method: "POST", body: '{"version":3}' }),
+  ));
 });

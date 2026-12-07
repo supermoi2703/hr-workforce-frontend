@@ -43,21 +43,26 @@ export function MyFaceConsentPage() {
         <div className="max-w-3xl space-y-5">
           <div className="space-y-2 rounded-xl border p-4" aria-live="polite">
             <Badge variant={data.status === "CURRENT" ? "success" : data.status === "WITHDRAWAL_REQUESTED" ? "warning" : "secondary"}>
-              {t(`status.${data.status}`)}
+              {data.status === "CURRENT" || data.status === "PREVIOUS_VERSION"
+                ? t(`personalStatus.${data.status}`)
+                : t(`status.${data.status}`)}
             </Badge>
             {data.consentedAt && data.status !== "WITHDRAWN" && (
-              <p className="text-sm text-muted-foreground">{data.consentedVersion === null
-                ? t("acceptedAt", { date: formatDateTime(data.consentedAt) })
-                : t("acceptedVersionAt", { version: data.consentedVersion, date: formatDateTime(data.consentedAt) })}</p>
+              <p className="text-sm text-muted-foreground">{t("acceptedAt", { date: formatDateTime(data.consentedAt) })}</p>
             )}
             {data.status === "WITHDRAWAL_REQUESTED" && (
               <p className="text-sm text-muted-foreground">{t("withdrawalPending")}</p>
             )}
             {data.withdrawnAt && <p className="text-sm text-muted-foreground">{t("withdrawnAt", { date: formatDateTime(data.withdrawnAt) })}</p>}
+            <p className="text-sm text-muted-foreground">
+              {data.faceEnrolledAt && data.facePhotoCount != null
+                ? t("faceEnrolled", { count: data.facePhotoCount, date: formatDateTime(data.faceEnrolledAt) })
+                : t("faceNotEnrolled")}
+            </p>
           </div>
 
-          <section className="space-y-3 rounded-xl border bg-card p-5 sm:p-6" aria-labelledby="consent-version">
-            <h2 id="consent-version" className="font-medium">{t("currentVersion", { version: data.currentVersion })}</h2>
+          <section className="space-y-3 rounded-xl border bg-card p-5 sm:p-6" aria-labelledby="face-agreement">
+            <h2 id="face-agreement" className="font-medium">{t("agreement")}</h2>
             <div lang={locale} className="text-sm leading-relaxed break-words whitespace-pre-wrap">
               {locale === "vi" ? data.contentVi : data.contentEn}
             </div>

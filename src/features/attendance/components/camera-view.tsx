@@ -6,21 +6,22 @@ import { useTranslations } from "next-intl";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import type { CameraErrorKind, CameraStatus } from "../camera";
+import type { FaceFrame } from "../face-box";
 
 type CameraViewProps = {
   videoRef: RefObject<HTMLVideoElement | null>;
   status: CameraStatus;
   error: CameraErrorKind | null;
+  face: FaceFrame;
   /** Lớp phủ trên video (kết quả nhận diện, nút xác nhận...). */
   overlay?: ReactNode;
   className?: string;
 };
 
 /**
- * Khung camera vuông 1:1 có oval hướng dẫn đứng vào. Ảnh gửi đi cũng là khung vuông ở giữa (captureSquare),
- * nên thứ người dùng thấy trong khung chính là thứ được chụp. Video lật gương cho tự nhiên như soi gương.
+ * Video lật gương và cắt vuông ở giữa, cùng vùng ảnh với captureSquare.
  */
-export function CameraView({ videoRef, status, error, overlay, className }: CameraViewProps) {
+export function CameraView({ videoRef, status, error, face, overlay, className }: CameraViewProps) {
   const t = useTranslations("Attendance.camera");
 
   return (
@@ -31,11 +32,22 @@ export function CameraView({ videoRef, status, error, overlay, className }: Came
         playsInline
         muted
       />
-      {status === "ready" && (
+      {status === "ready" && face.box && (
         <div
           aria-hidden
-          className="pointer-events-none absolute top-1/2 left-1/2 h-[68%] w-[50%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-2 border-dashed border-white/80 shadow-[0_0_0_9999px_rgb(0_0_0/0.25)]"
-        />
+          className={cn("pointer-events-none absolute", face.status === "ok" ? "text-success" : "text-primary")}
+          style={{
+            left: `${face.box.left}%`,
+            top: `${face.box.top}%`,
+            width: `${face.box.right - face.box.left}%`,
+            height: `${face.box.bottom - face.box.top}%`,
+          }}
+        >
+          <span className="absolute top-0 left-0 size-1/5 border-t-2 border-l-2 border-current" />
+          <span className="absolute top-0 right-0 size-1/5 border-t-2 border-r-2 border-current" />
+          <span className="absolute bottom-0 left-0 size-1/5 border-b-2 border-l-2 border-current" />
+          <span className="absolute right-0 bottom-0 size-1/5 border-r-2 border-b-2 border-current" />
+        </div>
       )}
       {status === "starting" && (
         <div className="absolute inset-0 flex items-center justify-center gap-2 text-sm text-muted-foreground">

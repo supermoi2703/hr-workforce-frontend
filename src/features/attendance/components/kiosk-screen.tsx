@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { useBlinkCapture, type BlinkCaptureStatus } from "../blink-capture";
+import { useFaceTracking, type BlinkCaptureStatus } from "../blink-capture";
 import { useCamera, useWakeLock } from "../camera";
 import { scorePercent } from "../daily";
 import { useAttendanceErrorMessage, useKioskConfirm, useKioskScan } from "../hooks";
@@ -77,7 +77,10 @@ export function KioskScreen({ token, onTokenRejected }: { token: string; onToken
     }
   }
 
-  const blinkStatus = useBlinkCapture(camera.videoRef, running, state.kind === "waiting", onBlinkCapture);
+  const { status: blinkStatus, face } = useFaceTracking(camera.videoRef, running, {
+    armed: state.kind === "waiting",
+    onCapture: onBlinkCapture,
+  });
 
   useEffect(() => {
     if (state.kind !== "result" && state.kind !== "error") return;
@@ -129,6 +132,7 @@ export function KioskScreen({ token, onTokenRejected }: { token: string; onToken
             videoRef={camera.videoRef}
             status={camera.status}
             error={camera.error}
+            face={face}
             overlay={running && <KioskOverlay state={state} blinkStatus={blinkStatus} onAnswer={answer} />}
           />
           <div className="flex flex-wrap items-center justify-center gap-2">
