@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   AlertCircleIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   FileTextIcon,
+  MegaphoneIcon,
   RefreshCwIcon,
   SparklesIcon,
 } from "lucide-react";
@@ -18,13 +20,14 @@ import { MarkdownContent } from "@/features/announcements/components/markdown-co
 import { formatDate } from "@/lib/format";
 import { getPolicyQaError } from "../error-messages";
 import {
+  announcementTitle,
   formatParameterValue,
   humanizeExcerpt,
   parameterLabel,
   sourceTitle,
   type ParameterTranslate,
 } from "../parameter-labels";
-import type { PolicyQaAnswer, PolicyQaEntry, PolicyQaParameter } from "../types";
+import type { PolicyQaAnswer, PolicyQaEntry, PolicyQaParameter, PolicyQaSource } from "../types";
 
 /** Câu hỏi của người dùng, canh phải. */
 export function QuestionBubble({ children }: { children: string }) {
@@ -121,9 +124,13 @@ function Answered({ answer }: { answer: PolicyQaAnswer }) {
           <span className="flex min-w-0 flex-wrap items-center gap-1.5">
             {t("sourcesTitle", { count: answer.sources.length })}
             {answer.sources.map((source) => (
-              <Badge key={source.id} variant="outline" className="font-normal">
-                <FileTextIcon />
-                {sourceTitle(source.section, source.file)}
+              <Badge key={source.id} variant="outline" className="max-w-full font-normal">
+                {source.type === "ANNOUNCEMENT" ? <MegaphoneIcon /> : <FileTextIcon />}
+                <span className="truncate">
+                  {source.type === "ANNOUNCEMENT"
+                    ? announcementTitle(source.section)
+                    : sourceTitle(source.section, source.file)}
+                </span>
               </Badge>
             ))}
           </span>
@@ -133,8 +140,12 @@ function Answered({ answer }: { answer: PolicyQaAnswer }) {
           <ul className="space-y-3">
             {answer.sources.map((source) => (
               <li key={source.id} className="rounded-lg bg-muted/40 p-3">
-                <p className="mb-2 text-xs font-medium text-muted-foreground">{source.section}</p>
-                <MarkdownContent className="text-xs">{humanizeExcerpt(source.excerpt, tParameters)}</MarkdownContent>
+                {source.type === "ANNOUNCEMENT" ? <AnnouncementSource source={source} /> : (
+                  <>
+                    <p className="mb-2 text-xs font-medium text-muted-foreground">{source.section}</p>
+                    <MarkdownContent className="text-xs">{humanizeExcerpt(source.excerpt, tParameters)}</MarkdownContent>
+                  </>
+                )}
               </li>
             ))}
             {answer.parameters.length > 0 && <li className="text-xs text-muted-foreground">{t("defaultNote")}</li>}
@@ -145,6 +156,23 @@ function Answered({ answer }: { answer: PolicyQaAnswer }) {
         {t("responseTime", { seconds: (answer.latencyMs / 1000).toFixed(1) })}
       </p>
     </div>
+  );
+}
+
+/** Đoạn trích của một bài bảng tin: tiêu đề, ngày đăng và link mở bài. */
+function AnnouncementSource({ source }: { source: PolicyQaSource }) {
+  const t = useTranslations("PolicyQa");
+  return (
+    <>
+      <p className="text-xs font-medium text-muted-foreground">{announcementTitle(source.section)}</p>
+      <p className="mb-2 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+        {source.publishedOn && <span>{t("announcementPosted", { date: formatDate(source.publishedOn) })}</span>}
+        <Link href={`/announcements/${source.announcementId}`} className="font-medium text-primary underline">
+          {t("openAnnouncement")}
+        </Link>
+      </p>
+      <MarkdownContent className="text-xs">{source.excerpt}</MarkdownContent>
+    </>
   );
 }
 

@@ -136,6 +136,11 @@ export function humanizeExcerpt(text: string, t: ParameterTranslate): string {
     .replace(/(\S) {2,}/g, "$1 ");
 }
 
+/** Tiêu đề bài đăng trong mục của nguồn bảng tin ("Bảng tin › <tiêu đề>"). */
+export function announcementTitle(section: string): string {
+  return section.slice(section.indexOf("›") + 1).trim();
+}
+
 /** Tiêu đề tài liệu cho huy hiệu nguồn: phần trước dấu "›" của mục ("Quy định nghỉ phép › 2. Quỹ phép năm"). */
 export function sourceTitle(section: string, file: string): string {
   const title = section.split("›")[0]?.trim();
