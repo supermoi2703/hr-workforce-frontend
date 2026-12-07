@@ -2590,6 +2590,16 @@
     },
     "Mine": {
       "add": "Khai kỹ năng",
+      "search": "Tìm trong kỹ năng của tôi",
+      "searchClear": "Xoá chữ tìm",
+      "noMatchTitle": "Bạn chưa khai kỹ năng nào khớp “{text}”",
+      "noMatchDeclare": "Kỹ năng khớp trong danh mục ở dưới, bấm để khai ngay.",
+      "noMatchCatalog": "Danh mục chưa có kỹ năng khớp “{text}”. Nếu cần, nhờ quản trị viên thêm vào danh mục.",
+      "noMatchStatusTitle": "Không có kỹ năng ở trạng thái này",
+      "noMatchStatus": "Bấm lại chip trạng thái hoặc bỏ lọc để xem tất cả.",
+      "declareNamed": "Khai {name}",
+      "clearFilters": "Bỏ lọc",
+      "alsoUndeclared": "Chưa khai:",
       "emptyTitle": "Bạn chưa khai kỹ năng nào",
       "empty": "Khai kỹ năng giúp quản lý và PM tìm đúng người cho dự án. Quản lý trực tiếp sẽ xác nhận mức bạn khai.",
       "noProfileTitle": "Chưa có hồ sơ nhân viên",
@@ -2641,7 +2651,6 @@
     },
     "Pending": {
       "description": "Kỹ năng cấp dưới vừa khai, cũ nhất trước. Xác nhận nếu đúng mức, hoặc chốt mức khác nếu thấy chưa đúng.",
-      "count": "{count} đang chờ",
       "employee": "Nhân viên",
       "skill": "Kỹ năng",
       "declaredLevel": "Mức tự khai",
@@ -2709,6 +2718,7 @@
     },
     "Catalog": {
       "search": "Tìm theo tên hoặc mã",
+      "groupCount": "{count} kỹ năng",
       "category": "Nhóm",
       "allCategories": "Mọi nhóm",
       "add": "Thêm kỹ năng",
@@ -2783,8 +2793,6 @@
       "adjustedSelf": "Bạn khai mức {self}, {name} chốt mức {confirmed} · {date}",
       "adjustedOther": "Tự khai mức {self}, {name} chốt mức {confirmed} · {date}",
       "addedBy": "{name} thêm kỹ năng này · {date}",
-      "declaredSelf": "Bạn khai mức {level}",
-      "declaredOther": "Tự khai mức {level}",
       "noteTitleAdjusted": "{name} chốt mức {self} → {confirmed}",
       "noteTitle": "{name}"
     }

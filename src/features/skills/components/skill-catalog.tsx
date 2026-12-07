@@ -132,9 +132,14 @@ export function SkillCatalog() {
             <TableBody>
               {groups.map((group) => (
                 <Fragment key={group.category}>
-                  <TableRow className="bg-muted/50 hover:bg-muted/50">
-                    <TableCell colSpan={COLUMN_COUNT} className="py-1.5 text-xs font-medium text-muted-foreground">
-                      {tCategory(group.category)} · {group.items.length}
+                  <TableRow className="bg-muted/60 hover:bg-muted/60">
+                    <TableCell colSpan={COLUMN_COUNT} className="border-l-4 border-l-primary py-2.5">
+                      <span className="flex items-center gap-2">
+                        <span className="text-sm font-semibold">{tCategory(group.category)}</span>
+                        <Badge variant="secondary" className="tabular-nums">
+                          {t("groupCount", { count: group.items.length })}
+                        </Badge>
+                      </span>
                     </TableCell>
                   </TableRow>
                   {group.items.map((skill) => (

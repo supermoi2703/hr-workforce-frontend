@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { PartyPopperIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { createDataTableColumns, DataTable, useDataTableState } from "@/components/shared/data-table/data-table";
@@ -159,10 +158,8 @@ export function PendingQueue() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        {t("description")}
-        {page && page.totalElements > 0 && <Badge variant="warning">{t("count", { count: page.totalElements })}</Badge>}
-      </p>
+      {/* Số đang chờ đã có trên tab, không lặp lại ở đây. */}
+      <p className="text-sm text-muted-foreground">{t("description")}</p>
       <DataTable
         columns={columns}
         query={query}

@@ -25,7 +25,8 @@ import { SkillPicker } from "./skill-picker";
 
 const FORM_ID = "declare-skill-form";
 
-export type DeclareTarget = { mode: "create" } | { mode: "edit"; skill: EmployeeSkill };
+/** create kèm `skillId`: chọn sẵn kỹ năng (vd bấm "Khai Docker" khi tìm ở tab Của tôi không thấy). */
+export type DeclareTarget = { mode: "create"; skillId?: string } | { mode: "edit"; skill: EmployeeSkill };
 
 type DeclareSkillDialogProps = {
   /** null = đóng. */
@@ -70,7 +71,7 @@ function DeclareForm({ target, declared, onDone }: { target: DeclareTarget; decl
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
-      skillId: editing?.skillId ?? "",
+      skillId: editing?.skillId ?? (target.mode === "create" ? (target.skillId ?? "") : ""),
       // Kỹ năng quản lý thêm hộ chưa có mức tự khai: gợi ý mức quản lý đã chốt.
       level: editing ? (editing.selfLevel ?? editing.level) : 0,
       yearsExperience: editing?.yearsExperience != null ? String(editing.yearsExperience) : "",

@@ -132,10 +132,66 @@ export function groupByCategory<T extends { category: SkillCategory }>(items: T[
   );
 }
 
+/**
+ * Thẻ tab "Của tôi": xếp theo thứ tự nhóm, trong nhóm mức cao trước rồi theo tên; `category` khác "all" thì chỉ nhóm đó.
+ * Kèm số theo nhóm (chỉ nhóm đang có) cho hàng chip lọc.
+ */
+export function mySkillView(
+  skills: EmployeeSkill[],
+  category: SkillCategory | "all",
+): { items: EmployeeSkill[]; counts: { category: SkillCategory; count: number }[] } {
+  const groups = groupByCategory(skills);
+  const ordered = groups.flatMap((group) =>
+    [...group.items].sort((a, b) => b.level - a.level || a.skillName.localeCompare(b.skillName, "vi")),
+  );
+  return {
+    items: category === "all" ? ordered : ordered.filter((skill) => skill.category === category),
+    counts: groups.map((group) => ({ category: group.category, count: group.items.length })),
+  };
+}
+
 /** Đếm theo trạng thái để hiện tóm tắt đầu trang "Của tôi". */
 export function countByStatus(skills: EmployeeSkill[]): { total: number; pending: number; confirmed: number } {
   const pending = skills.filter((s) => !s.confirmed).length;
   return { total: skills.length, pending, confirmed: skills.length - pending };
+}
+
+/** Lọc ở tab "Của tôi": theo trạng thái (bấm chip) và theo chữ. */
+export type MySkillFilter = { text: string; status: "all" | "confirmed" | "pending" };
+
+export const EMPTY_MY_FILTER: MySkillFilter = { text: "", status: "all" };
+
+/**
+ * Lọc thẻ "Của tôi": chữ khớp tên, mã hoặc tên nhóm (không dấu, vd "tieng" ra "Tiếng Anh", "framework" ra mọi kỹ năng
+ * nhóm Framework); trạng thái theo cờ xác nhận như chip.
+ */
+export function filterMySkills(
+  skills: EmployeeSkill[],
+  filter: MySkillFilter,
+  categoryLabel: (category: SkillCategory) => string,
+): EmployeeSkill[] {
+  const needle = foldText(filter.text.trim());
+  return skills.filter(
+    (skill) =>
+      (filter.status === "all" || skill.confirmed === (filter.status === "confirmed")) &&
+      (!needle ||
+        foldText(skill.skillName).includes(needle) ||
+        foldText(skill.skillCode).includes(needle) ||
+        foldText(categoryLabel(skill.category)).includes(needle)),
+  );
+}
+
+/** Kỹ năng đang dùng trong danh mục, chưa khai, khớp chữ đang tìm: để mời khai ngay khi tìm không thấy. Tối đa `limit`. */
+export function undeclaredMatches(catalog: Skill[], declared: EmployeeSkill[], text: string, limit = 3): Skill[] {
+  const needle = foldText(text.trim());
+  if (!needle) return [];
+  const mine = new Set(declared.map((skill) => skill.skillId));
+  const matches = catalog.filter(
+    (skill) => skill.active && !mine.has(skill.id) && (foldText(skill.name).includes(needle) || foldText(skill.code).includes(needle)),
+  );
+  // Khớp đầu tên lên trước ("java" → Java trước JavaScript... rồi mới tới tên chứa "java" ở giữa).
+  const starts = (skill: Skill) => (foldText(skill.name).startsWith(needle) ? 0 : 1);
+  return matches.sort((a, b) => starts(a) - starts(b) || a.name.length - b.name.length).slice(0, limit);
 }
 
 /** Chốt mức khác mức nhân viên tự khai thì phải ghi lý do (backend: SKILL_CONFIRM_NOTE_REQUIRED). */
