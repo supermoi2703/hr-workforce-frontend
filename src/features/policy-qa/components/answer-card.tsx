@@ -21,6 +21,7 @@ import { formatDate } from "@/lib/format";
 import { getPolicyQaError } from "../error-messages";
 import {
   announcementTitle,
+  excerptParameters,
   formatParameterValue,
   humanizeExcerpt,
   parameterLabel,
@@ -100,14 +101,27 @@ export function AnswerCard({ entry, onRetry }: { entry: PolicyQaEntry; onRetry: 
   const answer = entry.answer;
   if (!answer) return null;
   if (!answer.answered) {
-    return <div className="rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">{t("noAnswer")}</div>;
+    return <NoAnswer />;
   }
   return <Answered answer={answer} />;
 }
 
+/** Không tìm thấy: nói rõ đã tìm ở đâu, gợi ý hỏi lại, và những gì trợ lý không xem được. */
+function NoAnswer() {
+  const t = useTranslations("PolicyQa");
+  return (
+    <div className="space-y-2 rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+      <p>{t("noAnswer")}</p>
+      <p className="text-xs">{t("noAnswerPersonal")}</p>
+      <Link href="/announcements" className="inline-block text-xs font-medium text-primary underline">
+        {t("openBoard")}
+      </Link>
+    </div>
+  );
+}
+
 function Answered({ answer }: { answer: PolicyQaAnswer }) {
   const t = useTranslations("PolicyQa");
-  const tParameters = useTranslations("PolicyQa.parameters") as unknown as ParameterTranslate;
   const [open, setOpen] = useState(false);
 
   return (
@@ -140,15 +154,13 @@ function Answered({ answer }: { answer: PolicyQaAnswer }) {
           <ul className="space-y-3">
             {answer.sources.map((source) => (
               <li key={source.id} className="rounded-lg bg-muted/40 p-3">
-                {source.type === "ANNOUNCEMENT" ? <AnnouncementSource source={source} /> : (
-                  <>
-                    <p className="mb-2 text-xs font-medium text-muted-foreground">{source.section}</p>
-                    <MarkdownContent className="text-xs">{humanizeExcerpt(source.excerpt, tParameters)}</MarkdownContent>
-                  </>
+                {source.type === "ANNOUNCEMENT" ? (
+                  <AnnouncementSource source={source} />
+                ) : (
+                  <PolicySource source={source} parameters={answer.parameters} />
                 )}
               </li>
             ))}
-            {answer.parameters.length > 0 && <li className="text-xs text-muted-foreground">{t("defaultNote")}</li>}
           </ul>
         )}
       </div>
@@ -156,6 +168,33 @@ function Answered({ answer }: { answer: PolicyQaAnswer }) {
         {t("responseTime", { seconds: (answer.latencyMs / 1000).toFixed(1) })}
       </p>
     </div>
+  );
+}
+
+/** Đoạn trích tài liệu chính sách, đứng đầu là giá trị đang áp dụng của các tham số đoạn đó nhắc tới. */
+function PolicySource({ source, parameters }: { source: PolicyQaSource; parameters: PolicyQaParameter[] }) {
+  const t = useTranslations("PolicyQa");
+  const tParameters = useTranslations("PolicyQa.parameters") as unknown as ParameterTranslate;
+  const applied = excerptParameters(source.excerpt, parameters, tParameters);
+  return (
+    <>
+      <p className="mb-2 text-xs font-medium text-muted-foreground">{source.section}</p>
+      {applied.length > 0 && (
+        <div className="mb-2 rounded-md border border-primary/30 bg-card p-2 text-xs">
+          <p>
+            <span className="font-medium">{t("appliedNow")} </span>
+            {applied.map(({ key, label, value }, index) => (
+              <span key={key}>
+                {index > 0 && "; "}
+                {label}: <span className="font-semibold">{value}</span>
+              </span>
+            ))}
+          </p>
+          <p className="text-muted-foreground">{t("defaultNote")}</p>
+        </div>
+      )}
+      <MarkdownContent className="text-xs">{humanizeExcerpt(source.excerpt, tParameters)}</MarkdownContent>
+    </>
   );
 }
 

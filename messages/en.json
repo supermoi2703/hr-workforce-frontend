@@ -2413,12 +2413,15 @@
       "lunch": "What time is the lunch break?",
       "approval": "How long must a leave request be to need an extra HR approval?"
     },
-    "noAnswer": "This was not found in the policy documents or on the bulletin board. Ask HR if you need an answer.",
+    "noAnswer": "I could not find this in the policies or in the bulletin board posts you can see. Try being more specific (event name, time), or ask HR.",
+    "noAnswerPersonal": "The assistant cannot see personal data such as remaining leave, salary or attendance.",
+    "openBoard": "Open the bulletin board",
+    "appliedNow": "In force now:",
     "sourcesTitle": "Sources ({count})",
     "announcementPosted": "Posted {date}",
     "openAnnouncement": "Open post",
     "sourceFile": "Document: {file}",
-    "defaultNote": "A number in the excerpt may be the document's default. The value in force is the one shown under \"Values currently in force\" above.",
+    "defaultNote": "Numbers written in the excerpt below are the document defaults.",
     "parameters": {
       "title": "Values currently in force",
       "upcoming": "From {date}: {value}",
