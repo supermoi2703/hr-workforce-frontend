@@ -35,6 +35,7 @@ import type {
   TeamLoadFilter,
   TaskStatus,
   WorkCategory,
+  WorkCategoryInput,
   Worklog,
   WorklogInput,
 } from "./work-types";
@@ -145,6 +146,16 @@ export const getSuggestions = (id: string, params: SuggestionParams = {}) =>
 export const getMyWork = () => http.get<MyWork>("/api/my-work");
 export const getSkillOptions = () => http.get<SkillOption[]>("/api/skills");
 export const getWorkCategories = () => http.get<WorkCategory[]>("/api/work-categories");
+
+// ===== Danh mục nhóm công việc (work-category:manage: ADMIN, MANAGER)
+export const getWorkCategoryCatalog = () =>
+  http.get<WorkCategory[]>("/api/work-categories", { query: { includeInactive: true } });
+export const createWorkCategory = (body: WorkCategoryInput) => http.post<WorkCategory>("/api/work-categories", body);
+export const updateWorkCategory = (id: string, body: WorkCategoryInput) =>
+  http.put<WorkCategory>(`/api/work-categories/${enc(id)}`, body);
+export const setWorkCategoryActive = (id: string, active: boolean) =>
+  http.post<WorkCategory>(`/api/work-categories/${enc(id)}/${active ? "activate" : "deactivate"}`);
+export const deleteWorkCategory = (id: string) => http.delete<void>(`/api/work-categories/${enc(id)}`);
 
 // ===== Giờ
 

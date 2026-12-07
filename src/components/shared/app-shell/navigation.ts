@@ -21,6 +21,7 @@ import {
   ReceiptTextIcon,
   ScanFaceIcon,
   ScrollTextIcon,
+  ShapesIcon,
   SlidersHorizontalIcon,
   TabletSmartphoneIcon,
   TimerIcon,
@@ -145,6 +146,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: "projects", href: "/projects", icon: BriefcaseBusinessIcon, task: "3.1, 3.2" },
       { id: "myWork", href: "/my-work", icon: ListChecksIcon, task: "3.11" },
       { id: "allocations", href: "/allocations", icon: LayersIcon, task: "3.4" },
+      // Danh mục mẫu việc (giờ, kỹ năng) dùng khi tạo việc: ADMIN, MANAGER (backend README project mục 7.1).
+      { id: "workCategories", href: "/work-categories", icon: ShapesIcon, access: { permissions: ["work-category:manage"] } },
     ],
   },
   {
