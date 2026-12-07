@@ -2392,7 +2392,7 @@
   "PolicyQa": {
     "metaTitle": "Policy Q&A",
     "title": "Policy Q&A",
-    "description": "Ask about company rules. Answers are based only on the policy documents and cite their sources.",
+    "description": "Ask about company rules and announcements. Answers are based only on the policy documents and the bulletin board, and cite their sources.",
     "placeholder": "Example: How many days a week can I work from home?",
     "inputLabel": "Question about policy",
     "hint": "Press Enter to send, Shift + Enter for a new line.",
@@ -2402,10 +2402,10 @@
       "open": "Open policy Q&A",
       "openFullPage": "Open full page"
     },
-    "searching": "Searching the policy documents…",
+    "searching": "Searching the documents and the bulletin board…",
     "suggestionsTitle": "Try asking",
     "emptyTitle": "Which policy do you need?",
-    "emptyDescription": "The assistant answers only from the company's policy documents and always cites its sources.",
+    "emptyDescription": "The assistant answers only from the policy documents and bulletin board posts, and always cites its sources.",
     "assistant": "Policy assistant",
     "suggestions": {
       "leave": "How many days of annual leave does an employee get?",
@@ -2413,8 +2413,10 @@
       "lunch": "What time is the lunch break?",
       "approval": "How long must a leave request be to need an extra HR approval?"
     },
-    "noAnswer": "The policy does not cover this yet, or it was not found in the documents. Ask HR if you need an answer.",
+    "noAnswer": "This was not found in the policy documents or on the bulletin board. Ask HR if you need an answer.",
     "sourcesTitle": "Sources ({count})",
+    "announcementPosted": "Posted {date}",
+    "openAnnouncement": "Open post",
     "sourceFile": "Document: {file}",
     "defaultNote": "A number in the excerpt may be the document's default. The value in force is the one shown under \"Values currently in force\" above.",
     "parameters": {

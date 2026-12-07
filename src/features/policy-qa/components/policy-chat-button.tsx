@@ -31,14 +31,20 @@ export function PolicyChatButton() {
       <SheetTrigger render={<Button variant="ghost" size="icon" aria-label={t("panel.open")} />}>
         <MessageSquareTextIcon />
       </SheetTrigger>
-      <SheetContent className="w-full gap-0 sm:max-w-lg" initialFocus={inputRef}>
+      <SheetContent
+        className="w-full gap-0 sm:max-w-lg"
+        initialFocus={inputRef}
+        // Bấm link trong bảng (mở bài đăng, mở toàn trang) thì đóng bảng để thấy trang vừa mở
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest("a[href]")) setOpen(false);
+        }}
+      >
         <SheetHeader className="border-b pr-12">
           <SheetTitle>{t("title")}</SheetTitle>
           <SheetDescription>{t("description")}</SheetDescription>
           <div className="mt-2 flex flex-wrap gap-2">
             <Link
               href={POLICY_QA_PATH}
-              onClick={() => setOpen(false)}
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               <Maximize2Icon />

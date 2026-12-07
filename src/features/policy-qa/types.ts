@@ -5,8 +5,18 @@ export type PolicyQaTurn = { question: string; answer: string };
 
 export type AskPolicyQaInput = { question: string; history: PolicyQaTurn[] };
 
-/** Đoạn tài liệu làm căn cứ. `excerpt` là nội dung Markdown của đoạn. */
-export type PolicyQaSource = { id: string; file: string; section: string; excerpt: string };
+/** Đoạn làm căn cứ: từ tài liệu chính sách hoặc bài bảng tin. `excerpt` là nội dung Markdown của đoạn. */
+export type PolicyQaSource = {
+  id: string;
+  file: string;
+  section: string;
+  excerpt: string;
+  type: "POLICY" | "ANNOUNCEMENT";
+  /** Chỉ có với ANNOUNCEMENT. */
+  announcementId: string | null;
+  /** Ngày đăng bài "yyyy-MM-dd", chỉ có với ANNOUNCEMENT. */
+  publishedOn: string | null;
+};
 
 /** Giá trị tham số đang có hiệu lực; `nextValue` / `nextFrom` khi HR đã lên lịch đổi. */
 export type PolicyQaParameter = {
