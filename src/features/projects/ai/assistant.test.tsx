@@ -177,7 +177,7 @@ describe("trợ lý phân bổ: câu trả lời", () => {
     expect(html).toContain("Người a");
     expect(html).toContain("Chưa ở dự án");
     expect(html).toContain("3 người quá tải đã bị loại");
-    expect(html).toContain("Tạo task với yêu cầu này");
+    expect(html).toContain("Tạo việc với yêu cầu này");
     expect(html).not.toContain("Mở để giao");
   });
 

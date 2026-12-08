@@ -18,6 +18,8 @@ import {
   formatMinutes,
   groupMyWork,
   loadTone,
+  matchesBoardFilters,
+  matchesCardSearch,
   minutesToHoursText,
   parseHours,
   percent,
@@ -434,5 +436,68 @@ describe("ô thêm kỹ năng", () => {
     expect(groupSkillOptions(options, new Set(), "tieng").flatMap((g) => g.items.map((o) => o.id))).toEqual(["4"]);
     expect(groupSkillOptions(options, new Set(), " JAV ").flatMap((g) => g.items.map((o) => o.id))).toEqual(["2"]);
     expect(groupSkillOptions(options, new Set(), "xyz")).toEqual([]);
+  });
+});
+
+describe("ô tìm trên Bảng", () => {
+  const card = { key: "CLKYC-125", title: "Triển khai: thanh toán" };
+
+  it("giữ mọi thẻ khi ô tìm trống hoặc chỉ có khoảng trắng", () => {
+    expect(matchesCardSearch(card, "")).toBe(true);
+    expect(matchesCardSearch(card, "   ")).toBe(true);
+  });
+
+  it("khớp tiêu đề không dấu, không phân biệt hoa thường", () => {
+    expect(matchesCardSearch(card, "trien KHAI")).toBe(true);
+    expect(matchesCardSearch(card, "thanh toán")).toBe(true);
+  });
+
+  it("khớp mã việc", () => {
+    expect(matchesCardSearch(card, "clkyc-125")).toBe(true);
+  });
+
+  it("không khớp thì bỏ thẻ", () => {
+    expect(matchesCardSearch(card, "phân quyền")).toBe(false);
+  });
+});
+
+describe("bộ lọc trên Bảng", () => {
+  const today = "2026-12-08";
+  const card = {
+    key: "CLKYC-125", title: "Triển khai", priority: "HIGH", dueDate: "2026-12-10", status: "TODO", overdue: false,
+  } satisfies Pick<TaskCard, "key" | "title" | "priority" | "dueDate" | "status" | "overdue">;
+  const empty = { search: "", priorities: [], due: [] };
+
+  it("giữ thẻ khi chưa chọn bộ lọc", () => {
+    expect(matchesBoardFilters(card, empty, today)).toBe(true);
+  });
+
+  it("khớp một lựa chọn trong mỗi nhóm và phải khớp cả ô tìm", () => {
+    const filters = { search: "trien khai", priorities: ["URGENT", "HIGH"], due: ["overdue", "soon"] } as const;
+    expect(matchesBoardFilters(card, filters, today)).toBe(true);
+    expect(matchesBoardFilters({ ...card, priority: "LOW" }, filters, today)).toBe(false);
+    expect(matchesBoardFilters({ ...card, dueDate: null }, filters, today)).toBe(false);
+    expect(matchesBoardFilters({ ...card, title: "Thanh toán" }, filters, today)).toBe(false);
+  });
+
+  it("lọc quá hạn theo ngày hoặc cờ quá hạn có sẵn", () => {
+    const filters = { ...empty, due: ["overdue"] } as const;
+    expect(matchesBoardFilters({ ...card, dueDate: "2026-12-07" }, filters, today)).toBe(true);
+    expect(matchesBoardFilters({ ...card, overdue: true }, filters, today)).toBe(true);
+    expect(matchesBoardFilters(card, filters, today)).toBe(false);
+  });
+
+  it("khớp hạn hôm nay và trong hai ngày tới, bỏ việc đã xong có hạn", () => {
+    const filters = { ...empty, due: ["soon", "overdue"] } as const;
+    expect(matchesBoardFilters({ ...card, dueDate: today }, filters, today)).toBe(true);
+    expect(matchesBoardFilters(card, filters, today)).toBe(true);
+    expect(matchesBoardFilters({ ...card, dueDate: "2026-12-11" }, filters, today)).toBe(false);
+    expect(matchesBoardFilters({ ...card, status: "DONE", overdue: true }, filters, today)).toBe(false);
+  });
+
+  it("chỉ khớp việc thiếu ngày khi lọc không có hạn, kể cả việc đã xong", () => {
+    const filters = { ...empty, due: ["noDue"] } as const;
+    expect(matchesBoardFilters({ ...card, status: "DONE", dueDate: null }, filters, today)).toBe(true);
+    expect(matchesBoardFilters({ ...card, status: "DONE" }, filters, today)).toBe(false);
   });
 });
