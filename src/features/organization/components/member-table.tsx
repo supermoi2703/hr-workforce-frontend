@@ -137,7 +137,7 @@ export function MemberTable({
 function PersonCell({ member, onOpen }: { member: OrgChartMember; onOpen: (member: OrgChartMember) => void }) {
   return (
     <span className="flex items-center gap-3">
-      <UserAvatar name={member.fullName} seed={member.employeeCode} />
+      <UserAvatar name={member.fullName} seed={member.employeeCode} imageUrl={member.avatarUrl} />
       <span className="flex min-w-0 flex-col gap-0.5">
         <button type="button" onClick={() => onOpen(member)} className={cn(TEXT_LINK, "w-fit font-medium text-foreground")}>
           {member.fullName}

@@ -19,7 +19,7 @@ import {
 } from "./rules";
 import type { OrgChart, OrgChartDepartment, OrgChartMember } from "./types";
 
-const person = (id: string, fullName: string) => ({ id, employeeCode: `NV-${id}`, fullName });
+const person = (id: string, fullName: string) => ({ id, employeeCode: `NV-${id}`, fullName, avatarUrl: null });
 
 const bgd: OrgChartDepartment = {
   id: "bgd",
@@ -179,6 +179,7 @@ const member = (
   team: teamId ? { id: teamId, code: teamId.toUpperCase(), name: teamId } : null,
   departmentHead: flags.departmentHead ?? false,
   teamLead: flags.teamLead ?? false,
+  avatarUrl: null,
 });
 
 describe("managerOf (same chain as the backend ManagerResolver)", () => {

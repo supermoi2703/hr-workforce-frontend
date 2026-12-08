@@ -5,6 +5,8 @@ export type OrgChartPerson = {
   id: string;
   employeeCode: string;
   fullName: string;
+  /** Link xem ảnh hồ sơ (có hạn ngắn); null = chưa có ảnh, hiện chữ cái đầu. */
+  avatarUrl: string | null;
 };
 
 export type OrgChartTeam = {
@@ -72,6 +74,8 @@ export type OrgChartMember = {
   team: OrgUnitRef | null;
   departmentHead: boolean;
   teamLead: boolean;
+  /** Link xem ảnh hồ sơ (có hạn ngắn); null = chưa có ảnh. */
+  avatarUrl: string | null;
 };
 
 export type MemberFilters = {

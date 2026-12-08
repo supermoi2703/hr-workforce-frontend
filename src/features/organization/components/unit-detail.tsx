@@ -327,6 +327,7 @@ function LeaderWithMembers({
       key={member.id}
       name={member.fullName}
       seed={member.employeeCode}
+      imageUrl={member.avatarUrl}
       position={member.position?.name}
       onClick={() => openPerson(member)}
     />

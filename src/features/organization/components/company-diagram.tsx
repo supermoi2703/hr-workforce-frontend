@@ -161,7 +161,7 @@ function TeamFrame({ team, onSelect }: { team: OrgChartTeam; onSelect: () => voi
           </span>
         )}
       </span>
-      {team.lead && <UserAvatar name={team.lead.fullName} seed={team.lead.employeeCode} size="sm" />}
+      {team.lead && <UserAvatar name={team.lead.fullName} seed={team.lead.employeeCode} imageUrl={team.lead.avatarUrl} size="sm" />}
     </button>
   );
 }
