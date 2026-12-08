@@ -4,7 +4,6 @@ import {
   FileSpreadsheetIcon,
   FileTextIcon,
   ImageIcon,
-  PaperclipIcon,
   PresentationIcon,
   Trash2Icon,
   UploadCloudIcon,
@@ -19,7 +18,10 @@ import { ATTACHMENT_ACCEPT } from "../lib/attachment-rules";
 import type { TaskAttachmentManager } from "../lib/use-task-attachment-manager";
 import type { TaskAttachment } from "../work-types";
 
-export function TaskAttachments({ manager }: { manager: TaskAttachmentManager }) {
+export function TaskAttachments({ manager, renderHeader }: {
+  manager: TaskAttachmentManager;
+  renderHeader: (action: ReactNode) => ReactNode;
+}) {
   const t = useTranslations("ProjectWork.Attachments");
   const common = useTranslations("Common");
   const locale = useLocale();
@@ -27,17 +29,12 @@ export function TaskAttachments({ manager }: { manager: TaskAttachmentManager })
   const { query, canManage, uploads, full, inputRef, addFiles, remove, describeError } = manager;
 
   return (
-    <section className="grid gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <PaperclipIcon className="size-4 text-muted-foreground" aria-hidden /> {t("title")}
-        </h3>
-        {canManage && (
-          <Button size="sm" variant="outline" onClick={() => inputRef.current?.click()} disabled={full} aria-describedby={hintId}>
-            {t("add")}
-          </Button>
-        )}
-      </div>
+    <section className="grid gap-2">
+      {renderHeader(canManage && (
+        <Button size="xs" variant="secondary" onClick={() => inputRef.current?.click()} disabled={full} aria-describedby={hintId}>
+          {t("add")}
+        </Button>
+      ))}
 
       {query.isPending ? (
         <LoadingState className="py-2" />
@@ -64,7 +61,7 @@ export function TaskAttachments({ manager }: { manager: TaskAttachmentManager })
                 }}
               />
               <div
-                className="flex items-center gap-3 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm text-muted-foreground"
+                className="flex items-center gap-2 rounded-lg border border-dashed bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
                 onDragOver={(event) => {
                   if (!event.dataTransfer.types.includes("Files")) return;
                   event.preventDefault();
@@ -76,7 +73,7 @@ export function TaskAttachments({ manager }: { manager: TaskAttachmentManager })
                   void addFiles(Array.from(event.dataTransfer.files));
                 }}
               >
-                <UploadCloudIcon className="size-5 shrink-0" aria-hidden />
+                <UploadCloudIcon className="size-4 shrink-0" aria-hidden />
                 <p id={hintId}>
                   {full
                     ? t("limit", { count: query.data.maxFiles })

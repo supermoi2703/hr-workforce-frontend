@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
+import { EmptyState, ErrorState } from "@/components/shared/states";
 import { isApiError } from "@/lib/api/errors";
 import { closeProject } from "../api";
 import { useProject, useProjectErrorMessage, useProjectMembers, useProjectMutation } from "../hooks";
@@ -19,6 +19,7 @@ import { ChangeManagerDialog, EditProjectDialog, ProjectSettingsDialog } from ".
 import { ProjectHero } from "./project-hero";
 import { ProjectInfo } from "./project-info";
 import { ProjectMembers } from "./project-members";
+import { ProjectPageSkeleton } from "./project-skeletons";
 import { ProjectStaffing } from "./project-staffing";
 import { ProjectWorkspace } from "./project-workspace";
 
@@ -44,7 +45,7 @@ export function ProjectDetailPage({ code, ...extensions }: { code: string } & Pr
     </Link>
   );
 
-  if (query.isPending) return <LoadingState />;
+  if (query.isPending) return <ProjectPageSkeleton />;
   if (query.isError) {
     const notFound = isApiError(query.error) && query.error.status === 404;
     return (

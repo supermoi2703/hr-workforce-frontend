@@ -1,7 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { BanIcon, FileTextIcon, LinkIcon, PaperclipIcon, PencilIcon, ShapesIcon, TimerIcon, Trash2Icon, UserRoundSearchIcon } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
+import {
+  BanIcon, FileTextIcon, FlagIcon, LinkIcon, MessageSquareIcon, PaperclipIcon, PencilIcon, ShapesIcon, TimerIcon,
+  Trash2Icon, UserRoundSearchIcon, type LucideIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -11,17 +14,18 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isApiError } from "@/lib/api/errors";
 import { formatDate, todayIsoDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { useTaskAttachmentManager } from "../lib/use-task-attachment-manager";
 import { addLink, addWorklog, deleteTask, deleteWorklog, removeLink, transitionTask } from "../work-api";
 import { useSkillOptions, useWorkErrorMessage, useWorkMutation, useTask, useWorklogs } from "../work-hooks";
 import { formatMinutes, parseHours, percent, scheduleInfo } from "../work-rules";
 import type { Project } from "../types";
 import { BOARD_STATUSES, TASK_STATUSES, type LinkedTask, type Task, type TaskStatus, type Worklog } from "../work-types";
-import { PersonChip, PriorityIcon, TaskStatusBadge, TypeIcon } from "./badges";
+import { PersonChip, TaskStatusBadge, TypeIcon } from "./badges";
+import { TaskDetailSkeleton } from "./project-skeletons";
 import { SuggestAssigneeDialog } from "./suggest-assignee-dialog";
 import { SimpleSelect } from "./simple-select";
 import { StatusSelect } from "./status-select";
@@ -31,9 +35,7 @@ import { TaskBaselineSection } from "./task-baseline";
 import { TaskFormDialog } from "./task-form-dialog";
 
 /**
- * S10: chi tiết việc trong hộp lớn ở giữa, mở từ Danh sách, Board, Lịch, Tổng quan, trợ lý bằng ?task=HRM-12. Màn rộng
- * (≥ lg) chia 2 cột cuộn riêng: trái là nội dung và hoạt động; phải là trạng thái, thuộc tính, mốc KPI.
- * Màn hẹp một cột (thuộc tính trước); điện thoại toàn màn hình.
+ * Chi tiết việc mở qua ?task=HRM-12. Màn rộng có hai cột cuộn riêng, màn hẹp xếp thông tin trước hoạt động.
  */
 export function TaskDetailDialog({
   taskKey,
@@ -46,7 +48,7 @@ export function TaskDetailDialog({
   project: Project;
   onClose: () => void;
   onOpenTask: (key: string) => void;
-  /** Nút thêm do feature khác gắn vào (vd "Giao làm thêm giờ"), đặt cạnh các nút của task. */
+  /** Nút bổ sung, ví dụ "Giao làm thêm giờ". */
   renderActions?: (task: Task) => ReactNode;
 }) {
   const t = useTranslations("ProjectWork");
@@ -58,7 +60,7 @@ export function TaskDetailDialog({
           <>
             <DialogTitle className="sr-only">{t("detailTitle")}</DialogTitle>
             {task.isPending ? (
-              <LoadingState />
+              <TaskDetailSkeleton />
             ) : (
               <ErrorState error={task.error} onRetry={() => task.refetch()} className="m-4" />
             )}
@@ -96,35 +98,61 @@ function TaskDetail({
   const remove = useWorkMutation(() => deleteTask(card.id));
   const statuses = can.cancel ? TASK_STATUSES : BOARD_STATUSES;
   const spent = card.loggedMinutes + (card.remainingMinutes ?? 0);
+  const progress = percent(card.loggedMinutes, spent);
+  const timeProgressLabel = t("timeProgress", {
+    logged: formatMinutes(card.loggedMinutes),
+    total: formatMinutes(spent || null),
+  });
   const schedule = scheduleInfo(card);
   const skillNames = new Map((useSkillOptions().data ?? []).map((skill) => [skill.id, skill.name]));
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" onPaste={attachments.onPaste}>
-      <DialogHeader className="gap-2 border-b p-4 pr-12 sm:p-6 sm:pr-12">
-        <DialogDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="font-mono font-medium text-foreground">{card.key}</span>
-          <span className="inline-flex items-center gap-1"><TypeIcon type={card.type} /> {t(`type.${card.type}`)}</span>
-          <span className="inline-flex items-center gap-1"><PriorityIcon priority={card.priority} /> {t(`priority.${card.priority}`)}</span>
-        </DialogDescription>
-        <DialogTitle className="wrap-break-word text-xl leading-snug font-semibold sm:text-2xl">{card.title}</DialogTitle>
-        <div className="mt-2 flex flex-wrap items-center gap-2 empty:hidden">
+      <DialogHeader className="shrink-0 gap-2.5 border-b px-4 py-3 pr-12 sm:px-6 sm:pr-12">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          {can.transition ? (
+            <StatusSelect value={card.status} options={statuses} onChange={(to) => transition.mutate(to, fail)} />
+          ) : (
+            <TaskStatusBadge status={card.status} />
+          )}
+          {card.blocked && (
+            <Badge variant="destructive">
+              <BanIcon /> {t("blocked")}
+            </Badge>
+          )}
+          <DialogDescription className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs">
+            <span className="font-mono font-medium">{card.key}</span>
+            <span aria-hidden>·</span>
+            <span className="inline-flex items-center gap-1"><TypeIcon type={card.type} /> {t(`type.${card.type}`)}</span>
+            <span aria-hidden>·</span>
+            <span>{t(`priority.${card.priority}`)}</span>
+          </DialogDescription>
+        </div>
+        <DialogTitle className="wrap-break-word text-lg leading-snug font-semibold sm:text-xl">{card.title}</DialogTitle>
+        <div className="flex flex-wrap items-center gap-1.5 empty:hidden">
           {can.edit && (
-            <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
+            <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
               <PencilIcon /> {t("edit")}
             </Button>
           )}
           {attachments.canManage && (
-            <Button size="sm" variant="outline" disabled={attachments.full} onClick={() => attachments.inputRef.current?.click()}>
+            <Button size="sm" variant="secondary" disabled={attachments.full} onClick={() => attachments.inputRef.current?.click()}>
               <PaperclipIcon /> {t("Attachments.attach")}
             </Button>
           )}
           {project.can.editAnyTask && (
-            <Button size="sm" variant="outline" onClick={() => setReassigning(true)}>
+            <Button size="sm" variant="secondary" onClick={() => setReassigning(true)}>
               <UserRoundSearchIcon /> {t("suggestPeople")}
             </Button>
           )}
-          {renderActions?.(task)}
+          {renderActions && (
+            <div className={cn(
+              "contents [&>[data-slot=button]]:border-transparent [&>[data-slot=button]]:bg-secondary",
+              "[&>[data-slot=button]]:text-secondary-foreground [&>[data-slot=button]:hover]:bg-muted",
+            )}>
+              {renderActions(task)}
+            </div>
+          )}
           {can.delete && (
             <Button size="icon-sm" variant="ghost" aria-label={t("delete")} onClick={() => setDeleting(true)}>
               <Trash2Icon />
@@ -133,102 +161,90 @@ function TaskDetail({
         </div>
       </DialogHeader>
 
-      {/* Màn hẹp: cả thân cuộn, thuộc tính (cột phải) lên trước. Màn rộng: hai cột cuộn riêng. */}
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] overflow-y-auto lg:grid-cols-[minmax(0,1fr)_20rem] lg:overflow-hidden">
-        <aside className="grid min-w-0 content-start gap-4 border-b bg-muted/30 p-4 sm:p-6 lg:order-last lg:min-h-0 lg:overflow-y-auto lg:border-b-0 lg:border-l">
-          <div className="flex flex-wrap items-center gap-2">
-            {can.transition ? (
-              <StatusSelect value={card.status} options={statuses} onChange={(to) => transition.mutate(to, fail)} className="h-8 px-3 text-sm" />
-            ) : (
-              <TaskStatusBadge status={card.status} />
-            )}
-            {card.blocked && (
-              <Badge variant="destructive">
-                <BanIcon /> {t("blocked")}
-              </Badge>
-            )}
-          </div>
-
-          <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
-            <dt className="text-muted-foreground">{t("assignee")}</dt>
-            <dd>
-              <PersonChip person={card.assignee} emptyLabel={t("unassigned")} />
-            </dd>
-            <dt className="text-muted-foreground">{t("reporter")}</dt>
-            <dd>
-              <PersonChip person={task.reporter} />
-            </dd>
-            <dt className="text-muted-foreground">{t("workCategory")}</dt>
-            <dd>
-              {task.workCategory ? (
-                <TintChip icon={ShapesIcon} tone="project">
-                  {task.workCategory.name}
-                </TintChip>
-              ) : (
-                "—"
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_22rem] lg:overflow-hidden">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-6 p-4 sm:px-6 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
+          <div className="grid grid-cols-1 gap-3">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-3">
+              <DetailProperty label={t("assignee")} title={card.assignee?.fullName}>
+                <PersonChip person={card.assignee} emptyLabel={t("unassigned")} />
+              </DetailProperty>
+              <DetailProperty label={t("reporter")} title={task.reporter?.fullName}>
+                <PersonChip person={task.reporter} />
+              </DetailProperty>
+              <DetailProperty label={t("workCategory")} title={task.workCategory?.name}>
+                {task.workCategory ? (
+                  <TintChip icon={ShapesIcon} tone="project" className="max-w-full">
+                    <span className="truncate">{task.workCategory.name}</span>
+                  </TintChip>
+                ) : "—"}
+              </DetailProperty>
+              <DetailProperty label={t("startDate")}>
+                {formatDate(schedule.start)}
+                {schedule.startFromSprint && <span className="text-xs text-muted-foreground"> {t("fromSprint")}</span>}
+              </DetailProperty>
+              <DetailProperty label={t("dueDate")}>
+                <span className={card.overdue ? "font-medium text-destructive" : undefined}>{formatDate(schedule.end)}</span>
+                {schedule.endFromSprint && <span className="text-xs text-muted-foreground"> {t("fromSprint")}</span>}
+              </DetailProperty>
+              <DetailProperty label={t("estimate")}>
+                <span className="tabular-nums">{formatMinutes(card.estimateMinutes)}</span>
+              </DetailProperty>
+              {task.skills.length > 0 && (
+                <DetailProperty label={t("requiredSkills")} className="col-span-full">
+                  <div className="flex flex-wrap gap-1.5">
+                    {task.skills.map((skill) => (
+                      <Badge key={skill.id} variant="outline">
+                        {skillNames.get(skill.id) ?? t("unknownSkill")}
+                        {skill.minLevel != null && <span className="text-muted-foreground tabular-nums">≥ {skill.minLevel}</span>}
+                      </Badge>
+                    ))}
+                  </div>
+                </DetailProperty>
               )}
-            </dd>
-            <dt className="text-muted-foreground">{t("startDate")}</dt>
-            <dd>
-              {formatDate(schedule.start)}
-              {schedule.startFromSprint && <span className="text-muted-foreground"> {t("fromSprint")}</span>}
-            </dd>
-            <dt className="text-muted-foreground">{t("dueDate")}</dt>
-            <dd className={card.overdue ? "text-destructive" : undefined}>
-              {formatDate(schedule.end)}
-              {schedule.endFromSprint && <span className="text-muted-foreground"> {t("fromSprint")}</span>}
-            </dd>
-            <dt className="text-muted-foreground">{t("estimate")}</dt>
-            <dd className="tabular-nums">
-              {t("timeRow", {
-                estimate: formatMinutes(card.estimateMinutes),
-                logged: formatMinutes(card.loggedMinutes),
-                remaining: formatMinutes(card.remainingMinutes),
-              })}
-            </dd>
-            {task.skills.length > 0 && (
-              <>
-                <dt className="text-muted-foreground">{t("requiredSkills")}</dt>
-                <dd className="flex flex-wrap gap-1.5">
-                  {task.skills.map((skill) => (
-                    <Badge key={skill.id} variant="outline">
-                      {skillNames.get(skill.id) ?? t("unknownSkill")}
-                      {skill.minLevel != null && <span className="text-muted-foreground tabular-nums">≥ {skill.minLevel}</span>}
-                    </Badge>
-                  ))}
-                </dd>
-              </>
-            )}
-          </dl>
-          {spent > 0 && (
-            <div className="bg-muted h-1.5 overflow-hidden rounded-full">
-              <div className="bg-primary h-full" style={{ width: `${percent(card.loggedMinutes, spent)}%` }} />
+            </dl>
+            <div className="grid gap-1.5">
+              <p className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground tabular-nums">
+                <span>{timeProgressLabel}</span>
+                <span>{t("remaining")}: {formatMinutes(card.remainingMinutes)}</span>
+              </p>
+              {spent > 0 && (
+                <div
+                  role="progressbar"
+                  aria-label={t("worklogTitle")}
+                  aria-valuenow={progress}
+                  aria-valuetext={timeProgressLabel}
+                  className="h-1.5 overflow-hidden rounded-full bg-muted"
+                >
+                  <div className="h-full bg-primary" style={{ width: `${progress}%` }} />
+                </div>
+              )}
             </div>
-          )}
-
-          <TaskBaselineSection key={card.id} task={task} />
-        </aside>
-
-        <div className="grid min-w-0 content-start gap-4 p-4 sm:gap-5 sm:p-6 lg:min-h-0 lg:overflow-y-auto">
+          </div>
           <section className="grid gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <FileTextIcon className="size-4 text-muted-foreground" aria-hidden /> {t("descriptionTitle")}
-            </h3>
+            <SectionHeader title={t("descriptionTitle")} icon={FileTextIcon} />
             {task.description ? (
               <p className="text-sm break-words whitespace-pre-wrap">{task.description}</p>
             ) : (
               <p className="text-sm text-muted-foreground">{t("noDescription")}</p>
             )}
           </section>
-          <Separator />
-          <TaskAttachments manager={attachments} />
-          <Separator />
+          <TaskAttachments
+            manager={attachments}
+            renderHeader={(action) => <SectionHeader title={t("Attachments.title")} icon={PaperclipIcon} action={action} />}
+          />
           <Links task={task} onOpenTask={onOpenTask} />
-          <Separator />
           <WorklogSection task={task} />
-          <Separator />
-          <TaskActivity task={task} />
+          <TaskBaselineSection
+            task={task}
+            renderHeader={(action) => <SectionHeader title={t("baseline.title")} icon={FlagIcon} action={action} />}
+          />
         </div>
+        <aside className="min-w-0 border-t bg-muted/30 p-4 sm:px-5 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:border-t-0 lg:border-l">
+          <TaskActivity
+            task={task}
+            renderHeader={(action) => <SectionHeader title={t("activityTitle")} icon={MessageSquareIcon} action={action} />}
+          />
+        </aside>
       </div>
 
       {editing && <TaskFormDialog project={project} task={task} onClose={() => setEditing(false)} />}
@@ -253,9 +269,37 @@ function TaskDetail({
   );
 }
 
+function SectionHeader({ title, icon: Icon, action }: { title: string; icon: LucideIcon; action?: ReactNode }) {
+  return (
+    <div className="flex min-h-6 items-center justify-between gap-2">
+      <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold leading-snug">
+        <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden /> {title}
+      </h3>
+      {action}
+    </div>
+  );
+}
+
+function DetailProperty({ label, title, className, children }: {
+  label: string;
+  title?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={cn("grid min-w-0 content-start gap-1", className)}>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd title={title} className="min-w-0 [&>span]:max-w-full">{children}</dd>
+    </div>
+  );
+}
+
 function Links({ task, onOpenTask }: { task: Task; onOpenTask: (key: string) => void }) {
   const t = useTranslations("ProjectWork");
+  const common = useTranslations("Common");
   const errorMessage = useWorkErrorMessage();
+  const formId = useId();
+  const [showForm, setShowForm] = useState(false);
   const [target, setTarget] = useState("");
   const [direction, setDirection] = useState<"BLOCKS" | "BLOCKED_BY">("BLOCKED_BY");
   const fail = { onError: (error: unknown) => toast.error(errorMessage(error)) };
@@ -285,20 +329,39 @@ function Links({ task, onOpenTask }: { task: Task; onOpenTask: (key: string) => 
 
   return (
     <section className="grid gap-2">
-      <h3 className="flex items-center gap-2 text-sm font-semibold">
-        <LinkIcon className="size-4 text-muted-foreground" aria-hidden /> {t("linksTitle")}
-      </h3>
-      {!groups.length && <p className="text-sm text-muted-foreground">{t("noLinks")}</p>}
-      {groups.map((group) => (
-        <div key={group.label}>
-          <p className="text-muted-foreground mb-1 text-xs">{group.label}</p>
-          <ul className="grid gap-1">{group.items.map(line)}</ul>
-        </div>
-      ))}
-      {task.can.edit && (
-        <div className="flex flex-wrap items-center gap-2">
+      <SectionHeader
+        title={t("linksTitle")}
+        icon={LinkIcon}
+        action={task.can.edit && (
+          <Button
+            size="xs"
+            variant="secondary"
+            aria-expanded={showForm}
+            aria-controls={showForm ? formId : undefined}
+            disabled={add.isPending}
+            onClick={() => setShowForm((open) => !open)}
+          >
+            {showForm ? common("cancel") : t("add")}
+          </Button>
+        )}
+      />
+      {task.can.edit && showForm && (
+        <form
+          id={formId}
+          className="flex flex-wrap items-center gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!target.trim() || add.isPending) return;
+            add.mutate(undefined, {
+              ...fail,
+              onSuccess: () => {
+                setTarget("");
+                setShowForm(false);
+              },
+            });
+          }}
+        >
           <SimpleSelect
-            size="sm"
             className="w-36"
             value={direction}
             onChange={(value) => setDirection(value as "BLOCKS" | "BLOCKED_BY")}
@@ -307,25 +370,34 @@ function Links({ task, onOpenTask }: { task: Task; onOpenTask: (key: string) => 
               { value: "BLOCKS", label: t("blocks") },
             ]}
           />
-          <Input className="h-8 w-28 font-mono uppercase" placeholder="HRM-1" value={target} onChange={(event) => setTarget(event.target.value)} />
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!target.trim()}
-            onClick={() => add.mutate(undefined, { ...fail, onSuccess: () => setTarget("") })}
-          >
-            {t("addLink")}
-          </Button>
-        </div>
+          <Input
+            className="w-28 font-mono uppercase"
+            aria-label={t("code")}
+            placeholder="HRM-1"
+            value={target}
+            onChange={(event) => setTarget(event.target.value)}
+          />
+          <Button type="submit" size="sm" disabled={!target.trim() || add.isPending}>{t("addLink")}</Button>
+        </form>
       )}
+      {!groups.length && <p className="text-sm text-muted-foreground">{t("noLinks")}</p>}
+      {groups.map((group) => (
+        <div key={group.label}>
+          <p className="text-muted-foreground mb-1 text-xs">{group.label}</p>
+          <ul className="grid grid-cols-1 gap-1">{group.items.map(line)}</ul>
+        </div>
+      ))}
     </section>
   );
 }
 
 function WorklogSection({ task }: { task: Task }) {
   const t = useTranslations("ProjectWork");
+  const common = useTranslations("Common");
   const errorMessage = useWorkErrorMessage();
   const worklogs = useWorklogs(task.card.id);
+  const formId = useId();
+  const [showForm, setShowForm] = useState(false);
   const [day, setDay] = useState(todayIsoDate());
   const [hours, setHours] = useState("");
   const [note, setNote] = useState("");
@@ -335,34 +407,61 @@ function WorklogSection({ task }: { task: Task }) {
   const [deleting, setDeleting] = useState<string | null>(null);
 
   return (
-    <section className="grid gap-2">
-      <h3 className="flex items-center gap-2 text-sm font-semibold">
-        <TimerIcon className="size-4 text-muted-foreground" aria-hidden /> {t("worklogTitle")}
-      </h3>
-      {task.can.logWork && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Input className="h-8 w-36" type="date" value={day} onChange={(event) => setDay(event.target.value)} />
-          <Input className="h-8 w-20" inputMode="decimal" placeholder={t("hoursPlaceholder")} value={hours} onChange={(event) => setHours(event.target.value)} />
-          <Input className="h-8 min-w-32 flex-1" placeholder={t("notePlaceholder")} value={note} onChange={(event) => setNote(event.target.value)} />
+    <section className="grid grid-cols-1 gap-2">
+      <SectionHeader
+        title={t("worklogTitle")}
+        icon={TimerIcon}
+        action={task.can.logWork && (
           <Button
-            size="sm"
-            disabled={!minutes}
-            onClick={() =>
-              add.mutate(undefined, {
-                onError: (error) => {
-                  const message = isApiError(error) && error.status === 400 ? error.message : "";
-                  toast.error(message || errorMessage(error));
-                },
-                onSuccess: () => {
-                  setHours("");
-                  setNote("");
-                },
-              })
-            }
+            size="xs"
+            variant="secondary"
+            aria-expanded={showForm}
+            aria-controls={showForm ? formId : undefined}
+            disabled={add.isPending}
+            onClick={() => setShowForm((open) => !open)}
           >
-            {t("logWork")}
+            {showForm ? common("cancel") : t("logWork")}
           </Button>
-        </div>
+        )}
+      />
+      {task.can.logWork && showForm && (
+        <form
+          id={formId}
+          className="flex flex-wrap items-center gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!minutes || add.isPending) return;
+            add.mutate(undefined, {
+              onError: (error) => {
+                const message = isApiError(error) && error.status === 400 ? error.message : "";
+                toast.error(message || errorMessage(error));
+              },
+              onSuccess: () => {
+                setHours("");
+                setNote("");
+                setShowForm(false);
+              },
+            });
+          }}
+        >
+          <Input className="w-36" type="date" aria-label={t("worklogDate")} value={day} onChange={(event) => setDay(event.target.value)} />
+          <Input
+            className="w-20"
+            inputMode="decimal"
+            aria-label={t("hoursPlaceholder")}
+            placeholder={t("hoursPlaceholder")}
+            value={hours}
+            onChange={(event) => setHours(event.target.value)}
+          />
+          <Input
+            className="min-w-32 flex-1"
+            aria-label={t("notePlaceholder")}
+            placeholder={t("notePlaceholder")}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+          />
+          <Button type="submit" size="sm" disabled={!minutes || add.isPending}>{t("logWork")}</Button>
+        </form>
       )}
       {worklogs.isPending ? (
         <LoadingState className="py-2" />
@@ -371,7 +470,7 @@ function WorklogSection({ task }: { task: Task }) {
       ) : worklogs.data.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("worklogEmpty")}</p>
       ) : (
-        <ul className="grid gap-1 text-sm">
+        <ul className="grid grid-cols-1 gap-1 text-sm">
           {worklogs.data.map((log) => (
             <li key={log.id} className="flex items-center gap-2">
               <span className="tabular-nums">{formatDate(log.workDate)}</span>
