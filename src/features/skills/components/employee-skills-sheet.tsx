@@ -20,7 +20,13 @@ import { SECONDARY_ACTION } from "./person-cell";
 import { LevelLabel, SkillStatusChip } from "./skill-level";
 import { VerifyLevelDialog, type VerifyTarget } from "./verify-level-dialog";
 
-export type SheetPerson = { employeeId: string; fullName: string; employeeCode: string; subtitle?: string };
+export type SheetPerson = {
+  employeeId: string;
+  fullName: string;
+  employeeCode: string;
+  avatarUrl?: string | null;
+  subtitle?: string;
+};
 
 /**
  * Kỹ năng của một người, trượt từ bên phải. Người xác nhận được cho ai đó (cấp dưới trên sơ đồ hoặc phạm vi
@@ -36,7 +42,7 @@ export function EmployeeSkillsSheet({ person, onClose }: { person: SheetPerson |
           <>
             <SheetHeader className="border-b">
               <div className="flex items-center gap-3">
-                <UserAvatar name={person.fullName} seed={person.employeeId} size="lg" />
+                <UserAvatar name={person.fullName} seed={person.employeeId} imageUrl={person.avatarUrl} size="lg" />
                 <div className="min-w-0">
                   <SheetTitle>{person.fullName}</SheetTitle>
                   <SheetDescription>

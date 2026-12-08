@@ -14,6 +14,8 @@ type PersonCellProps = {
   employeeId: string;
   fullName: string;
   employeeCode: string;
+  /** Link ảnh hồ sơ; null / thiếu = chữ cái đầu. */
+  imageUrl?: string | null;
   /** Dòng phụ cạnh mã nhân viên (vd cấp bậc). */
   extra?: ReactNode;
   onOpen: () => void;
@@ -23,11 +25,11 @@ type PersonCellProps = {
  * Ô "nhân viên" trong bảng. Cả dòng bấm được (DataTable `onRowClick`) để mở khung kỹ năng; tên là nút thật làm cùng việc cho
  * người dùng bàn phím.
  */
-export function PersonCell({ employeeId, fullName, employeeCode, extra, onOpen }: PersonCellProps) {
+export function PersonCell({ employeeId, fullName, employeeCode, imageUrl, extra, onOpen }: PersonCellProps) {
   const t = useTranslations("Skills.Person");
   return (
     <span className="flex items-center gap-3">
-      <UserAvatar name={fullName} seed={employeeId} />
+      <UserAvatar name={fullName} seed={employeeId} imageUrl={imageUrl} />
       <span className="flex min-w-0 flex-col gap-0.5">
         <button type="button" onClick={onOpen} title={t("viewSkillsOf", { name: fullName })} className={cn(TEXT_LINK, "w-fit font-medium")}>
           {fullName}

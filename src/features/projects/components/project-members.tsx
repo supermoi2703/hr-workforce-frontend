@@ -142,7 +142,7 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
                   <TableRow key={`${member.employee.id}-${member.role}-${member.fromDate}`}>
                     <TableCell>
                       <span className="flex min-w-44 items-center gap-2.5">
-                        <UserAvatar name={member.employee.fullName} seed={member.employee.id} size="sm" />
+                        <UserAvatar name={member.employee.fullName} seed={member.employee.id} imageUrl={member.employee.avatarUrl} size="sm" />
                         <span className="min-w-0">
                           {profileLinks ? (
                             <Link href={`/employees/${member.employee.id}`} className="block truncate font-medium hover:underline">

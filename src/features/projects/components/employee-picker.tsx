@@ -110,7 +110,7 @@ export function PersonPicker({
                   onClick={() => pick(person)}
                   className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm outline-none hover:bg-muted focus-visible:bg-muted disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
                 >
-                  <UserAvatar name={person.fullName} seed={person.id} size="sm" />
+                  <UserAvatar name={person.fullName} seed={person.id} imageUrl={person.avatarUrl} size="sm" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{person.fullName}</span>
                     <span className="block truncate text-xs text-muted-foreground">

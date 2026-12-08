@@ -11,7 +11,13 @@ export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 export type ProjectRole = "PM" | "MEMBER" | "OBSERVER";
 
 export type UnitRef = { id: string; code: string; name: string };
-export type ProjectPerson = { id: string; employeeCode: string; fullName: string };
+export type ProjectPerson = {
+  id: string;
+  employeeCode: string;
+  fullName: string;
+  /** Link xem ảnh hồ sơ, có hạn ngắn (khoảng 10 phút); null / thiếu = chưa có ảnh, hiện chữ cái đầu. */
+  avatarUrl?: string | null;
+};
 
 export type ProjectListItem = {
   id: string;

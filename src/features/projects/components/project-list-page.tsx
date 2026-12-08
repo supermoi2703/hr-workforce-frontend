@@ -118,7 +118,7 @@ export function ProjectListPage() {
           if (!pm) return "—";
           return (
             <span className="flex items-center gap-2">
-              <UserAvatar name={pm.fullName} seed={pm.id} size="sm" />
+              <UserAvatar name={pm.fullName} seed={pm.id} imageUrl={pm.avatarUrl} size="sm" />
               <span className="whitespace-nowrap">{pm.fullName}</span>
             </span>
           );

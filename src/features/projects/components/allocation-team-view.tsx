@@ -170,7 +170,7 @@ export function HeatTable({
             style={columns}
           >
             <span className="flex min-w-0 items-center gap-2.5 px-4 py-2">
-              <PersonAvatar name={row.person.fullName} seed={row.person.id} />
+              <PersonAvatar name={row.person.fullName} seed={row.person.id} imageUrl={row.person.avatarUrl} />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold">{row.person.fullName}</span>
                 <span className="block truncate text-xs text-muted-foreground">{row.teamName ?? row.person.employeeCode ?? ""}</span>

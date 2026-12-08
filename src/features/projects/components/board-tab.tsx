@@ -202,7 +202,7 @@ export function BoardTab({ project, onOpenTask }: { project: Project; onOpenTask
             {people.map(({ employee }) => (
               <DropdownMenuRadioItem key={employee.id} value={employee.id} label={employee.fullName} className="min-h-8" closeOnClick>
                 <span aria-hidden className="flex shrink-0">
-                  <UserAvatar name={employee.fullName} seed={employee.id} size="sm" />
+                  <UserAvatar name={employee.fullName} seed={employee.id} imageUrl={employee.avatarUrl} size="sm" />
                 </span>
                 <span className="truncate">{employee.fullName}</span>
               </DropdownMenuRadioItem>
@@ -474,7 +474,7 @@ const BoardCard = memo(function BoardCard({ card, category, today, draggable, on
         )}
         <span className="ml-auto">
           {card.assignee ? (
-            <UserAvatar name={card.assignee.fullName} seed={card.assignee.id} size="sm" />
+            <UserAvatar name={card.assignee.fullName} seed={card.assignee.id} imageUrl={card.assignee.avatarUrl} size="sm" />
           ) : (
             <span title={t("unassigned")} className="flex size-6 items-center justify-center rounded-full border border-dashed text-[10px]">
               ?

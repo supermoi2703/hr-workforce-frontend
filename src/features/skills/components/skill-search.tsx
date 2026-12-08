@@ -78,6 +78,7 @@ export function SkillSearch({ criteria, onChange }: SkillSearchProps) {
       employeeId: row.employeeId,
       fullName: row.fullName,
       employeeCode: row.employeeCode,
+      avatarUrl: row.avatarUrl,
       subtitle: units.nameOf(row.departmentId),
     });
     const col = createDataTableColumns<SkillSearchResult>();
@@ -92,6 +93,7 @@ export function SkillSearch({ criteria, onChange }: SkillSearchProps) {
                 employeeId={row.employeeId}
                 fullName={row.fullName}
                 employeeCode={row.employeeCode}
+                imageUrl={row.avatarUrl}
                 extra={row.level && <span>· {t(`employeeLevel.${row.level}`)}</span>}
                 onOpen={() => setPerson(personOf(row))}
               />
