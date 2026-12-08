@@ -79,7 +79,7 @@ function PersonDetail({
       <SheetHeader className="items-center gap-3 border-b bg-chart-5/8 pb-5 pt-8 text-center">
         <UserAvatar
           name={member.fullName}
-          seed={member.employeeCode}
+          seed={member.id}
           imageUrl={member.avatarUrl}
           size="lg"
           className="text-lg ring-4 ring-card data-[size=lg]:size-16"
@@ -136,7 +136,7 @@ function PersonDetail({
         <Section title={t("reportsTo")}>
           {manager ? (
             <div className="flex items-center gap-3 rounded-lg border p-2.5">
-              <UserAvatar name={manager.fullName} seed={manager.employeeCode} imageUrl={manager.avatarUrl} />
+              <UserAvatar name={manager.fullName} seed={manager.id} imageUrl={manager.avatarUrl} />
               <span className="flex min-w-0 flex-col">
                 <span className="truncate font-medium">{manager.fullName}</span>
                 <span className="text-xs text-muted-foreground tabular-nums">{manager.employeeCode}</span>

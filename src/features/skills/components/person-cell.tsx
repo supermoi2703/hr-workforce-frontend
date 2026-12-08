@@ -11,6 +11,7 @@ export const TEXT_LINK =
   "rounded-sm text-left underline-offset-4 hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none";
 
 type PersonCellProps = {
+  employeeId: string;
   fullName: string;
   employeeCode: string;
   /** Dòng phụ cạnh mã nhân viên (vd cấp bậc). */
@@ -22,11 +23,11 @@ type PersonCellProps = {
  * Ô "nhân viên" trong bảng. Cả dòng bấm được (DataTable `onRowClick`) để mở khung kỹ năng; tên là nút thật làm cùng việc cho
  * người dùng bàn phím.
  */
-export function PersonCell({ fullName, employeeCode, extra, onOpen }: PersonCellProps) {
+export function PersonCell({ employeeId, fullName, employeeCode, extra, onOpen }: PersonCellProps) {
   const t = useTranslations("Skills.Person");
   return (
     <span className="flex items-center gap-3">
-      <UserAvatar name={fullName} seed={employeeCode} />
+      <UserAvatar name={fullName} seed={employeeId} />
       <span className="flex min-w-0 flex-col gap-0.5">
         <button type="button" onClick={onOpen} title={t("viewSkillsOf", { name: fullName })} className={cn(TEXT_LINK, "w-fit font-medium")}>
           {fullName}

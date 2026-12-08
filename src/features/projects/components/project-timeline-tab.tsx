@@ -228,7 +228,7 @@ function GroupLabel({ group }: { group: Group }) {
   const { person, zone, openTaskCount, remainingMinutes, role } = group.person;
   return (
     <>
-      <PersonAvatar name={person.fullName} seed={person.employeeCode ?? person.id} />
+      <PersonAvatar name={person.fullName} seed={person.id} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold">{person.fullName}</span>
         <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">

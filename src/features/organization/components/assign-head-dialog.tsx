@@ -136,7 +136,7 @@ function AssignHeadForm({ target, onDone }: { target: HeadTarget; onDone: () => 
           ) : (
             people.map((person) => (
               <Option key={person.id} checked={selected?.id === person.id} onSelect={() => setSelected(person)}>
-                <UserAvatar name={person.fullName} seed={person.employeeCode} imageUrl={person.avatarUrl} />
+                <UserAvatar name={person.fullName} seed={person.id} imageUrl={person.avatarUrl} />
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate font-medium">{person.fullName}</span>
                   <span className="truncate text-xs text-muted-foreground">

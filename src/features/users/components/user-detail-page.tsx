@@ -15,6 +15,7 @@ import { UserStatusBadge } from "@/components/shared/user-status-badge";
 import { isApiError } from "@/lib/api/errors";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { formatDateTime } from "@/lib/format";
+import { avatarSeed } from "@/lib/people";
 import { useRoleLabel, useUser } from "../hooks";
 import { getUserActions } from "../user-actions";
 import { EditUserDialog } from "./edit-user-dialog";
@@ -68,7 +69,7 @@ export function UserDetailPage({ id }: { id: string }) {
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
-          <UserAvatar name={user.displayName} seed={user.id} imageUrl={user.avatarUrl} size="lg" />
+          <UserAvatar name={user.displayName} seed={avatarSeed(user.employeeId, user.id)} imageUrl={user.avatarUrl} size="lg" />
           <div className="min-w-0">
             <h1 className="truncate font-heading text-2xl font-semibold tracking-tight">{user.displayName}</h1>
             <p className="truncate text-sm text-muted-foreground">{user.email}</p>

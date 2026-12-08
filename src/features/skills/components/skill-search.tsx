@@ -89,6 +89,7 @@ export function SkillSearch({ criteria, onChange }: SkillSearchProps) {
           return (
             <span className="flex flex-col gap-2">
               <PersonCell
+                employeeId={row.employeeId}
                 fullName={row.fullName}
                 employeeCode={row.employeeCode}
                 extra={row.level && <span>· {t(`employeeLevel.${row.level}`)}</span>}

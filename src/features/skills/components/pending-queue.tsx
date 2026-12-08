@@ -85,6 +85,7 @@ export function PendingQueue() {
           return (
             <span className="flex flex-col gap-2">
               <PersonCell
+                employeeId={row.employeeId}
                 fullName={row.fullName}
                 employeeCode={row.employeeCode}
                 onOpen={() => setPerson(personOf(row))}

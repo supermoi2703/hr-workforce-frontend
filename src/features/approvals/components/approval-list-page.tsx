@@ -14,6 +14,7 @@ import { TableSkeleton } from "@/components/shared/skeletons";
 import { EmptyState } from "@/components/shared/states";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { formatDateTime } from "@/lib/format";
+import { avatarSeed } from "@/lib/people";
 import { useApprovalFilters, useApprovalList, useApprovalTypeLabel, useInboxCount, usePersonName } from "../hooks";
 import { canQuickDecide, parseTitle, subjectOf } from "../rules";
 import {
@@ -101,7 +102,7 @@ export function ApprovalListPage() {
                 const name = personName(row.requesterUserId, c.getValue());
                 return (
                   <span className="flex min-w-0 items-center gap-2">
-                    <UserAvatar name={name} seed={row.requesterUserId} size="sm" />
+                    <UserAvatar name={name} seed={avatarSeed(row.requesterEmployeeId, row.requesterUserId)} size="sm" />
                     <span className="truncate">{name}</span>
                   </span>
                 );
