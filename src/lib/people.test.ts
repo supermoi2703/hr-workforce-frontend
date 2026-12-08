@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAvatarHue, getInitials } from "./people";
+import { avatarSeed, getAvatarHue, getInitials } from "./people";
 
 describe("getInitials", () => {
   it("lấy chữ đầu của họ và tên", () => {
@@ -23,5 +23,16 @@ describe("getAvatarHue", () => {
   it("các seed khác nhau dùng nhiều màu khác nhau", () => {
     const hues = new Set(Array.from({ length: 50 }, (_, i) => getAvatarHue(`NV${i}`)));
     expect(hues.size).toBeGreaterThan(4);
+  });
+});
+
+describe("avatarSeed", () => {
+  it("tài khoản có hồ sơ dùng id hồ sơ, để cùng màu với trang nhân viên", () => {
+    expect(avatarSeed("employee-1", "account-1")).toBe("employee-1");
+  });
+
+  it("tài khoản không có hồ sơ dùng id tài khoản", () => {
+    expect(avatarSeed(null, "account-1")).toBe("account-1");
+    expect(avatarSeed(undefined, "account-1")).toBe("account-1");
   });
 });

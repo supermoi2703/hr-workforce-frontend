@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuthActions, useAuthMode, useCurrentUser } from "@/lib/auth/auth-provider";
 import { useMyAvatar } from "@/lib/my-avatar";
+import { avatarSeed } from "@/lib/people";
 import { UserAvatar } from "../user-avatar";
 
 export function UserMenu() {
@@ -28,7 +29,7 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="rounded-full" aria-label={t("account")} />}>
-        <UserAvatar name={user.displayName} seed={user.id} imageUrl={avatar.data?.avatarUrl} />
+        <UserAvatar name={user.displayName} seed={avatarSeed(user.employeeId, user.id)} imageUrl={avatar.data?.avatarUrl} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuGroup>

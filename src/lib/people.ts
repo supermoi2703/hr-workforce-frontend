@@ -18,7 +18,7 @@ export function getInitials(name: string): string {
 const AVATAR_HUES = [277, 300, 330, 60, 85, 150, 190, 230];
 
 /**
- * Sắc màu cố định cho một người, suy ra từ id/mã nhân viên: cùng một người luôn cùng một màu
+ * Sắc màu cố định cho một người, suy ra từ id hồ sơ nhân viên: cùng một người luôn cùng một màu
  * ở mọi màn hình, nhìn màu là nhận ra nhanh trong danh sách dài.
  */
 export function getAvatarHue(seed: string): number {
@@ -27,4 +27,12 @@ export function getAvatarHue(seed: string): number {
     hash = (hash * 31 + seed.charCodeAt(i)) | 0;
   }
   return AVATAR_HUES[Math.abs(hash) % AVATAR_HUES.length];
+}
+
+/**
+ * Seed avatar của một tài khoản: id hồ sơ nhân viên gắn với tài khoản, để trùng màu với các trang nhân viên / dự án /
+ * tổ chức; tài khoản không có hồ sơ (Admin, tài khoản dịch vụ) thì dùng id tài khoản.
+ */
+export function avatarSeed(employeeId: string | null | undefined, accountId: string): string {
+  return employeeId || accountId;
 }

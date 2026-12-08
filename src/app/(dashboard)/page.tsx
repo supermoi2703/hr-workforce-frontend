@@ -22,6 +22,8 @@ import { BackendStatusCard } from "@/features/system/components/backend-status-c
 import { useCurrentUser } from "@/lib/auth/auth-provider";
 import type { Access } from "@/lib/auth/types";
 import { formatDate, formatTime, todayIsoDate } from "@/lib/format";
+import { useMyAvatar } from "@/lib/my-avatar";
+import { avatarSeed } from "@/lib/people";
 import { partOfDayInVietnam } from "./_components/greeting";
 import { MetricStrip, type Metric } from "./_components/metric-strip";
 import { WeekStrip, weekOf } from "./_components/week-strip";
@@ -85,6 +87,7 @@ const QUICK_LINKS: { titleKey: QuickLinkKey; href: string; icon: LucideIcon; ton
 
 export default function HomePage() {
   const { user, can } = useCurrentUser();
+  const myAvatar = useMyAvatar();
   const t = useTranslations("Home");
   const format = useFormatter();
   const metrics = useTodayMetrics();
@@ -96,7 +99,14 @@ export default function HomePage() {
     <>
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 items-center gap-3">
-          {user && <UserAvatar name={user.displayName} seed={user.id} size="lg" />}
+          {user && (
+            <UserAvatar
+              name={user.displayName}
+              seed={avatarSeed(user.employeeId, user.id)}
+              imageUrl={myAvatar.data?.avatarUrl}
+              size="lg"
+            />
+          )}
           <div className="min-w-0">
             <h1 className="font-heading text-[1.375rem] leading-tight font-semibold tracking-tight text-balance">
               {t(`greeting.${partOfDayInVietnam(now)}`, { name: user?.displayName ?? "" })}

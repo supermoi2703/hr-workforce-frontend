@@ -10,6 +10,7 @@ import { UserAvatar } from "@/components/shared/user-avatar";
 import { useErrorMessage } from "@/lib/api/use-error-message";
 import { useAuthMode, useCurrentUser } from "@/lib/auth/auth-provider";
 import { useMyAvatar } from "@/lib/my-avatar";
+import { avatarSeed } from "@/lib/people";
 import { CropDialog } from "./crop-dialog";
 import { avatarErrorKey } from "./errors";
 import { useChangeAvatar, useRemoveAvatar } from "./hooks";
@@ -71,7 +72,7 @@ export function AvatarField({ heading }: { heading?: ReactNode }) {
 
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <UserAvatar name={user.displayName} seed={user.id} imageUrl={imageUrl} className="size-16" />
+      <UserAvatar name={user.displayName} seed={avatarSeed(user.employeeId, user.id)} imageUrl={imageUrl} className="size-16" />
       <div className="min-w-0 space-y-2">
         {heading}
         {editable && (

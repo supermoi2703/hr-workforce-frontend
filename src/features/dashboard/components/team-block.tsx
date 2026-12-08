@@ -115,7 +115,7 @@ function AwayPanel({ people, weekStart }: { people: AwayPerson[]; weekStart: str
           {list.shown.map(({ person, days: away }) => (
             <li key={person.id} className="grid gap-2 sm:grid-cols-[12rem_1fr] sm:items-center">
               <div className="flex min-w-0 items-center gap-2">
-                <UserAvatar name={person.fullName} seed={person.employeeCode || person.id} size="sm" />
+                <UserAvatar name={person.fullName} seed={person.id} size="sm" />
                 <span className="truncate text-sm font-medium">{person.fullName}</span>
               </div>
               <div className="grid grid-cols-7 gap-1">

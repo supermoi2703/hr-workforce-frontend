@@ -400,7 +400,7 @@ function ContractsPanel({ contracts }: { contracts: ContractsExpiring }) {
             {contracts.items.map((item) => (
               <li key={item.contractNumber} className="flex items-center justify-between gap-3 text-sm">
                 <span className="flex min-w-0 items-center gap-2">
-                  <UserAvatar name={item.person.fullName} seed={item.person.employeeCode || item.person.id} size="sm" />
+                  <UserAvatar name={item.person.fullName} seed={item.person.id} size="sm" />
                   <span className="truncate">{item.person.fullName}</span>
                   <span className="hidden text-xs text-muted-foreground sm:inline">{item.contractNumber}</span>
                 </span>

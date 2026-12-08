@@ -36,7 +36,7 @@ export function EmployeeSkillsSheet({ person, onClose }: { person: SheetPerson |
           <>
             <SheetHeader className="border-b">
               <div className="flex items-center gap-3">
-                <UserAvatar name={person.fullName} seed={person.employeeCode} size="lg" />
+                <UserAvatar name={person.fullName} seed={person.employeeId} size="lg" />
                 <div className="min-w-0">
                   <SheetTitle>{person.fullName}</SheetTitle>
                   <SheetDescription>

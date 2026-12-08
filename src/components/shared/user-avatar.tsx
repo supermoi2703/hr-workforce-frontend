@@ -7,7 +7,10 @@ import { cn } from "@/lib/utils";
 
 type UserAvatarProps = {
   name: string;
-  /** id hoặc mã nhân viên: quyết định màu, để một người luôn cùng màu ở mọi màn hình. */
+  /**
+   * Id hồ sơ nhân viên (tài khoản không có hồ sơ: id tài khoản, xem `avatarSeed`): quyết định màu, để một người luôn
+   * cùng màu ở mọi màn hình. Không dùng mã nhân viên hay id tài khoản của người có hồ sơ.
+   */
   seed: string;
   imageUrl?: string | null;
   size?: "sm" | "default" | "lg";
