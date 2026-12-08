@@ -56,7 +56,7 @@ export function ProjectInfo({ project, onCloseProject }: { project: Project; onC
         <InfoCard icon={CrownIcon} label={t("pm")}>
           {project.pm ? (
             <span className="flex items-center gap-2">
-              <UserAvatar name={project.pm.fullName} seed={project.pm.id} size="sm" />
+              <UserAvatar name={project.pm.fullName} seed={project.pm.id} imageUrl={project.pm.avatarUrl} size="sm" />
               {project.pm.fullName}
             </span>
           ) : (

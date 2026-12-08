@@ -75,7 +75,7 @@ export function ProjectHero({
         <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
           {project.pm && (
             <span className="inline-flex items-center gap-1.5">
-              <UserAvatar name={project.pm.fullName} seed={project.pm.id} size="sm" className="ring-1 ring-hero-foreground/50" />
+              <UserAvatar name={project.pm.fullName} seed={project.pm.id} imageUrl={project.pm.avatarUrl} size="sm" className="ring-1 ring-hero-foreground/50" />
               {t("pm", { name: project.pm.fullName })}
             </span>
           )}
@@ -115,7 +115,7 @@ function MemberAvatars({ members, today }: { members: ProjectMember[] | undefine
     <div className="flex items-center -space-x-1.5" aria-label={t("avatars", { count: people.length })}>
       {shown.map((member) => (
         <span key={member.employee.id} title={member.employee.fullName} className="relative rounded-full transition-transform hover:z-10 hover:-translate-y-0.5">
-          <UserAvatar name={member.employee.fullName} seed={member.employee.id} className="ring-2 ring-hero-foreground/70" />
+          <UserAvatar name={member.employee.fullName} seed={member.employee.id} imageUrl={member.employee.avatarUrl} className="ring-2 ring-hero-foreground/70" />
         </span>
       ))}
       {rest > 0 && (

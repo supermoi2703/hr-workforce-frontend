@@ -11,6 +11,8 @@ export type PersonRef = {
   fullName: string;
   department: UnitRef | null;
   office: UnitRef | null;
+  /** Link xem ảnh hồ sơ, có hạn ngắn (khoảng 10 phút); null / thiếu = chưa có ảnh, hiện chữ cái đầu. */
+  avatarUrl?: string | null;
 };
 
 // ===== Nguồn lực =====

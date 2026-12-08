@@ -22,6 +22,7 @@ const personOf = (row: PendingSkill): SheetPerson => ({
   employeeId: row.employeeId,
   fullName: row.fullName,
   employeeCode: row.employeeCode,
+  avatarUrl: row.avatarUrl,
 });
 
 /** Màn hình hẹp (< md): kỹ năng, mức và nút gộp vào ô nhân viên, các cột riêng ẩn đi để không phải cuộn ngang. */
@@ -88,6 +89,7 @@ export function PendingQueue() {
                 employeeId={row.employeeId}
                 fullName={row.fullName}
                 employeeCode={row.employeeCode}
+                imageUrl={row.avatarUrl}
                 onOpen={() => setPerson(personOf(row))}
               />
               <span className="flex flex-col gap-2 md:hidden">

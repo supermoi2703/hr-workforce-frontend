@@ -68,7 +68,13 @@ export type TaskEventKind =
   | "COMMENTED"
   | "WORK_LOGGED";
 
-export type Person = { id: string; employeeCode: string | null; fullName: string };
+export type Person = {
+  id: string;
+  employeeCode: string | null;
+  fullName: string;
+  /** Link xem ảnh hồ sơ, có hạn ngắn (khoảng 10 phút); null / thiếu = chưa có ảnh, hiện chữ cái đầu. */
+  avatarUrl?: string | null;
+};
 
 export type TaskAttachment = {
   id: string;

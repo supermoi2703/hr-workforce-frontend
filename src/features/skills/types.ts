@@ -69,6 +69,8 @@ export type PendingSkill = {
   employeeCode: string;
   fullName: string;
   skill: EmployeeSkill;
+  /** Link xem ảnh hồ sơ, có hạn ngắn (khoảng 10 phút); null / thiếu = chưa có ảnh, hiện chữ cái đầu. */
+  avatarUrl?: string | null;
 };
 
 /** Cấp bậc trong hồ sơ (EmployeeLevel), không phải mức kỹ năng. */
@@ -86,6 +88,8 @@ export type SkillSearchResult = {
   level: EmployeeLevel | null;
   /** Kỹ năng khớp yêu cầu, theo thứ tự yêu cầu. */
   matchedSkills: EmployeeSkill[];
+  /** Link xem ảnh hồ sơ, có hạn ngắn (khoảng 10 phút); null / thiếu = chưa có ảnh, hiện chữ cái đầu. */
+  avatarUrl?: string | null;
 };
 
 /** Body PUT /api/employees/me/skills/{skillId}. */

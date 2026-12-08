@@ -75,7 +75,7 @@ export function PersonChip({ person, emptyLabel }: { person: Person | null; empt
   if (!person) return <span className="text-muted-foreground">{emptyLabel ?? "—"}</span>;
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
-      <UserAvatar name={person.fullName} seed={person.id} size="sm" />
+      <UserAvatar name={person.fullName} seed={person.id} imageUrl={person.avatarUrl} size="sm" />
       <span className="truncate">{person.fullName}</span>
     </span>
   );

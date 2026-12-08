@@ -43,7 +43,7 @@ export function ProjectCard({ project, today }: { project: ProjectListItem; toda
         <span className="flex min-w-0 items-center gap-2">
           {project.pm ? (
             <>
-              <UserAvatar name={project.pm.fullName} seed={project.pm.id} size="sm" />
+              <UserAvatar name={project.pm.fullName} seed={project.pm.id} imageUrl={project.pm.avatarUrl} size="sm" />
               <span className="shrink-0 text-foreground">{project.pm.fullName}</span>
             </>
           ) : (

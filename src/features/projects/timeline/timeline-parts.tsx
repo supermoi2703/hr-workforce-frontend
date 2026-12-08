@@ -216,9 +216,19 @@ export function TimelineRow({
   );
 }
 
-/** Avatar chữ tắt dùng chung (`UserAvatar`): mỗi người một màu cố định theo `seed`. */
-export function PersonAvatar({ name, seed, className }: { name: string; seed: string; className?: string }) {
-  return <UserAvatar name={name} seed={seed} className={cn("shrink-0", className)} />;
+/** Avatar dùng chung (`UserAvatar`): ảnh hồ sơ nếu có, không thì chữ tắt, mỗi người một màu cố định theo `seed`. */
+export function PersonAvatar({
+  name,
+  seed,
+  imageUrl,
+  className,
+}: {
+  name: string;
+  seed: string;
+  imageUrl?: string | null;
+  className?: string;
+}) {
+  return <UserAvatar name={name} seed={seed} imageUrl={imageUrl} className={cn("shrink-0", className)} />;
 }
 
 /** Chip vùng tải: chấm + tên vùng. */

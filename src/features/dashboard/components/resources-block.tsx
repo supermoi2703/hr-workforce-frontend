@@ -213,7 +213,7 @@ function ResourceView({ data }: { data: ResourceDashboard }) {
 function PersonCell({ person, noDepartment }: { person: PersonRef; noDepartment: string }) {
   return (
     <div className="flex min-w-36 items-center gap-2 lg:min-w-52">
-      <UserAvatar name={person.fullName} seed={person.id} size="sm" />
+      <UserAvatar name={person.fullName} seed={person.id} imageUrl={person.avatarUrl} size="sm" />
       <div className="grid min-w-0">
         <span className="font-medium whitespace-normal">{person.fullName}</span>
         <span className="text-xs whitespace-normal text-muted-foreground">

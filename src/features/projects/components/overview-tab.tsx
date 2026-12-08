@@ -506,7 +506,7 @@ export function EventLine({
   if (stacked) {
     return (
       <li className="flex gap-2.5">
-        <UserAvatar name={event.actor?.fullName ?? t("system")} seed={event.actor?.id ?? "system"} size="sm" className="mt-0.5 shrink-0" />
+        <UserAvatar name={event.actor?.fullName ?? t("system")} seed={event.actor?.id ?? "system"} imageUrl={event.actor?.avatarUrl} size="sm" className="mt-0.5 shrink-0" />
         <div className="grid min-w-0 gap-0.5">
           <span>
             <span className="font-medium">{event.actor?.fullName ?? t("system")}</span>{" "}
@@ -560,7 +560,7 @@ function ActivityRow({ event, onOpenTask }: { event: TaskEvent; onOpenTask: (key
         className="group/row flex w-full items-start gap-3 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <span className="relative mt-0.5 shrink-0">
-          <UserAvatar name={event.actor?.fullName ?? t("system")} seed={event.actor?.id ?? "system"} size="sm" />
+          <UserAvatar name={event.actor?.fullName ?? t("system")} seed={event.actor?.id ?? "system"} imageUrl={event.actor?.avatarUrl} size="sm" />
           <span className="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full border bg-card text-muted-foreground">
             <Icon className="size-2.5" aria-hidden />
           </span>
