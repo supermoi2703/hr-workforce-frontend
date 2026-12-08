@@ -1,9 +1,11 @@
 import {
-  PROJECT_STATUSES,
+  PROJECT_STAGES,
   PROJECT_TYPES,
   type ProjectCreateScope,
   type ProjectFilters,
+  type ProjectListItem,
   type ProjectMember,
+  type ProjectStage,
   type ProjectStatus,
   type ProjectType,
   type UnitRef,
@@ -34,7 +36,7 @@ function oneOf<T extends string>(values: readonly T[], value: string | null): T 
 export function filtersFromSearchParams(params: { get(name: string): string | null }): ProjectFilters {
   return {
     q: params.get("q")?.trim().slice(0, MAX_KEYWORD_LENGTH) || undefined,
-    status: oneOf<ProjectStatus>(PROJECT_STATUSES, params.get("status")),
+    stage: oneOf<ProjectStage>(PROJECT_STAGES, params.get("stage")),
     type: oneOf<ProjectType>(PROJECT_TYPES, params.get("type")),
     departmentId: uuid(params.get("departmentId")),
     officeId: uuid(params.get("officeId")),
@@ -46,7 +48,7 @@ export function filtersFromSearchParams(params: { get(name: string): string | nu
 export function filtersToSearchParams(filters: ProjectFilters): URLSearchParams {
   const params = new URLSearchParams();
   if (filters.mine) params.set("mine", "1");
-  for (const key of ["q", "status", "type", "departmentId", "officeId"] as const) {
+  for (const key of ["q", "stage", "type", "departmentId", "officeId"] as const) {
     const value = filters[key];
     if (value) params.set(key, value);
   }
@@ -121,4 +123,23 @@ export function projectHealth({ open, overdue, closed }: { open: number; overdue
 /** % việc xong, làm tròn; chưa có việc = 0. */
 export function progressPercent(done: number, total: number): number {
   return total > 0 ? Math.round((done / total) * 100) : 0;
+}
+
+export type CardProgress = { total: number; done: number; overdue: number; percent: number; health: ProjectHealth | null };
+
+/**
+ * Tiến độ trên thẻ / cột của danh sách dự án, cùng luật băng đầu trang dự án. null = người xem không được xem số liệu
+ * việc. Có quyền mà chưa có việc: total = 0, không có sức khoẻ.
+ */
+export function cardProgress(project: Pick<ProjectListItem, "taskSummary" | "status">): CardProgress | null {
+  const summary = project.taskSummary;
+  if (!summary) return null;
+  const { total, done, overdue } = summary;
+  return {
+    total,
+    done,
+    overdue,
+    percent: progressPercent(done, total),
+    health: projectHealth({ open: total - done, overdue, closed: project.status === "CLOSED" }),
+  };
 }

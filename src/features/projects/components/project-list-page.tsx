@@ -1,36 +1,42 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BanknoteIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { BanknoteIcon, LayoutGridIcon, ListIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChoiceSelect } from "@/components/shared/choice-select";
 import { createDataTableColumns, DataTable, useDataTableState } from "@/components/shared/data-table/data-table";
+import { DataTablePagination } from "@/components/shared/data-table/data-table-pagination";
 import { PageHeader } from "@/components/shared/page-header";
-import { EmptyState } from "@/components/shared/states";
+import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { formatDate, todayIsoDate } from "@/lib/format";
 import { useOrgDepartments, useOrgOffices, useProjectCreateScope, useProjectFilters, useProjects } from "../hooks";
-import { canCreateProject } from "../rules";
-import { PROJECT_STATUSES, PROJECT_TYPES, type ProjectListItem, type ProjectStatus, type ProjectType } from "../types";
+import { canCreateProject, cardProgress } from "../rules";
+import { PROJECT_STAGES, PROJECT_TYPES, type ProjectListItem, type ProjectStage, type ProjectType } from "../types";
 import { CreateProjectDialog } from "./create-project-dialog";
 import { ProjectRoleBadge, ProjectStatusBadge } from "./project-badges";
+import { ProgressBar, ProjectCard } from "./project-card";
+
+type ListView = "cards" | "table";
 
 /**
  * Danh sách dự án. Mọi nhân viên xem được thông tin chung của mọi dự án (giống danh bạ tổ chức); tab "Của tôi" giữ dự án
- * mình đang hoặc sắp tham gia. Bộ lọc nằm trên URL; sắp xếp và phân trang phía server.
+ * mình đang hoặc sắp tham gia. Bộ lọc nằm trên URL; sắp xếp và phân trang phía server. Mặc định dạng thẻ có tiến độ
+ * việc; `?view=table` là bảng. Hai kiểu xem dùng chung dữ liệu và trang đang xem.
  */
 export function ProjectListPage() {
   const t = useTranslations("Projects.List");
   const tFilters = useTranslations("Projects.Filters");
   const tColumns = useTranslations("Projects.Columns");
   const tType = useTranslations("Projects.types");
-  const tStatus = useTranslations("Projects.statuses");
+  const tStage = useTranslations("Projects.stages");
   const { user } = useCurrentUser();
   const { filters, updateFilters } = useProjectFilters();
   const departments = useOrgDepartments();
@@ -57,6 +63,7 @@ export function ProjectListPage() {
 
   const query = useProjects(filters, tableState.pageParams);
   const today = todayIsoDate();
+  const [view, setView] = useListView();
 
   // Id cột trùng field của entity Project để sắp xếp ở backend; các cột còn lại không phải field sắp được.
   const columns = useMemo(() => {
@@ -132,6 +139,21 @@ export function ProjectListPage() {
           </span>
         ),
       }),
+      col.accessor("taskSummary", {
+        id: "progress",
+        header: tColumns("progress"),
+        enableSorting: false,
+        cell: (c) => {
+          const progress = cardProgress(c.row.original);
+          if (!progress || progress.total === 0) return <span className="text-muted-foreground">—</span>;
+          return (
+            <span className="flex min-w-28 items-center gap-2">
+              <ProgressBar progress={progress} className="w-16" />
+              <span className="text-xs tabular-nums">{progress.percent}%</span>
+            </span>
+          );
+        },
+      }),
       col.accessor("memberCount", {
         header: tColumns("people"),
         enableSorting: false,
@@ -146,54 +168,61 @@ export function ProjectListPage() {
 
   const unitChoices = (units: { id: string; name: string }[] | undefined) =>
     (units ?? []).map((unit) => ({ value: unit.id, label: unit.name }));
-  const filtered = Boolean(filters.q || filters.status || filters.type || filters.departmentId || filters.officeId);
+  const filtered = Boolean(filters.q || filters.stage || filters.type || filters.departmentId || filters.officeId);
+  const empty = (
+    <EmptyState
+      title={filtered ? t("noMatch") : filters.mine ? t("emptyMine") : t("empty")}
+      description={filtered || filters.mine ? undefined : t("emptyHint")}
+    />
+  );
 
   return (
     <>
+      {/* Tìm kiếm và phạm vi ở góc phải tiêu đề, giống trang Tổ chức; hàng dưới chỉ còn bộ lọc và kiểu xem */}
       <PageHeader
         title={t("title")}
-        description={t("description")}
         actions={
-          canCreateProject(scope.data) && (
-            <Button onClick={() => setCreateOpen(true)}>
-              <PlusIcon /> {t("create")}
-            </Button>
-          )
+          <>
+            <div className="relative w-full sm:w-64">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input
+                type="search"
+                value={keyword}
+                onChange={(event) => setKeyword(event.target.value)}
+                placeholder={tFilters("search")}
+                aria-label={tFilters("search")}
+                className="bg-card pl-8"
+              />
+            </div>
+            {/* Tài khoản không có hồ sơ nhân viên (Admin) không tham gia dự án nào */}
+            {user?.employeeId && (
+              <Tabs
+                value={filters.mine ? "mine" : "all"}
+                onValueChange={(value) => updateFilters({ mine: value === "mine" || undefined })}
+              >
+                <TabsList aria-label={tFilters("scope")}>
+                  <TabsTrigger value="all">{tFilters("all")}</TabsTrigger>
+                  <TabsTrigger value="mine">{tFilters("mine")}</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            )}
+            {canCreateProject(scope.data) && (
+              <Button onClick={() => setCreateOpen(true)}>
+                <PlusIcon /> {t("create")}
+              </Button>
+            )}
+          </>
         }
       />
 
-      {/* Tài khoản không có hồ sơ nhân viên (Admin) không tham gia dự án nào */}
-      {user?.employeeId && (
-        <Tabs
-          value={filters.mine ? "mine" : "all"}
-          onValueChange={(value) => updateFilters({ mine: value === "mine" || undefined })}
-        >
-          <TabsList aria-label={tFilters("scope")}>
-            <TabsTrigger value="all">{tFilters("all")}</TabsTrigger>
-            <TabsTrigger value="mine">{tFilters("mine")}</TabsTrigger>
-          </TabsList>
-        </Tabs>
-      )}
-
       <div className="flex flex-col flex-wrap gap-2 sm:flex-row sm:items-center">
-        <div className="relative sm:max-w-xs sm:flex-1">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input
-            type="search"
-            value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
-            placeholder={tFilters("search")}
-            aria-label={tFilters("search")}
-            className="bg-card pl-8"
-          />
-        </div>
         <ChoiceSelect
-          value={filters.status ?? ""}
-          onChange={(value) => updateFilters({ status: (value || undefined) as ProjectStatus | undefined })}
-          choices={PROJECT_STATUSES.map((status) => ({ value: status, label: tStatus(status) }))}
-          noneLabel={tFilters("allStatuses")}
-          ariaLabel={tFilters("status")}
-          className="bg-card sm:w-40"
+          value={filters.stage ?? ""}
+          onChange={(value) => updateFilters({ stage: (value || undefined) as ProjectStage | undefined })}
+          choices={PROJECT_STAGES.map((stage) => ({ value: stage, label: tStage(stage) }))}
+          noneLabel={tFilters("allStages")}
+          ariaLabel={tFilters("stage")}
+          className="bg-card sm:w-44"
         />
         <ChoiceSelect
           value={filters.type ?? ""}
@@ -225,28 +254,75 @@ export function ProjectListPage() {
             size="sm"
             onClick={() => {
               setKeyword("");
-              updateFilters({ q: undefined, status: undefined, type: undefined, departmentId: undefined, officeId: undefined });
+              updateFilters({ q: undefined, stage: undefined, type: undefined, departmentId: undefined, officeId: undefined });
             }}
           >
             <XIcon /> {tFilters("clear")}
           </Button>
         )}
+        <Tabs value={view} onValueChange={(value) => setView(value as ListView)} className="sm:ml-auto">
+          <TabsList aria-label={t("viewAs")}>
+            <TabsTrigger value="cards">
+              <LayoutGridIcon aria-hidden /> {t("viewCards")}
+            </TabsTrigger>
+            <TabsTrigger value="table">
+              <ListIcon aria-hidden /> {t("viewTable")}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
       </div>
 
-      <DataTable
-        columns={columns}
-        query={query}
-        getRowId={(row) => row.id}
-        empty={
-          <EmptyState
-            title={filtered ? t("noMatch") : filters.mine ? t("emptyMine") : t("empty")}
-            description={filtered || filters.mine ? undefined : t("emptyHint")}
+      {view === "table" ? (
+        <DataTable
+          columns={columns}
+          query={query}
+          getRowId={(row) => row.id}
+          empty={empty}
+          {...tableState.bind}
+        />
+      ) : query.isPending ? (
+        <LoadingState />
+      ) : query.isError ? (
+        <ErrorState error={query.error} onRetry={() => query.refetch()} />
+      ) : query.data.content.length === 0 ? (
+        <div className="rounded-xl border border-dashed">{empty}</div>
+      ) : (
+        <>
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {query.data.content.map((project) => (
+              <li key={project.id} className="flex min-w-0">
+                <ProjectCard project={project} today={today} />
+              </li>
+            ))}
+          </ul>
+          <DataTablePagination
+            page={query.data}
+            pagination={tableState.pagination}
+            onPaginationChange={tableState.bind.onPaginationChange}
           />
-        }
-        {...tableState.bind}
-      />
+        </>
+      )}
 
       {canCreateProject(scope.data) && <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} />}
     </>
   );
+}
+
+/** Kiểu xem trên URL (`?view=table`), tách khỏi bộ lọc để đổi kiểu xem không tải lại dữ liệu. Mặc định là thẻ. */
+function useListView(): [ListView, (view: ListView) => void] {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const view: ListView = searchParams.get("view") === "table" ? "table" : "cards";
+  const setView = useCallback(
+    (next: ListView) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (next === "table") params.set("view", "table");
+      else params.delete("view");
+      const query = params.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    },
+    [router, pathname, searchParams],
+  );
+  return [view, setView];
 }

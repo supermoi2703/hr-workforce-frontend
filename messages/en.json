@@ -3042,12 +3042,20 @@
     "List": {
       "metaTitle": "Projects",
       "title": "Projects",
-      "description": "Every project in the company, who runs it and who works on it.",
       "create": "New project",
       "empty": "No projects yet",
       "emptyHint": "Department heads and the director create projects and appoint a PM.",
       "emptyMine": "You are not in any project",
-      "noMatch": "No projects match these filters"
+      "noMatch": "No projects match these filters",
+      "viewAs": "View as",
+      "viewCards": "Cards",
+      "viewTable": "Table",
+      "progressTasks": "{done}/{total} tasks",
+      "overdueTasks": "{count, plural, one {# overdue task} other {# overdue tasks}}",
+      "noTasks": "No tasks yet",
+      "progressHidden": "Progress is shown to project members and managers",
+      "pmLabel": "PM",
+      "members": "{count, plural, one {# person} other {# people}}"
     },
     "Filters": {
       "scope": "Scope",
@@ -3056,6 +3064,8 @@
       "search": "Search by code or name",
       "status": "Status",
       "allStatuses": "All statuses",
+      "stage": "State",
+      "allStages": "All states",
       "type": "Project type",
       "allTypes": "All types",
       "department": "Owner department",
@@ -3073,7 +3083,8 @@
       "period": "Dates",
       "noEndDate": "No end date",
       "people": "People",
-      "status": "Status"
+      "status": "Status",
+      "progress": "Progress"
     },
     "types": {
       "TIME_AND_MATERIAL": "Time and material",
@@ -3082,6 +3093,13 @@
       "PRODUCT": "Product",
       "TRAINING": "Training",
       "INTERNAL": "Internal"
+    },
+    "stages": {
+      "RUNNING": "Active",
+      "NOT_STARTED": "Not started",
+      "ENDING_SOON": "Ending soon",
+      "OVERDUE": "Overdue",
+      "CLOSED": "Closed"
     },
     "statuses": {
       "ACTIVE": "Active",

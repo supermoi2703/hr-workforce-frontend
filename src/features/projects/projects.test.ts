@@ -4,6 +4,7 @@ import { getProjectError, isStaleProjectError } from "./error-messages";
 import {
   allocatedEmployeeIds,
   canCreateProject,
+  cardProgress,
   creatableDepartments,
   currentManager,
   deadlineState,
@@ -38,11 +39,11 @@ describe("PROJECT_CODE_PATTERN", () => {
 
 describe("bộ lọc trên URL", () => {
   it("đọc rồi ghi lại không đổi", () => {
-    const query = `mine=1&q=hrm&status=ACTIVE&type=ODC&departmentId=${ID}`;
+    const query = `mine=1&q=hrm&stage=ENDING_SOON&type=ODC&departmentId=${ID}`;
     expect(filtersToSearchParams(filtersFromSearchParams(new URLSearchParams(query))).toString()).toBe(query);
   });
   it("bỏ qua giá trị lạ thay vì để backend trả 400", () => {
-    const filters = filtersFromSearchParams(new URLSearchParams("status=X&type=Y&departmentId=abc&officeId=1&mine=0"));
+    const filters = filtersFromSearchParams(new URLSearchParams("stage=ACTIVE&type=Y&departmentId=abc&officeId=1&mine=0"));
     expect(filtersToSearchParams(filters).toString()).toBe("");
   });
 });
@@ -119,5 +120,37 @@ describe("lỗi dự án", () => {
   it("dữ liệu cũ thì cần tải lại", () => {
     expect(isStaleProjectError(apiError("STALE_VERSION", "x"))).toBe(true);
     expect(isStaleProjectError(apiError("PROJECT_CODE_EXISTS", "x"))).toBe(false);
+  });
+});
+
+describe("cardProgress (project list cards)", () => {
+  it("hides progress when the viewer may not see project numbers", () => {
+    expect(cardProgress({ taskSummary: null, status: "ACTIVE" })).toBeNull();
+  });
+
+  it("has no health without tasks", () => {
+    expect(cardProgress({ taskSummary: { total: 0, done: 0, overdue: 0 }, status: "ACTIVE" })).toEqual({
+      total: 0,
+      done: 0,
+      overdue: 0,
+      percent: 0,
+      health: null,
+    });
+  });
+
+  it("rates health from overdue among open tasks, like the project banner", () => {
+    expect(cardProgress({ taskSummary: { total: 24, done: 15, overdue: 0 }, status: "ACTIVE" })).toMatchObject({
+      percent: 63,
+      health: "ON_TRACK",
+    });
+    expect(cardProgress({ taskSummary: { total: 24, done: 15, overdue: 2 }, status: "ACTIVE" })?.health).toBe("AT_RISK");
+    expect(cardProgress({ taskSummary: { total: 24, done: 15, overdue: 3 }, status: "ACTIVE" })?.health).toBe("OFF_TRACK");
+  });
+
+  it("keeps the numbers but drops health once the project is closed", () => {
+    expect(cardProgress({ taskSummary: { total: 10, done: 8, overdue: 2 }, status: "CLOSED" })).toMatchObject({
+      percent: 80,
+      health: null,
+    });
   });
 });

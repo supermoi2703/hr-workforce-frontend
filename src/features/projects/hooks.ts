@@ -88,7 +88,11 @@ export function useProjectFilters() {
 
   const updateFilters = useCallback(
     (patch: Partial<ProjectFilters>) => {
-      const query = filtersToSearchParams({ ...filtersFromSearchParams(searchParams), ...patch }).toString();
+      const params = filtersToSearchParams({ ...filtersFromSearchParams(searchParams), ...patch });
+      // Giữ kiểu xem (thẻ / bảng) của trang danh sách khi đổi bộ lọc
+      const view = searchParams.get("view");
+      if (view) params.set("view", view);
+      const query = params.toString();
       router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
     },
     [router, pathname, searchParams],
