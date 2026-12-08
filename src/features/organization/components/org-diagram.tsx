@@ -83,7 +83,7 @@ export function UnitCard({ person, hidden, role, unit, count, active, onClick, a
     <>
       <span className="flex items-center gap-2.5">
         {person ? (
-          <UserAvatar name={person.fullName} seed={person.employeeCode} size={large ? "lg" : "default"} />
+          <UserAvatar name={person.fullName} seed={person.employeeCode} imageUrl={person.avatarUrl} size={large ? "lg" : "default"} />
         ) : (
           <PlaceholderAvatar hidden={hidden} size={large ? "lg" : "default"} />
         )}
@@ -179,7 +179,7 @@ export function UnitTile({ icon, name, count, person, hidden, role, dashed, onCl
       {person !== undefined && (
         <span className="flex items-center gap-2 border-t pt-2">
           {person ? (
-            <UserAvatar name={person.fullName} seed={person.employeeCode} size="sm" />
+            <UserAvatar name={person.fullName} seed={person.employeeCode} imageUrl={person.avatarUrl} size="sm" />
           ) : (
             <PlaceholderAvatar hidden={hidden} size="sm" />
           )}
@@ -206,11 +206,13 @@ export function UnitTile({ icon, name, count, person, hidden, role, dashed, onCl
 export function MemberCard({
   name,
   seed,
+  imageUrl,
   position,
   onClick,
 }: {
   name: string;
   seed: string;
+  imageUrl?: string | null;
   position?: string;
   onClick?: () => void;
 }) {
@@ -223,7 +225,7 @@ export function MemberCard({
         DIAGRAM_INTERACTIVE,
       )}
     >
-      <UserAvatar name={name} seed={seed} />
+      <UserAvatar name={name} seed={seed} imageUrl={imageUrl} />
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="truncate font-medium" title={name}>
           {name}

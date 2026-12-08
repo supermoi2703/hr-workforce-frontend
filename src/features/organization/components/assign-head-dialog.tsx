@@ -39,7 +39,7 @@ export function AssignHeadDialog({ target, onClose }: { target: HeadTarget | nul
   );
 }
 
-type Choice = { id: string; fullName: string; employeeCode: string; position?: string };
+type Choice = { id: string; fullName: string; employeeCode: string; avatarUrl?: string | null; position?: string };
 
 function AssignHeadForm({ target, onDone }: { target: HeadTarget; onDone: () => void }) {
   const t = useTranslations("Organization.Admin");
@@ -73,6 +73,7 @@ function AssignHeadForm({ target, onDone }: { target: HeadTarget; onDone: () => 
     id: person.id,
     fullName: person.fullName,
     employeeCode: person.employeeCode,
+    avatarUrl: person.avatarUrl,
     position: person.position?.name,
   }));
   const total = candidates.data?.totalElements ?? 0;
@@ -135,7 +136,7 @@ function AssignHeadForm({ target, onDone }: { target: HeadTarget; onDone: () => 
           ) : (
             people.map((person) => (
               <Option key={person.id} checked={selected?.id === person.id} onSelect={() => setSelected(person)}>
-                <UserAvatar name={person.fullName} seed={person.employeeCode} />
+                <UserAvatar name={person.fullName} seed={person.employeeCode} imageUrl={person.avatarUrl} />
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate font-medium">{person.fullName}</span>
                   <span className="truncate text-xs text-muted-foreground">
