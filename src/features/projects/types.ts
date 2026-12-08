@@ -31,7 +31,12 @@ export type ProjectListItem = {
   memberCount: number;
   /** Vai trò của người đang đăng nhập; null nếu không tham gia. */
   myRole: ProjectRole | null;
+  /** Tiến độ việc (đếm như tab Tổng quan); null = người xem không được xem số liệu việc của dự án. */
+  taskSummary: ProjectTaskSummary | null;
 };
+
+/** Việc tính tiến độ (bỏ việc đã huỷ và việc chung), số đã xong, số còn mở đã quá hạn. */
+export type ProjectTaskSummary = { total: number; done: number; overdue: number };
 
 /** Backend quyết định; frontend hiện nút theo đây, không tự suy quyền. Dự án đã đóng: mọi quyền sửa là false. */
 export type ProjectPermissions = {
@@ -69,8 +74,14 @@ export type ProjectMember = {
 
 export type ProjectCreateScope = { allDepartments: boolean; departmentIds: string[] };
 
+/** Tình trạng theo ngày để lọc danh sách, khớp nhãn trên thẻ / bảng (`deadlineState`); backend `ProjectStage`. */
+export const PROJECT_STAGES = ["RUNNING", "NOT_STARTED", "ENDING_SOON", "OVERDUE", "CLOSED"] as const;
+export type ProjectStage = (typeof PROJECT_STAGES)[number];
+
 export type ProjectFilters = {
   q?: string;
+  stage?: ProjectStage;
+  /** Chỉ dùng trong code (ô chọn dự án nguồn), không có trên URL. */
   status?: ProjectStatus;
   type?: ProjectType;
   departmentId?: string;

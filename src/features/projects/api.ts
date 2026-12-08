@@ -20,6 +20,7 @@ export const getProjects = (filters: ProjectFilters, params: PageParams) =>
     query: {
       ...toPageQuery(params),
       q: filters.q,
+      stage: filters.stage,
       status: filters.status,
       type: filters.type,
       departmentId: filters.departmentId,

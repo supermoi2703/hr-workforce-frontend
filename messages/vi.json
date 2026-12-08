@@ -3042,12 +3042,20 @@
     "List": {
       "metaTitle": "Dự án",
       "title": "Dự án",
-      "description": "Mọi dự án trong công ty, ai phụ trách và ai đang tham gia.",
       "create": "Tạo dự án",
       "empty": "Chưa có dự án nào",
       "emptyHint": "Trưởng phòng hoặc giám đốc tạo dự án và chỉ định PM.",
       "emptyMine": "Bạn chưa tham gia dự án nào",
-      "noMatch": "Không có dự án phù hợp với bộ lọc"
+      "noMatch": "Không có dự án phù hợp với bộ lọc",
+      "viewAs": "Kiểu xem",
+      "viewCards": "Thẻ",
+      "viewTable": "Bảng",
+      "progressTasks": "{done}/{total} việc",
+      "overdueTasks": "{count} việc trễ hạn",
+      "noTasks": "Chưa có việc",
+      "progressHidden": "Tiến độ chỉ hiện với thành viên và người quản lý dự án",
+      "pmLabel": "PM",
+      "members": "{count} người"
     },
     "Filters": {
       "scope": "Phạm vi",
@@ -3056,6 +3064,8 @@
       "search": "Tìm theo mã hoặc tên dự án",
       "status": "Trạng thái",
       "allStatuses": "Mọi trạng thái",
+      "stage": "Tình trạng",
+      "allStages": "Mọi tình trạng",
       "type": "Loại dự án",
       "allTypes": "Mọi loại",
       "department": "Phòng chủ quản",
@@ -3073,7 +3083,8 @@
       "period": "Thời gian",
       "noEndDate": "Chưa có ngày kết thúc",
       "people": "Số người",
-      "status": "Trạng thái"
+      "status": "Trạng thái",
+      "progress": "Tiến độ"
     },
     "types": {
       "TIME_AND_MATERIAL": "Theo giờ",
@@ -3082,6 +3093,13 @@
       "PRODUCT": "Sản phẩm",
       "TRAINING": "Đào tạo",
       "INTERNAL": "Nội bộ"
+    },
+    "stages": {
+      "RUNNING": "Đang chạy",
+      "NOT_STARTED": "Chưa bắt đầu",
+      "ENDING_SOON": "Sắp hết hạn",
+      "OVERDUE": "Quá hạn",
+      "CLOSED": "Đã đóng"
     },
     "statuses": {
       "ACTIVE": "Đang chạy",
