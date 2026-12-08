@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ErrorState, LoadingState } from "@/components/shared/states";
+import { TableSkeleton } from "@/components/shared/skeletons";
+import { ErrorState } from "@/components/shared/states";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDate, todayIsoDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -39,7 +40,7 @@ export function CapacityTab({ project }: { project: Project }) {
   const tLoad = useTranslations("Workload");
   const capacity = useCapacity(project.id);
   const thisWeek = mondayOf(todayIsoDate());
-  if (capacity.isPending) return <LoadingState />;
+  if (capacity.isPending) return <TableSkeleton columns={6} rows={6} />;
   if (capacity.isError) return <ErrorState error={capacity.error} onRetry={() => capacity.refetch()} />;
 
   return (

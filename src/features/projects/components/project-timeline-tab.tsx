@@ -4,7 +4,8 @@ import { useCallback, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarRangeIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
+import { ListSkeleton } from "@/components/shared/skeletons";
+import { EmptyState, ErrorState } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { todayIsoDate } from "@/lib/format";
@@ -78,7 +79,7 @@ export function ProjectTimelineTab({ project, onOpenTask, onShowList }: Props) {
           </label>
         </TimelineToolbar>
         {timeline.isPending ? (
-          <LoadingState />
+          <ListSkeleton rows={6} className="p-3" />
         ) : timeline.isError ? (
           <ErrorState error={timeline.error} title={errorMessage(timeline.error)} onRetry={() => timeline.refetch()} className="m-4" />
         ) : (

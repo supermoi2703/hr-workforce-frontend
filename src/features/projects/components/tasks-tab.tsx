@@ -4,9 +4,11 @@ import { useState } from "react";
 import { AlarmClockIcon, BanIcon, ChevronRightIcon, ListChecksIcon, SearchIcon, UsersRoundIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
+import { TableSkeleton } from "@/components/shared/skeletons";
+import { EmptyState, ErrorState } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDate, todayIsoDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -39,11 +41,13 @@ export function TasksTab({ project, onOpenTask }: { project: Project; onOpenTask
   const [status, setStatus] = useState(ALL);
   const [assignee, setAssignee] = useState(ALL);
   const [q, setQ] = useState("");
+  // Ô tìm gọi API: chỉ gọi khi ngừng gõ, không gọi mỗi phím.
+  const keyword = useDebouncedValue(q.trim());
   const members = useProjectMembers(project.id);
   const tasks = useTasks(project.id, PAGE, {
     status: status === ALL ? undefined : (status as TaskStatus),
     assigneeId: assignee === ALL ? undefined : assignee,
-    q: q.trim() || undefined,
+    q: keyword || undefined,
   });
   const transition = useWorkMutation(({ task, to }: { task: TaskCard; to: TaskStatus }) => transitionTask(task.id, to, task.version));
 
@@ -82,13 +86,16 @@ export function TasksTab({ project, onOpenTask }: { project: Project; onOpenTask
         )}
       </div>
       {tasks.isPending ? (
-        <LoadingState />
+        <TableSkeleton columns={6} />
       ) : tasks.isError ? (
         <ErrorState error={tasks.error} onRetry={() => tasks.refetch()} />
       ) : tasks.data.content.length === 0 ? (
         <EmptyState icon={<ListChecksIcon />} title={t("noTasks")} className="rounded-xl border border-dashed" />
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-card">
+        <div
+          className={cn("overflow-hidden rounded-xl border bg-card transition-opacity", tasks.isPlaceholderData && "opacity-60")}
+          aria-busy={tasks.isPlaceholderData}
+        >
           <Table>
             <TableHeader className="bg-muted/40">
               <TableRow className="hover:bg-transparent">

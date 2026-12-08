@@ -4,7 +4,8 @@ import { useState } from "react";
 import { CalendarRangeIcon, FlagIcon, InboxIcon, PlayIcon, PlusIcon, RepeatIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ErrorState, LoadingState } from "@/components/shared/states";
+import { ListSkeleton } from "@/components/shared/skeletons";
+import { ErrorState } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -35,7 +36,7 @@ export function SprintTab({ project, onOpenTask }: { project: Project; onOpenTas
   const today = todayIsoDate();
   const move = useWorkMutation(({ task, sprintId }: { task: TaskCard; sprintId: string | null }) => moveTaskToSprint(task.id, sprintId, task.version));
 
-  if (sprints.isPending || board.isPending) return <LoadingState />;
+  if (sprints.isPending || board.isPending) return <ListSkeleton rows={5} />;
   if (sprints.isError) return <ErrorState error={sprints.error} onRetry={() => sprints.refetch()} />;
   if (board.isError) return <ErrorState error={board.error} onRetry={() => board.refetch()} />;
 

@@ -27,7 +27,7 @@ import {
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { Bar, BarChart, Cell, Pie, PieChart, XAxis } from "recharts";
 import { IconTile, type DomainTone } from "@/components/shared/icon-tile";
-import { ErrorState, LoadingState } from "@/components/shared/states";
+import { ErrorState } from "@/components/shared/states";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,6 +41,7 @@ import { useMetrics, useOverview, useRisks } from "../work-hooks";
 import { formatMinutes, percent } from "../work-rules";
 import { BOARD_STATUSES, type Metrics, type Overview, type Risk, type TaskEvent, type TaskEventKind, type WorkloadZone } from "../work-types";
 import { PersonChip, TASK_STATUS_TONE } from "./badges";
+import { OverviewSkeleton } from "./project-skeletons";
 import { SuggestAssigneeDialog } from "./suggest-assignee-dialog";
 
 /** Nút phụ cạnh nội dung (vd "Giao lại"): viền và chữ màu chủ đạo để nhìn rõ là nút (hướng dẫn FE §7). */
@@ -72,7 +73,7 @@ export function OverviewTab({
   const metrics = useMetrics(project.id, project.can.viewTaskContent);
   const [reassigning, setReassigning] = useState<Risk | null>(null);
 
-  if (overview.isPending) return <LoadingState />;
+  if (overview.isPending) return <OverviewSkeleton />;
   if (overview.isError) return <ErrorState error={overview.error} onRetry={() => overview.refetch()} />;
   const o = overview.data;
   const total = BOARD_STATUSES.reduce((sum, status) => sum + (o.byStatus[status] ?? 0), 0);
@@ -484,9 +485,41 @@ function useEventAction() {
 }
 
 /** Một dòng lịch sử trong chi tiết việc. */
-export function EventLine({ event, showKey, onOpenTask }: { event: TaskEvent; showKey?: boolean; onOpenTask?: (key: string) => void }) {
+/**
+ * Một dòng hoạt động. `stacked` (hộp thoại chi tiết việc, cột hẹp): avatar bên trái, giờ nằm dưới nội dung, để mọi dòng
+ * cùng một dáng thay vì giờ lúc cùng hàng lúc rớt dòng.
+ */
+export function EventLine({
+  event,
+  showKey,
+  onOpenTask,
+  stacked = false,
+}: {
+  event: TaskEvent;
+  showKey?: boolean;
+  onOpenTask?: (key: string) => void;
+  stacked?: boolean;
+}) {
   const t = useTranslations("ProjectWork");
   const action = useEventAction();
+  const time = <time dateTime={event.occurredAt} className="text-xs text-muted-foreground">{formatDateTime(event.occurredAt)}</time>;
+  if (stacked) {
+    return (
+      <li className="flex gap-2.5">
+        <UserAvatar name={event.actor?.fullName ?? t("system")} seed={event.actor?.id ?? "system"} size="sm" className="mt-0.5 shrink-0" />
+        <div className="grid min-w-0 gap-0.5">
+          <span>
+            <span className="font-medium">{event.actor?.fullName ?? t("system")}</span>{" "}
+            <span className="text-muted-foreground">{action(event)}</span>
+            {event.kind === "BASELINE_CHANGED" && event.note ? (
+              <span className="min-w-0 wrap-break-word whitespace-pre-wrap"> {event.note}</span>
+            ) : null}
+          </span>
+          {time}
+        </div>
+      </li>
+    );
+  }
   return (
     <li className="flex flex-wrap items-baseline gap-x-2">
       <span>
@@ -504,7 +537,7 @@ export function EventLine({ event, showKey, onOpenTask }: { event: TaskEvent; sh
           </>
         )}
       </span>
-      <span className="ml-auto text-xs text-muted-foreground">{formatDateTime(event.occurredAt)}</span>
+      <span className="ml-auto">{time}</span>
     </li>
   );
 }

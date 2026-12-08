@@ -1,5 +1,4 @@
-import { useId, useState } from "react";
-import { MessageSquareIcon } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ErrorState, LoadingState } from "@/components/shared/states";
@@ -12,7 +11,7 @@ import type { Task } from "../work-types";
 import { PersonChip } from "./badges";
 import { EventLine } from "./overview-tab";
 
-export function TaskActivity({ task }: { task: Task }) {
+export function TaskActivity({ task, renderHeader }: { task: Task; renderHeader: (action: ReactNode) => ReactNode }) {
   const t = useTranslations("ProjectWork");
   const errorMessage = useWorkErrorMessage();
   const taskId = task.card.id;
@@ -29,14 +28,23 @@ export function TaskActivity({ task }: { task: Task }) {
   ].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
 
   return (
-    <section className="grid min-w-0 gap-3">
-      <h3 className="flex items-center gap-2 text-sm font-semibold">
-        <MessageSquareIcon className="size-4 text-muted-foreground" aria-hidden /> {t("activityTitle")}
-      </h3>
+    <section className="grid min-w-0 grid-cols-1 gap-3">
+      {renderHeader(
+        <Button
+          size="xs"
+          variant="ghost"
+          aria-expanded={showActivity}
+          aria-controls={timelineId}
+          onClick={() => setShowActivity((visible) => !visible)}
+        >
+          {t(showActivity ? "hideActivity" : "showActivity")}
+        </Button>,
+      )}
       {task.can.comment && (
         <div className="grid gap-2">
           <Textarea
             rows={2}
+            className="bg-background"
             aria-label={t("commentPlaceholder")}
             placeholder={t("commentPlaceholder")}
             value={body}
@@ -53,17 +61,6 @@ export function TaskActivity({ task }: { task: Task }) {
           </div>
         </div>
       )}
-      <div className="flex">
-        <Button
-          size="sm"
-          variant="outline"
-          aria-expanded={showActivity}
-          aria-controls={timelineId}
-          onClick={() => setShowActivity((visible) => !visible)}
-        >
-          {t(showActivity ? "hideActivity" : "showActivity")}
-        </Button>
-      </div>
       <div id={timelineId} className="grid gap-2">
         {(comments.isPending || (showActivity && events.isPending)) && <LoadingState className="py-2" />}
         {comments.isError && <ErrorState error={comments.error} onRetry={() => comments.refetch()} />}
@@ -72,10 +69,10 @@ export function TaskActivity({ task }: { task: Task }) {
           <p className="text-sm text-muted-foreground">{t(showActivity ? "noActivity" : "noComments")}</p>
         )}
         {timeline.length > 0 && (
-          <ul className="grid gap-3 border-s ps-4 text-sm">
+          <ul className="grid min-w-0 gap-3.5 text-sm wrap-anywhere">
             {timeline.map((entry) =>
               "event" in entry ? (
-                <EventLine key={`event-${entry.event.id}`} event={entry.event} />
+                <EventLine key={`event-${entry.event.id}`} event={entry.event} stacked />
               ) : (
                 <li key={`comment-${entry.comment.id}`} className="grid gap-1">
                   <span className="flex flex-wrap items-center gap-2">

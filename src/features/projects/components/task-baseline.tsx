@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
@@ -19,21 +19,18 @@ import { useWorkErrorMessage, useWorkMutation } from "../work-hooks";
 import { formatMinutes } from "../work-rules";
 import type { Task, TaskBaseline, TaskBaselineInput } from "../work-types";
 
-export function TaskBaselineSection({ task }: { task: Task }) {
+export function TaskBaselineSection({ task, renderHeader }: { task: Task; renderHeader: (action: ReactNode) => ReactNode }) {
   const t = useTranslations("ProjectWork");
   const [editing, setEditing] = useState(false);
   const { baseline } = task;
 
   return (
-    <section className="grid gap-2 rounded-lg border p-3">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium">{t("baseline.title")}</h3>
-        {baseline?.canEdit ? (
-          <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
-            {t("baseline.change")}
-          </Button>
-        ) : null}
-      </div>
+    <section className="grid gap-2">
+      {renderHeader(baseline?.canEdit && (
+        <Button size="xs" variant="secondary" onClick={() => setEditing(true)}>
+          {t("baseline.change")}
+        </Button>
+      ))}
       {baseline?.setAt ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
           <dt className="text-muted-foreground">{t("estimateHours")}</dt>

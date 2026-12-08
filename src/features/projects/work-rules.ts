@@ -8,6 +8,7 @@ import type {
   SuggestionReason,
   SuggestionReasonCode,
   TaskCard,
+  TaskPriority,
   TaskSkillInput,
   WeekCell,
   WorkCategory,
@@ -72,6 +73,32 @@ export type BoardColumn = { status: (typeof BOARD_STATUSES)[number]; cards: Task
 
 export function toColumns(statuses: readonly (typeof BOARD_STATUSES)[number][], cards: TaskCard[]): BoardColumn[] {
   return statuses.map((status) => ({ status, cards: cards.filter((card) => card.status === status) }));
+}
+
+/**
+ * Ô tìm trên Bảng (lọc ngay trên máy, không gọi API): khớp mã hoặc tiêu đề, không phân biệt hoa thường và dấu, nên gõ
+ * "trien khai" vẫn ra "Triển khai". `text` rỗng thì giữ mọi thẻ.
+ */
+export function matchesCardSearch(card: Pick<TaskCard, "key" | "title">, text: string): boolean {
+  const needle = foldText(text);
+  if (!needle) return true;
+  return foldText(card.key).includes(needle) || foldText(card.title).includes(needle);
+}
+
+export const BOARD_DUE_FILTERS = ["overdue", "soon", "noDue"] as const;
+export type BoardDueFilter = (typeof BOARD_DUE_FILTERS)[number];
+
+/** Khớp một lựa chọn trong mỗi nhóm và khớp tất cả các nhóm đang lọc. */
+export function matchesBoardFilters(
+  card: Pick<TaskCard, "key" | "title" | "priority" | "dueDate" | "status" | "overdue">,
+  filters: { search: string; priorities: readonly TaskPriority[]; due: readonly BoardDueFilter[] },
+  today: string,
+): boolean {
+  if (!matchesCardSearch(card, filters.search)) return false;
+  if (filters.priorities.length && !filters.priorities.includes(card.priority)) return false;
+  if (!filters.due.length) return true;
+  const tone = dueTone(card, today) ?? "noDue";
+  return filters.due.some((option) => option === tone);
 }
 
 /** Hạn còn từ chừng này ngày trở xuống thì chip hạn trên Board chuyển vàng cam. */

@@ -105,11 +105,16 @@ export function useRisks(projectId: string, enabled: boolean) {
 export const useCapacity = (projectId: string) => useQuery({ queryKey: key("capacity", projectId), queryFn: () => getCapacity(projectId) });
 export const useMetrics = (projectId: string, enabled: boolean) =>
   useQuery({ queryKey: key("metrics", projectId), queryFn: () => getMetrics(projectId), enabled });
+// Đổi bộ lọc / trang: giữ dữ liệu cũ tới khi dữ liệu mới về, để bảng và cột không chớp sang khung tải mỗi lần bấm.
 export const useTasks = (projectId: string, params: PageParams, filter: { status?: TaskStatus; assigneeId?: string; q?: string }) =>
-  useQuery({ queryKey: key("tasks", projectId, params, filter), queryFn: () => getTasks(projectId, params, filter) });
+  useQuery({
+    queryKey: key("tasks", projectId, params, filter),
+    queryFn: () => getTasks(projectId, params, filter),
+    placeholderData: keepPreviousData,
+  });
 export function useBoard(projectId: string, filter: { sprintId?: string; assigneeId?: string }) {
   const realtime = useRealtimeStatus();
-  return useQuery(boardQuery(projectId, filter, livePollMs("board", realtime)));
+  return useQuery({ ...boardQuery(projectId, filter, livePollMs("board", realtime)), placeholderData: keepPreviousData });
 }
 export const useTask = (taskKey: string | null) =>
   useQuery({ queryKey: key("task", taskKey), queryFn: () => getTask(taskKey!), enabled: !!taskKey, retry: false });

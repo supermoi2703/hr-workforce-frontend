@@ -17,7 +17,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { LoadingState } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
@@ -32,6 +31,7 @@ import { BOARD_STATUSES } from "../work-types";
 import { BoardTab } from "./board-tab";
 import { CapacityTab } from "./capacity-tab";
 import { OverviewTab } from "./overview-tab";
+import { ProjectPageSkeleton } from "./project-skeletons";
 import { ProjectTimelineTab } from "./project-timeline-tab";
 import { SprintTab } from "./sprint-tab";
 import { TaskFormDialog } from "./task-form-dialog";
@@ -73,7 +73,7 @@ type ProjectWorkspaceProps = {
 
 export function ProjectWorkspace(props: ProjectWorkspaceProps) {
   return (
-    <Suspense fallback={<LoadingState />}>
+    <Suspense fallback={<ProjectPageSkeleton />}>
       {props.project.can.viewTaskContent && <ProjectLiveUpdates projectId={props.project.id} />}
       <Workspace {...props} />
     </Suspense>
