@@ -76,7 +76,12 @@ export type ProjectMember = {
   zone: WorkloadZone | null;
   fromDate: string;
   toDate: string | null;
+  /** Kỹ năng đang dùng, mức cao trước; null khi người xem không điều phối dự án (backend chỉ gửi cho EDIT_ANY_TASK). */
+  skills?: MemberSkill[] | null;
 };
+
+/** Một kỹ năng của thành viên: mức hiệu lực 1–5, `confirmed` = false là mức tự khai. */
+export type MemberSkill = { skillId: string; name: string; level: number; confirmed: boolean };
 
 export type ProjectCreateScope = { allDepartments: boolean; departmentIds: string[] };
 

@@ -45,7 +45,6 @@ export function CapacityTab({ project }: { project: Project }) {
 
   return (
     <div className="grid gap-3">
-      <p className="text-sm text-muted-foreground">{t("capacityHint")}</p>
       <div className="overflow-x-auto rounded-xl border bg-card">
         <Table>
           <TableHeader className="bg-muted/40">

@@ -57,12 +57,13 @@ export const getPendingSkills = (params: PageParams) =>
     query: toPageQuery({ page: params.page, size: params.size }),
   });
 
-/** Người đang làm việc đạt mọi yêu cầu (1–10), sắp theo tên. */
+/** Người đang làm việc đạt mọi yêu cầu (0–10) và khớp tên / mã nếu có, sắp theo tên. */
 export const searchBySkills = (criteria: SkillSearchCriteria, params: PageParams) =>
   http.get<PageResponse<SkillSearchResult>>("/api/employee-skills/search", {
     query: {
       ...toPageQuery({ page: params.page, size: params.size }),
       require: criteria.requirements.map(requirementToParam),
+      keyword: criteria.keyword?.trim() || undefined,
       officeId: criteria.officeId,
       departmentId: criteria.departmentId,
       teamId: criteria.teamId,

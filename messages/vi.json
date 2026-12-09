@@ -2684,6 +2684,9 @@
     },
     "Search": {
       "criteria": "Điều kiện tìm",
+      "nameLabel": "Tìm theo tên hoặc mã nhân viên",
+      "namePlaceholder": "Tên hoặc mã nhân viên",
+      "nameTooShort": "Nhập ít nhất {min} ký tự để tìm theo tên.",
       "requirements": "Cần kỹ năng",
       "requirementsHint": "Người được tìm phải đạt mọi kỹ năng dưới đây, ở mức tối thiểu đã chọn. Tìm trên toàn công ty, chỉ người đang làm việc.",
       "addRequirement": "Thêm kỹ năng cần tìm",
@@ -2700,8 +2703,8 @@
       "allDepartments": "Mọi phòng ban",
       "allTeams": "Mọi team",
       "confirmedOnly": "Chỉ tính mức đã xác nhận",
-      "startTitle": "Chọn kỹ năng cần tìm",
-      "start": "Ví dụ: Java từ mức 3 và Spring Boot. Kết quả gồm người đạt mọi kỹ năng đã chọn.",
+      "startTitle": "Tìm người theo tên hoặc kỹ năng",
+      "start": "Gõ tên để mở kỹ năng của một người, hoặc chọn kỹ năng (ví dụ Java từ mức 3) để tìm người đạt mọi kỹ năng đã chọn.",
       "resultCount": "{count, plural, =0 {Không có ai phù hợp} other {# người phù hợp}}",
       "emptyTitle": "Không có ai phù hợp",
       "empty": "Thử hạ mức tối thiểu, bỏ bớt kỹ năng hoặc bỏ \"chỉ tính mức đã xác nhận\".",
@@ -3177,7 +3180,13 @@
       "load": "Tải ở dự án",
       "loadHint": "Giờ mỗi tuần ở dự án này, trung bình 4 tuần tới; chấm màu là vùng tải chung của người đó trên mọi dự án",
       "perWeek": "{hours} giờ/tuần",
-      "loadHidden": "Bạn chỉ thấy tải của chính mình và người mình phụ trách."
+      "loadHidden": "Bạn chỉ thấy tải của chính mình và người mình phụ trách.",
+      "skills": "Kỹ năng",
+      "moreSkills": "+{count}",
+      "allSkillsOf": "Kỹ năng của {name}",
+      "skillConfirmed": "Mức {level}, đã xác nhận",
+      "skillSelfDeclared": "Mức {level}, tự khai (chưa xác nhận)",
+      "skillsLegend": "Số là mức 1–5. Viền nét đứt: mức tự khai, chưa được quản lý xác nhận."
     },
     "Form": {
       "createTitle": "Tạo dự án",
@@ -3374,7 +3383,6 @@
     "sprintDone": "xong {done}/{total}",
     "sprintCapacity": "Năng lực trong sprint (đã trừ ngày nghỉ và giờ việc ở dự án khác)",
     "leaveDays": "Nghỉ {days} ngày",
-    "capacityHint": "Mỗi ô là giờ việc rải vào tuần trên mọi dự án / giờ làm được sau khi trừ ngày nghỉ đã duyệt. Màu theo vùng: vàng là cần thỏa thuận (100–125%), đỏ là quá tải.",
     "person": "Người",
     "peopleCount": "{count} người",
     "members": "Thành viên",
@@ -3926,7 +3934,6 @@
   },
   "Allocations": {
     "propose": "Đề xuất phân bổ",
-    "proposeShortHint": "Trưởng phòng của từng người và PM cùng duyệt. Không còn nhập %: tải tính từ giờ của task.",
     "pendingTitle": "Đề xuất đang chờ duyệt ({count})",
     "openApproval": "Xem đơn",
     "proposeTitle": "Đề xuất phân bổ",
