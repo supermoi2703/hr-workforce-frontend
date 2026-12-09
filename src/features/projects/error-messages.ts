@@ -27,6 +27,7 @@ const ERROR_KEYS: Record<string, ProjectErrorKey> = {
   ALLOCATION_OVER_LIMIT: "allocationOverLimit",
   ALLOCATION_DATES_INVALID: "allocationDatesInvalid",
   ALLOCATION_REQUEST_PENDING: "allocationRequestPending",
+  ALLOCATION_ALREADY_MEMBER: "allocationAlreadyMember",
   ALLOCATION_EMPLOYEE_IS_PM: "allocationEmployeeIsPm",
   ALLOCATION_NO_LONGER_VALID: "allocationNoLongerValid",
   ALLOCATION_MEMBER_NOT_FOUND: "allocationMemberNotFound",
