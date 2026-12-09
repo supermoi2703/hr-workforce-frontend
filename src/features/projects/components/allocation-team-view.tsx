@@ -6,9 +6,11 @@ import { useTranslations } from "next-intl";
 import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
 import { Input } from "@/components/ui/input";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { isApiError } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useOrgTeams, useTeamLoad, useWorkErrorMessage } from "../work-hooks";
+import { teamsInScope } from "../allocation-rules";
 import { hoursText } from "../work-rules";
 import type { AllocationViewerReach, TeamLoadRow, TeamLoadWeek, WorkloadZone } from "../work-types";
 import { PersonAvatar } from "../timeline/timeline-parts";
@@ -54,23 +56,39 @@ export function AllocationTeamView({ reach, window, toolbar, onOpenPerson }: Pro
   const [text, setText] = useState("");
   const keyword = useDebouncedValue(text.trim());
   const teams = useOrgTeams(true);
+  // Bảng chưa lọc (cùng khoá cache với bảng mặc định) cho biết team nào có người mình xem được.
+  const scoped = reach !== "ALL";
+  const inScope = useTeamLoad({ from: window.from, to: window.to }, scoped);
+  const visibleTeams = teamsInScope(reach, teams.data ?? [], inScope);
   const needsFilter = reach === "ALL" && teamId === ALL_TEAMS && keyword.length < 2;
   const load = useTeamLoad(
     { teamId: teamId === ALL_TEAMS ? undefined : teamId, keyword: keyword || undefined, from: window.from, to: window.to },
     !needsFilter,
   );
 
+  // Phạm vi giới hạn nhưng quá 300 người (HR văn phòng lớn): backend từ chối bảng chưa lọc. Đây không phải lỗi, chỉ cần lọc.
+  const tooMany = isApiError(load.error) && load.error.code === "ALLOCATION_TEAM_TOO_MANY";
+
   const teamOptions = [
     { value: ALL_TEAMS, label: t("allTeams") },
-    ...(teams.data ?? []).map((team) => ({ value: team.id, label: `${team.name} · ${team.departmentName}` })),
+    ...visibleTeams.map((team) => ({ value: team.id, label: `${team.name} · ${team.departmentName}` })),
   ];
+  // Chỉ một team trong phạm vi thì ô lọc không có tác dụng.
+  const showTeamFilter = visibleTeams.length > (scoped ? 1 : 0);
 
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          {teams.isSuccess && teams.data.length > 0 && (
-            <SimpleSelect id="team-filter" value={teamId} onChange={setTeamId} options={teamOptions} className="w-64" />
+          {showTeamFilter && (
+            <SimpleSelect
+              id="team-filter"
+              value={teamId}
+              onChange={setTeamId}
+              options={teamOptions}
+              className="w-72"
+              contentClassName="w-auto max-w-[min(32rem,90vw)]"
+            />
           )}
           <label className="flex h-9 items-center gap-2 rounded-md border bg-card px-3 text-sm text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
             <SearchIcon className="size-4" aria-hidden />
@@ -99,6 +117,8 @@ export function AllocationTeamView({ reach, window, toolbar, onOpenPerson }: Pro
         {toolbar}
         {needsFilter ? (
           <EmptyState icon={<UsersRoundIcon />} title={t("filterFirstTitle")} description={t("filterFirst")} />
+        ) : tooMany ? (
+          <EmptyState icon={<UsersRoundIcon />} title={t("filterFirstTitle")} description={t("tooMany")} />
         ) : load.isPending ? (
           <LoadingState />
         ) : load.isError ? (

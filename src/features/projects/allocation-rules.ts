@@ -1,5 +1,5 @@
 import type { Project, ProjectMember } from "./types";
-import type { AllocationRequest, Candidate, LoadWeek } from "./work-types";
+import type { AllocationRequest, AllocationViewerReach, Candidate, LoadWeek, OrgTeam, TeamLoad } from "./work-types";
 
 // Luật thuần của màn phân bổ (3.4). Khớp backend: README module project mục 8. Ngày dạng "yyyy-MM-dd" so sánh được
 // bằng chuỗi. Từ workload bước 3 đề xuất không còn %: tải tính từ task (mục 7.2).
@@ -164,4 +164,18 @@ export function addDays(iso: string, days: number): string | null {
 /** Tuần chứa ngày `day`; null nếu ngoài các tuần đã có. */
 export function weekOn(weeks: LoadWeek[], day: string): LoadWeek | null {
   return weeks.find((week) => week.weekStart <= day && day <= (addDays(week.weekStart, 6) ?? week.weekStart)) ?? null;
+}
+
+/**
+ * Team đưa vào ô lọc của bảng "Cả nhóm". Xem cả công ty: mọi team. Phạm vi giới hạn (cấp trên, HR văn phòng): chỉ team có
+ * người trong bảng chưa lọc; còn đang tải thì chưa hiện gì. Bảng bị cắt (quá 100 người) hoặc lỗi (quá 300 người) thì không
+ * biết đủ team, nên giữ cả danh sách: lúc đó phải lọc team mới xem được.
+ */
+export function teamsInScope(reach: AllocationViewerReach, teams: OrgTeam[], unfiltered: { data?: TeamLoad; isPending: boolean }): OrgTeam[] {
+  if (reach === "ALL") return teams;
+  if (unfiltered.isPending) return [];
+  const load = unfiltered.data;
+  if (!load || load.total > load.people.length) return teams;
+  const ids = new Set(load.people.map((row) => row.teamId));
+  return teams.filter((team) => ids.has(team.id));
 }

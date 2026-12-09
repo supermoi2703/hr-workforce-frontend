@@ -8,6 +8,7 @@ import {
   pendingRequests,
   periodProblem,
   scheduleRange,
+  teamsInScope,
   weekBars,
   weekOn,
   selectableIds,
@@ -15,7 +16,7 @@ import {
   timelineSpan,
 } from "./allocation-rules";
 import type { ProjectMember } from "./types";
-import type { AllocationRequest, AllocationRequestStatus, Candidate, LoadWeek } from "./work-types";
+import type { AllocationRequest, AllocationRequestStatus, Candidate, LoadWeek, TeamLoad } from "./work-types";
 
 const TODAY = "2026-11-08";
 const open = { startDate: "2026-06-01", endDate: null };
@@ -219,5 +220,27 @@ describe("monthTicks", () => {
   it("skips the start day itself and handles empty ranges", () => {
     expect(monthTicks("2026-12-01", "2026-12-31")).toEqual([]);
     expect(monthTicks("2026-12-31", "2026-12-01")).toEqual([]);
+  });
+});
+
+describe("teamsInScope", () => {
+  const team = (id: string) => ({ id, code: id, name: `Team ${id}`, departmentName: "P" });
+  const teams = [team("be"), team("fe"), team("sales")];
+  const row = (teamId: string | null) => ({ teamId }) as TeamLoad["people"][number];
+  const load = (rows: (string | null)[], total = rows.length) =>
+    ({ data: { from: "", to: "", total, counts: { RED: 0, YELLOW: 0, GREEN: 0 }, people: rows.map(row) }, isPending: false }) as const;
+
+  it("company-wide viewers get every team", () => {
+    expect(teamsInScope("ALL", teams, { isPending: true })).toEqual(teams);
+  });
+
+  it("scoped viewers get only teams of people they can see", () => {
+    expect(teamsInScope("SCOPED", teams, load(["be", "be", null]))).toEqual([team("be")]);
+    expect(teamsInScope("SCOPED", teams, { isPending: true })).toEqual([]);
+  });
+
+  it("keeps every team when the unfiltered table is cut or refused", () => {
+    expect(teamsInScope("SCOPED", teams, load(["be"], 250))).toEqual(teams);
+    expect(teamsInScope("SCOPED", teams, { isPending: false })).toEqual(teams);
   });
 });

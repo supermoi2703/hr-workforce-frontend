@@ -531,7 +531,7 @@ export type TeamLoadWeek = {
   overtimeMinutes: number;
   fullLeave: boolean;
 };
-export type TeamLoadRow = { person: Person; teamName: string | null; zone: WorkloadZone; peakWeekStart: string | null; weeks: TeamLoadWeek[] };
+export type TeamLoadRow = { person: Person; teamId: string | null; teamName: string | null; zone: WorkloadZone; peakWeekStart: string | null; weeks: TeamLoadWeek[] };
 /** total: số người khớp lọc; people tối đa 100, nặng nhất trước. */
 export type TeamLoad = { from: string; to: string; total: number; counts: Record<WorkloadZone, number>; people: TeamLoadRow[] };
 export type TeamLoadFilter = { officeId?: string; departmentId?: string; teamId?: string; keyword?: string; from?: string; to?: string };
