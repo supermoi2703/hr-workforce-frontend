@@ -6,13 +6,13 @@ import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { todayIsoDate } from "@/lib/format";
 import { useMyOvertime } from "../hooks";
 import { isValidMonth } from "../rules";
 import { OvertimeFormDialog } from "./overtime-form-dialog";
 import { OvertimeList } from "./overtime-list";
 import { UsageSummary } from "./usage-summary";
+import { MonthPicker } from "@/components/shared/month-picker";
 
 /** "Làm thêm giờ của tôi": mức đã dùng so với trần, phiếu trong tháng (Đồng ý / Từ chối / Rút), khai báo làm thêm. */
 export function MyOvertimePage() {
@@ -28,13 +28,7 @@ export function MyOvertimePage() {
         description={t("description")}
         actions={
           <>
-            <Input
-              type="month"
-              className="w-40"
-              value={monthInput}
-              aria-label={t("month")}
-              onChange={(e) => setMonthInput(e.target.value)}
-            />
+            <MonthPicker className="w-44" value={monthInput} aria-label={t("month")} onChange={setMonthInput} />
             <Button onClick={() => setClaiming(true)}>
               <ClockPlusIcon /> {t("claim")}
             </Button>

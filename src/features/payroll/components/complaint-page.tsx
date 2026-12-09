@@ -23,6 +23,7 @@ import { useComplaints, usePayrollErrorMessage, usePeriods, useResolveComplaint 
 import { isValidMonth, latestPublished } from "../status";
 import type { ComplaintView, FeedbackStatus } from "../types";
 import { PayslipDrawer } from "./payslip-drawer";
+import { MonthPicker } from "@/components/shared/month-picker";
 
 const ALL = "ALL";
 
@@ -94,12 +95,11 @@ export function ComplaintPage({ initialMonth }: { initialMonth?: string }) {
         description={t("description")}
         actions={
           <>
-            <Input
-              type="month"
-              className="w-40"
+            <MonthPicker
+              className="w-44"
               value={monthInput}
               aria-label={t("period")}
-              onChange={(e) => changeFilter(() => setMonthInput(e.target.value))}
+              onChange={(value) => changeFilter(() => setMonthInput(value))}
             />
             <div className="w-40">
               <ChoiceSelect
@@ -263,7 +263,7 @@ function ResolveForm({ complaint, onDone }: { complaint: ComplaintView; onDone: 
           </div>
           <div className="space-y-1">
             <Label htmlFor="resolve-target">{t("targetMonth")}</Label>
-            <Input id="resolve-target" type="month" value={values.targetMonth} aria-invalid={!!errors.targetMonth} onChange={(e) => set("targetMonth", e.target.value)} />
+            <MonthPicker id="resolve-target" value={values.targetMonth} invalid={!!errors.targetMonth} onChange={(value) => set("targetMonth", value)} />
             {fieldError("targetMonth")}
           </div>
         </>

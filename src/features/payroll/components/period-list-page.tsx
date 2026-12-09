@@ -11,7 +11,6 @@ import { RequireAccess } from "@/components/shared/require-access";
 import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -19,6 +18,7 @@ import { formatCurrency, formatDate, formatDateTime, formatNumber, todayIsoDate 
 import { useOpenPeriod, usePayrollErrorMessage, usePeriods } from "../hooks";
 import { isValidMonth } from "../status";
 import { PeriodStatusBadge } from "./status-badge";
+import { MonthPicker } from "@/components/shared/month-picker";
 
 const MANAGE = { permissions: ["payroll:manage"] };
 
@@ -129,7 +129,7 @@ function OpenPeriodDialog({ onClose }: { onClose: () => void }) {
         </DialogHeader>
         <div className="space-y-1">
           <Label htmlFor="payroll-open-month">{t("month")}</Label>
-          <Input id="payroll-open-month" type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
+          <MonthPicker id="payroll-open-month" value={month} onChange={setMonth} />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={open.isPending}>

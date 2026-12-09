@@ -7,11 +7,11 @@ import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/states";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { formatDate } from "@/lib/format";
 import { useKpiError } from "../hooks";
 import { initialKpiMonth, MONTH_PATTERN } from "../rules";
 import type { PeriodStatus, ReviewStatus } from "../types";
+import { MonthPicker } from "@/components/shared/month-picker";
 
 export type KpiPageProps = { initialMonth: string };
 
@@ -42,8 +42,8 @@ export function KpiHeader({ screen, month, changeMonth, children }: {
   return (
     <PageHeader title={t(`screen.${screen}`)} actions={
       <>
-        <Input type="month" className="w-auto" min="2000-01" max="2200-12" aria-label={t("month")}
-          value={month} onChange={(event) => changeMonth(event.target.value)} />
+        <MonthPicker className="w-44" min="2000-01" max="2200-12" aria-label={t("month")}
+          value={month} onChange={changeMonth} />
         {children}
       </>
     } />

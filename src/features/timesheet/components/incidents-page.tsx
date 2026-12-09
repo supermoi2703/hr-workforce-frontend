@@ -8,7 +8,6 @@ import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
@@ -16,6 +15,7 @@ import { formatDateTime, todayIsoDate } from "@/lib/format";
 import { useAttendanceIncidents, useAttendanceOffices, useOwnAttendanceOffice } from "../hooks";
 import type { AttendanceIncident } from "../types";
 import { IncidentDialog } from "./incident-dialog";
+import { MonthPicker } from "@/components/shared/month-picker";
 
 export function IncidentsPage() {
   const t = useTranslations("Timesheet.incidents");
@@ -48,7 +48,7 @@ export function IncidentsPage() {
       <div className="flex flex-wrap items-end gap-4">
         <div className="space-y-2">
           <Label htmlFor="incidents-month">{t("month")}</Label>
-          <Input id="incidents-month" type="month" value={month} onChange={(event) => setMonth(event.target.value)} />
+          <MonthPicker id="incidents-month" className="w-44" value={month} onChange={setMonth} />
         </div>
         <div className="min-w-48 space-y-2">
           <Label htmlFor="incidents-office">{t("office")}</Label>

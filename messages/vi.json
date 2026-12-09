@@ -1,4 +1,11 @@
 {
+  "MonthPicker": {
+    "placeholder": "Chọn tháng",
+    "value": "Tháng {month}/{year}",
+    "monthShort": "Tháng {month}",
+    "previousYear": "Năm trước",
+    "nextYear": "Năm sau"
+  },
   "Metadata": {
     "title": "HRM Workforce",
     "description": "Hệ thống quản lý và điều phối nhân lực"

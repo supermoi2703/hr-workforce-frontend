@@ -1,4 +1,11 @@
 {
+  "MonthPicker": {
+    "placeholder": "Pick a month",
+    "value": "{month}/{year}",
+    "monthShort": "{month}",
+    "previousYear": "Previous year",
+    "nextYear": "Next year"
+  },
   "Metadata": {
     "title": "HRM Workforce",
     "description": "HR and workforce management system"

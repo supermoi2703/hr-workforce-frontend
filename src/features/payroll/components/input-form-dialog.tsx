@@ -23,6 +23,7 @@ import {
 } from "../inputs";
 import type { EmployeeOption, PayrollInput, PayrollInputCode } from "../types";
 import { EmployeeCombobox } from "./employee-combobox";
+import { MonthPicker } from "@/components/shared/month-picker";
 
 type InputFormDialogProps = {
   month: string;
@@ -150,12 +151,11 @@ export function InputFormDialog({ month, codes, input, onClose, onSaved }: Input
           {values.code === "ADJUST" && (
             <div className="space-y-1">
               <Label htmlFor="input-source">{t("sourceMonth")}</Label>
-              <Input
+              <MonthPicker
                 id="input-source"
-                type="month"
                 value={values.sourceMonth}
-                aria-invalid={!!errors.sourceMonth}
-                onChange={(e) => set("sourceMonth", e.target.value)}
+                invalid={!!errors.sourceMonth}
+                onChange={(value) => set("sourceMonth", value)}
               />
               {fieldError("sourceMonth")}
             </div>
