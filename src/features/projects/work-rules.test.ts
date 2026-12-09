@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  cycleDisplay,
+  estimateDirection,
   groupSkillOptions,
   categoryCounts,
   filterCategories,
@@ -499,5 +501,20 @@ describe("bộ lọc trên Bảng", () => {
     const filters = { ...empty, due: ["noDue"] } as const;
     expect(matchesBoardFilters({ ...card, status: "DONE", dueDate: null }, filters, today)).toBe(true);
     expect(matchesBoardFilters({ ...card, status: "DONE" }, filters, today)).toBe(false);
+  });
+});
+
+describe("chỉ số giao việc", () => {
+  it("shows cycle time in calendar days from one day up", () => {
+    expect(cycleDisplay(235.4)).toEqual({ unit: "days", value: 9.8 });
+    expect(cycleDisplay(24)).toEqual({ unit: "days", value: 1 });
+    expect(cycleDisplay(7.25)).toEqual({ unit: "hours", value: 7.3 });
+  });
+
+  it("reads the estimate error as more, less or about the same as estimated", () => {
+    expect(estimateDirection(9.09)).toBe("over");
+    expect(estimateDirection(-0.2)).toBe("under");
+    expect(estimateDirection(0.04)).toBe("match");
+    expect(estimateDirection(-0.049)).toBe("match");
   });
 });

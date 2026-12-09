@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { CalendarRangeIcon, FlagIcon, InboxIcon, PlayIcon, PlusIcon, RepeatIcon } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { CalendarRangeIcon, ChevronDownIcon, FlagIcon, InboxIcon, PlayIcon, PlusIcon, RepeatIcon, SearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ListSkeleton } from "@/components/shared/skeletons";
@@ -15,21 +15,29 @@ import { formatDate, todayIsoDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { closeSprint, createSprint, moveTaskToSprint, startSprint } from "../work-api";
 import { useBoard, useWorkErrorMessage, useWorkMutation, useSprintCapacity, useSprints } from "../work-hooks";
-import { formatMinutes, percent } from "../work-rules";
+import { formatMinutes, matchesCardSearch, percent } from "../work-rules";
 import type { Project } from "../types";
 import type { Sprint, TaskCard } from "../work-types";
 import { PersonChip, PriorityIcon, TaskStatusBadge, TypeIcon } from "./badges";
 import { SimpleSelect } from "./simple-select";
 
 const BACKLOG = "BACKLOG";
+/** Số việc hiện sẵn trong mỗi khối; còn lại sau nút "Xem thêm". */
+const VISIBLE_ROWS = 10;
 
-/** S6: sprint và backlog. Điểm khác Jira là thanh năng lực lấy từ lịch và đơn nghỉ đã duyệt. */
+/**
+ * S6: sprint và backlog. Điểm khác Jira là thanh năng lực lấy từ lịch và đơn nghỉ đã duyệt. Mỗi sprint và backlog thu / mở
+ * được (sprint đang chạy mở sẵn, sprint chưa chạy thu lại), mỗi khối hiện 10 việc đầu; backlog có ô tìm theo mã / tên.
+ */
 export function SprintTab({ project, onOpenTask }: { project: Project; onOpenTask: (key: string) => void }) {
   const t = useTranslations("ProjectWork");
   const errorMessage = useWorkErrorMessage();
   const sprints = useSprints(project.id, true);
   const board = useBoard(project.id, {});
   const [creating, setCreating] = useState(false);
+  // Khối người dùng đã tự thu / mở; chưa đụng thì theo mặc định (sprint đang chạy và backlog mở, sprint chưa chạy thu).
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const [backlogText, setBacklogText] = useState("");
   const fail = { onError: (error: unknown) => toast.error(errorMessage(error)) };
   const start = useWorkMutation(startSprint);
   const close = useWorkMutation(closeSprint);
@@ -43,7 +51,10 @@ export function SprintTab({ project, onOpenTask }: { project: Project; onOpenTas
   const open = sprints.data.filter((sprint) => sprint.status !== "CLOSED");
   const options = [{ value: BACKLOG, label: t("backlog") }, ...open.map((sprint) => ({ value: sprint.id, label: sprint.name }))];
   const openTasks = board.data.filter((task) => task.status !== "DONE");
-  const backlog = openTasks.filter((task) => !task.sprintId);
+  const backlogAll = openTasks.filter((task) => !task.sprintId);
+  const backlog = backlogAll.filter((task) => matchesCardSearch(task, backlogText));
+  const isOpen = (key: string, byDefault: boolean) => toggled[key] ?? byDefault;
+  const toggle = (key: string, byDefault: boolean) => setToggled((current) => ({ ...current, [key]: !(current[key] ?? byDefault) }));
   const row = (task: TaskCard) => (
     <li key={task.id} className="-mx-2 flex flex-wrap items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted/50">
       <TypeIcon type={task.type} />
@@ -82,12 +93,15 @@ export function SprintTab({ project, onOpenTask }: { project: Project; onOpenTas
         const tasks = openTasks.filter((task) => task.sprintId === sprint.id);
         const done = percent(sprint.doneCount, sprint.taskCount);
         const daysLeft = daysBetween(today, sprint.endDate);
+        const expanded = isOpen(sprint.id, sprint.status === "ACTIVE");
         return (
           <Card key={sprint.id} className={cn("border-l-4", sprint.status === "ACTIVE" ? "border-l-primary" : "border-l-muted-foreground/30")}>
             <CardHeader>
               <CardTitle className="flex flex-wrap items-center gap-2">
+                <CollapseButton expanded={expanded} onClick={() => toggle(sprint.id, sprint.status === "ACTIVE")} />
                 <RepeatIcon className={cn("size-4", sprint.status === "ACTIVE" ? "text-primary" : "text-muted-foreground")} aria-hidden />
                 {sprint.name}
+                <CountChip count={tasks.length} />
                 <span
                   className={cn(
                     "inline-flex h-5 items-center rounded-full px-2 text-xs font-medium",
@@ -123,6 +137,7 @@ export function SprintTab({ project, onOpenTask }: { project: Project; onOpenTas
                 </CardAction>
               )}
             </CardHeader>
+            {expanded && (
             <CardContent className={cn("grid gap-5", project.can.viewAllocation && "lg:grid-cols-[minmax(0,1fr)_20rem]")}>
               <div className="grid content-start gap-3">
                 <div className="grid gap-1.5">
@@ -137,31 +152,79 @@ export function SprintTab({ project, onOpenTask }: { project: Project; onOpenTas
                 {tasks.length === 0 ? (
                   <p className="rounded-lg border border-dashed px-3 py-4 text-center text-sm text-muted-foreground">{t("sprintEmpty")}</p>
                 ) : (
-                  <ul className="divide-y">{tasks.map(row)}</ul>
+                  <TaskRows tasks={tasks} row={row} />
                 )}
               </div>
               {project.can.viewAllocation && <SprintCapacityBars sprint={sprint} />}
             </CardContent>
+            )}
           </Card>
         );
       })}
       <Card className="border border-dashed bg-muted/20 ring-0">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
+            <CollapseButton expanded={isOpen(BACKLOG, true)} onClick={() => toggle(BACKLOG, true)} />
             <InboxIcon className="size-4 text-muted-foreground" aria-hidden />
             {t("backlog")}
-            <span className="rounded-full bg-muted px-2 text-xs font-semibold text-muted-foreground tabular-nums">{backlog.length}</span>
+            <CountChip count={backlogAll.length} />
           </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {backlog.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("backlogEmpty")}</p>
-          ) : (
-            <ul className="divide-y">{backlog.map(row)}</ul>
+          {isOpen(BACKLOG, true) && backlogAll.length > VISIBLE_ROWS && (
+            <CardAction>
+              <label className="flex h-8 items-center gap-2 rounded-md border bg-card px-2.5 text-sm text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
+                <SearchIcon className="size-4" aria-hidden />
+                <span className="sr-only">{t("searchTask")}</span>
+                <Input
+                  value={backlogText}
+                  onChange={(event) => setBacklogText(event.target.value)}
+                  placeholder={t("searchTask")}
+                  className="h-7 w-44 border-0 bg-transparent p-0 shadow-none focus-visible:ring-0"
+                />
+              </label>
+            </CardAction>
           )}
-        </CardContent>
+        </CardHeader>
+        {isOpen(BACKLOG, true) && (
+          <CardContent>
+            {backlog.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{backlogText.trim() ? t("noTasks") : t("backlogEmpty")}</p>
+            ) : (
+              <TaskRows key={backlogText} tasks={backlog} row={row} />
+            )}
+          </CardContent>
+        )}
       </Card>
       {creating && <SprintDialog project={project} onClose={() => setCreating(false)} />}
+    </div>
+  );
+}
+
+function CollapseButton({ expanded, onClick }: { expanded: boolean; onClick: () => void }) {
+  const t = useTranslations("ProjectWork");
+  return (
+    <Button variant="ghost" size="icon-sm" aria-expanded={expanded} aria-label={t(expanded ? "collapseSection" : "expandSection")} onClick={onClick}>
+      <ChevronDownIcon className={cn("transition-transform", !expanded && "-rotate-90")} />
+    </Button>
+  );
+}
+
+function CountChip({ count }: { count: number }) {
+  return <span className="rounded-full bg-muted px-2 text-xs font-semibold text-muted-foreground tabular-nums">{count}</span>;
+}
+
+/** 10 việc đầu, phần còn lại sau nút "Xem thêm N việc". */
+function TaskRows({ tasks, row }: { tasks: TaskCard[]; row: (task: TaskCard) => ReactNode }) {
+  const t = useTranslations("ProjectWork");
+  const [all, setAll] = useState(false);
+  const hidden = tasks.length - VISIBLE_ROWS;
+  return (
+    <div className="grid gap-1">
+      <ul className="divide-y">{(all ? tasks : tasks.slice(0, VISIBLE_ROWS)).map(row)}</ul>
+      {hidden > 0 && (
+        <Button variant="ghost" size="sm" className="justify-self-start text-primary" onClick={() => setAll(!all)}>
+          {all ? t("showLess") : t("showMoreTasks", { count: hidden })}
+        </Button>
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AlarmClockIcon, BanIcon, ChevronRightIcon, ListChecksIcon, SearchIcon, UsersRoundIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { DataTablePagination } from "@/components/shared/data-table/data-table-pagination";
 import { TableSkeleton } from "@/components/shared/skeletons";
 import { EmptyState, ErrorState } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,9 @@ import { PersonChip, PriorityIcon, TypeIcon } from "./badges";
 import { SimpleSelect } from "./simple-select";
 import { StatusSelect } from "./status-select";
 
-const PAGE = { page: 0, size: 100 };
+/** Dự án lớn (vài trăm việc) chia trang; đổi bộ lọc thì về trang 1. */
+const FIRST_PAGE = { pageIndex: 0, pageSize: 50 };
+const PAGE_SIZES = [20, 50, 100];
 const ALL = "ALL";
 
 /** Số ngày trễ so với hôm nay (hạn dạng yyyy-MM-dd). */
@@ -41,10 +44,17 @@ export function TasksTab({ project, onOpenTask }: { project: Project; onOpenTask
   const [status, setStatus] = useState(ALL);
   const [assignee, setAssignee] = useState(ALL);
   const [q, setQ] = useState("");
+  const [pagination, setPagination] = useState(FIRST_PAGE);
   // Ô tìm gọi API: chỉ gọi khi ngừng gõ, không gọi mỗi phím.
   const keyword = useDebouncedValue(q.trim());
+  // Về trang 1 khi đổi lọc (kể cả từ khoá sau debounce): trang cũ có thể vượt số trang mới.
+  const [filterKey, setFilterKey] = useState(`${status}|${assignee}|${keyword}`);
+  if (filterKey !== `${status}|${assignee}|${keyword}`) {
+    setFilterKey(`${status}|${assignee}|${keyword}`);
+    setPagination((current) => ({ ...current, pageIndex: 0 }));
+  }
   const members = useProjectMembers(project.id);
-  const tasks = useTasks(project.id, PAGE, {
+  const tasks = useTasks(project.id, { page: pagination.pageIndex, size: pagination.pageSize }, {
     status: status === ALL ? undefined : (status as TaskStatus),
     assigneeId: assignee === ALL ? undefined : assignee,
     q: keyword || undefined,
@@ -204,6 +214,9 @@ export function TasksTab({ project, onOpenTask }: { project: Project; onOpenTask
             </TableBody>
           </Table>
         </div>
+      )}
+      {tasks.data && tasks.data.totalElements > PAGE_SIZES[0] && (
+        <DataTablePagination page={tasks.data} pagination={pagination} onPaginationChange={setPagination} pageSizeOptions={PAGE_SIZES} />
       )}
     </div>
   );
