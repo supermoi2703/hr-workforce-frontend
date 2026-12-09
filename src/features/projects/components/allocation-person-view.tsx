@@ -3,13 +3,13 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarRangeIcon, CalendarX2Icon, ClockIcon, FolderKanbanIcon, GaugeIcon, LockIcon } from "lucide-react";
+import { CalendarX2Icon, ClockIcon, FolderKanbanIcon, GaugeIcon, LockIcon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { HeroBanner, HeroBannerBadge } from "@/components/shared/hero-banner";
 import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { timelineSpan } from "../allocation-rules";
 import { hoursText } from "../work-rules";
-import type { PersonAllocations, PersonProjectTasks } from "../work-types";
+import type { PersonAllocations, PersonProjectTasks, WorkloadZone } from "../work-types";
 import {
   LoadHistogram,
   SummaryBar,
@@ -21,6 +21,13 @@ import {
 import { dayCells, weekCells } from "../timeline/load-cells";
 import type { TimelineWindow, Zoom } from "../timeline/timeline-scale";
 
+const ZONE_CLASS: Record<WorkloadZone, string> = {
+  RED: "bg-destructive/12 text-destructive",
+  YELLOW: "bg-warning/12 text-warning",
+  GREEN: "bg-success/12 text-success",
+};
+const ZONE_DOT: Record<WorkloadZone, string> = { RED: "bg-destructive", YELLOW: "bg-warning", GREEN: "bg-success" };
+
 type Props = {
   schedule: PersonAllocations;
   isMine: boolean;
@@ -30,7 +37,7 @@ type Props = {
   toolbar: ReactNode;
 };
 
-/** Chế độ "Một người" của /allocations: băng tóm tắt, biểu đồ tải, việc theo dự án, đơn đang chờ vào dự án. */
+/** Chế độ "Một người" của /allocations: một dòng tóm tắt, biểu đồ tải, việc theo dự án, đơn đang chờ vào dự án. */
 export function AllocationPersonView({ schedule, isMine, window, zoom, today, toolbar }: Props) {
   const t = useTranslations("Allocations.Schedule");
   const tZone = useTranslations("Timeline.zone");
@@ -48,31 +55,33 @@ export function AllocationPersonView({ schedule, isMine, window, zoom, today, to
 
   return (
     <div className="grid gap-4">
-      <HeroBanner
-        tone="project"
-        icon={CalendarRangeIcon}
-        className="rounded-xl"
-        title={isMine ? t("myScheduleTitle") : t("scheduleOf", { name: schedule.employee.fullName })}
-        badges={
-          <>
-            {schedule.employee.employeeCode && <HeroBannerBadge>{schedule.employee.employeeCode}</HeroBannerBadge>}
-            <HeroBannerBadge>{tZone(load.zone)}</HeroBannerBadge>
-          </>
-        }
-        description={t("period", { from: formatDate(schedule.from), to: formatDate(schedule.to) })}
-        value={peak?.percent != null ? `${peak.percent}%` : "—"}
-        valueLabel={peak ? t("peakWeekOf", { week: formatDate(peak.weekStart) }) : t("noLoad")}
-        stats={[
-          ...(peak
-            ? [{ key: "peak", icon: GaugeIcon, label: t("peakHours", { load: hoursText(peak.loadMinutes), capacity: hoursText(peak.capacityMinutes) }) }]
-            : []),
-          ...(overtime > 0 ? [{ key: "ot", icon: ClockIcon, label: t("overtimeTotal", { hours: hoursText(overtime) }) }] : []),
-          ...(load.unscheduledMinutes > 0
-            ? [{ key: "unscheduled", icon: CalendarX2Icon, label: t("unscheduled", { hours: hoursText(load.unscheduledMinutes) }) }]
-            : []),
-          { key: "projects", icon: FolderKanbanIcon, label: t("projectCount", { count: projects.length }) },
-        ]}
-      />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 className="font-heading text-base font-semibold">
+          {isMine ? t("myScheduleTitle") : t("scheduleOf", { name: schedule.employee.fullName })}
+        </h2>
+        {schedule.employee.employeeCode && <span className="font-mono text-xs text-muted-foreground">{schedule.employee.employeeCode}</span>}
+        <ul className="flex flex-wrap items-center gap-2 text-xs" aria-label={t("summaryLabel")}>
+          <li className={cn("flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold", ZONE_CLASS[load.zone])}>
+            <span className={cn("size-1.5 rounded-full", ZONE_DOT[load.zone])} aria-hidden />
+            {tZone(load.zone)}
+          </li>
+          <SummaryChip icon={GaugeIcon}>
+            {peak
+              ? t("peakSummary", {
+                  percent: peak.percent ?? 0,
+                  week: formatDate(peak.weekStart),
+                  load: hoursText(peak.loadMinutes),
+                  capacity: hoursText(peak.capacityMinutes),
+                })
+              : t("noLoad")}
+          </SummaryChip>
+          {overtime > 0 && <SummaryChip icon={ClockIcon}>{t("overtimeTotal", { hours: hoursText(overtime) })}</SummaryChip>}
+          {load.unscheduledMinutes > 0 && (
+            <SummaryChip icon={CalendarX2Icon}>{t("unscheduled", { hours: hoursText(load.unscheduledMinutes) })}</SummaryChip>
+          )}
+          <SummaryChip icon={FolderKanbanIcon}>{t("projectCount", { count: projects.length })}</SummaryChip>
+        </ul>
+      </div>
 
       <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
         {toolbar}
@@ -243,4 +252,13 @@ function ProjectGroup({
 
 function isEmpty(project: PersonProjectTasks): boolean {
   return project.canViewTasks ? project.tasks.length === 0 : project.hiddenTaskCount === 0;
+}
+
+function SummaryChip({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <li className="flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
+      <Icon className="size-3.5" aria-hidden />
+      {children}
+    </li>
+  );
 }

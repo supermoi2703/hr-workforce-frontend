@@ -84,22 +84,44 @@ export function AllocationSchedulePage() {
         description={t("description")}
         actions={
           canSeeOthers ? (
-            <div role="group" aria-label={t("modeLabel")} className="flex rounded-lg bg-muted p-0.5">
-              {(["person", "team"] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={mode === value}
-                  onClick={() => update({ mode: value === "person" ? null : value })}
-                  className={cn(
-                    "rounded-md px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    mode === value && "bg-card text-primary shadow-sm",
+            <>
+              {mode === "person" && (
+                <>
+                  <Label htmlFor="schedule-person" className="sr-only">
+                    {t("person")}
+                  </Label>
+                  <div className="w-64">
+                    <AllocationPersonPicker
+                      id="schedule-person"
+                      reach={reach as Exclude<AllocationViewerReach, "SELF">}
+                      value={viewed}
+                      onChange={(person) => update({ employeeId: person.id === me ? null : person.id })}
+                    />
+                  </div>
+                  {me && target !== me && (
+                    <Button variant="outline" onClick={() => update({ employeeId: null })}>
+                      {t("mine")}
+                    </Button>
                   )}
-                >
-                  {t(`mode.${value}`)}
-                </button>
-              ))}
-            </div>
+                </>
+              )}
+              <div role="group" aria-label={t("modeLabel")} className="flex rounded-lg bg-muted p-0.5">
+                {(["person", "team"] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={mode === value}
+                    onClick={() => update({ mode: value === "person" ? null : value })}
+                    className={cn(
+                      "rounded-md px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                      mode === value && "bg-card text-primary shadow-sm",
+                    )}
+                  >
+                    {t(`mode.${value}`)}
+                  </button>
+                ))}
+              </div>
+            </>
           ) : undefined
         }
       />
@@ -113,25 +135,6 @@ export function AllocationSchedulePage() {
         />
       ) : (
         <>
-          {canSeeOthers && (
-            <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 md:flex-row md:items-end">
-              <div className="grid gap-1.5 md:w-80">
-                <Label htmlFor="schedule-person">{t("person")}</Label>
-                <AllocationPersonPicker
-                  id="schedule-person"
-                  reach={reach as Exclude<AllocationViewerReach, "SELF">}
-                  value={viewed}
-                  onChange={(person) => update({ employeeId: person.id === me ? null : person.id })}
-                />
-              </div>
-              {me && target !== me && (
-                <Button variant="outline" className="md:ml-auto" onClick={() => update({ employeeId: null })}>
-                  {t("mine")}
-                </Button>
-              )}
-            </div>
-          )}
-
           {!target ? (
             <EmptyState className="border border-dashed" icon={<UserRoundSearchIcon />} title={t("pickTitle")} description={t("pickDescription")} />
           ) : schedule.isPending ? (
