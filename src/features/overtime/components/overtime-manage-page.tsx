@@ -8,13 +8,13 @@ import { createDataTableColumns, DataTable, useDataTableState } from "@/componen
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/states";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { formatDate, todayIsoDate } from "@/lib/format";
 import { useDuration, useOffices, useOvertimeList } from "../hooks";
 import { isSettled, isValidMonth } from "../rules";
 import { OVERTIME_STATUSES, type OvertimeRequest, type OvertimeStatus } from "../types";
 import { OvertimeKindBadge, OvertimeStatusBadge } from "./overtime-badges";
 import { useWindowLabel } from "./overtime-list";
+import { MonthPicker } from "@/components/shared/month-picker";
 
 /** Báo cáo làm thêm giờ cho HR (overtime:read): lọc theo tháng, văn phòng, trạng thái; phân trang phía server. */
 export function OvertimeManagePage() {
@@ -42,12 +42,11 @@ export function OvertimeManagePage() {
         description={t("description")}
         actions={
           <>
-            <Input
-              type="month"
-              className="w-40"
+            <MonthPicker
+              className="w-44"
               value={monthInput}
               aria-label={t("month")}
-              onChange={(e) => changeFilter(() => setMonthInput(e.target.value))}
+              onChange={(value) => changeFilter(() => setMonthInput(value))}
             />
             <div className="w-48">
               <ChoiceSelect
