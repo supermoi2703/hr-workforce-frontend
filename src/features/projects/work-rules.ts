@@ -384,3 +384,17 @@ export function toCategoryInput(values: {
       .map((skill) => ({ skillId: skill.skillId, minLevel: skill.minLevel ?? 1 })),
   };
 }
+
+/**
+ * Thời gian hoàn thành TB (giờ đồng hồ, tính cả đêm và ngày nghỉ, từ lúc bắt đầu làm tới lúc xong). Từ 24 giờ hiện theo
+ * ngày lịch để khỏi đọc nhầm thành giờ làm việc.
+ */
+export function cycleDisplay(hours: number): { unit: "hours" | "days"; value: number } {
+  return hours >= 24 ? { unit: "days", value: Math.round((hours / 24) * 10) / 10 } : { unit: "hours", value: Math.round(hours * 10) / 10 };
+}
+
+/** Sai số ước lượng = (giờ log − ước lượng) ÷ ước lượng. Lệch dưới 5% coi như khớp. */
+export function estimateDirection(rate: number): "over" | "under" | "match" {
+  if (Math.abs(rate) < 0.05) return "match";
+  return rate > 0 ? "over" : "under";
+}

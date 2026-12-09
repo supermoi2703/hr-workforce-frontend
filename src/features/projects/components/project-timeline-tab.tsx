@@ -24,6 +24,10 @@ import {
   ZoneChip,
 } from "../timeline/timeline-parts";
 import { parseZoom, shiftedFrom, timelineWindow, type TimelineWindow, type Zoom } from "../timeline/timeline-scale";
+import { SimpleSelect } from "./simple-select";
+
+/** Giá trị "Mọi người" của ô lọc người (không có trên URL). */
+const EVERYONE = "all";
 
 type Props = {
   project: Project;
@@ -73,6 +77,18 @@ export function ProjectTimelineTab({ project, onOpenTask, onShowList }: Props) {
           onShift={(direction) => update({ from: shiftedFrom(window.from, zoom, direction) })}
           onToday={() => update({ from: null })}
         >
+          {timeline.data && timeline.data.people.length > 1 && (
+            <SimpleSelect
+              size="sm"
+              className="w-48"
+              value={person ?? EVERYONE}
+              onChange={(value) => update({ person: value === EVERYONE ? null : value })}
+              options={[
+                { value: EVERYONE, label: t("everyone") },
+                ...timeline.data.people.map((p) => ({ value: p.person.id, label: p.person.fullName })),
+              ]}
+            />
+          )}
           <label className="flex items-center gap-2 text-sm text-muted-foreground">
             <Checkbox checked={showDone} onCheckedChange={(checked) => setShowDone(checked === true)} />
             {t("showDone")}
@@ -84,7 +100,8 @@ export function ProjectTimelineTab({ project, onOpenTask, onShowList }: Props) {
           <ErrorState error={timeline.error} title={errorMessage(timeline.error)} onRetry={() => timeline.refetch()} className="m-4" />
         ) : (
           <>
-            {person && (
+            {/* Người trên URL không còn trong dự án (link cũ): ô chọn không có tên, báo và cho bỏ lọc. */}
+            {person && !timeline.data.people.some((p) => p.person.id === person) && (
               <PersonFilter
                 name={timeline.data.people.find((p) => p.person.id === person)?.person.fullName ?? null}
                 onClear={() => update({ person: null })}

@@ -38,7 +38,7 @@ import { useProjectMembers } from "../hooks";
 import { progressPercent } from "../rules";
 import type { Project } from "../types";
 import { useMetrics, useOverview, useRisks } from "../work-hooks";
-import { formatMinutes, percent } from "../work-rules";
+import { cycleDisplay, estimateDirection, formatMinutes, percent } from "../work-rules";
 import { BOARD_STATUSES, type Metrics, type Overview, type Risk, type TaskEvent, type TaskEventKind, type WorkloadZone } from "../work-types";
 import { PersonChip, TASK_STATUS_TONE } from "./badges";
 import { OverviewSkeleton } from "./project-skeletons";
@@ -394,28 +394,41 @@ function WorkloadCard({ project, overview: o, onNavigate }: { project: Project; 
   );
 }
 
+/**
+ * Chỉ số 12 tuần (ProjectInsightService.metrics). Cách đọc từng số nằm ở chú thích khi rê chuột, vì số dễ hiểu nhầm: thời gian
+ * hoàn thành là giờ đồng hồ (cả đêm, ngày nghỉ) nên hiện theo ngày; sai số ước lượng có dấu (âm = làm ít hơn ước lượng).
+ */
 function MetricsCard({ metrics }: { metrics: Metrics }) {
   const t = useTranslations("ProjectWork");
-  const tiles: { key: string; label: string; value: string; icon: LucideIcon }[] = [
+  const format = useFormatter();
+  const number = (value: number) => format.number(value, { maximumFractionDigits: 1 });
+  const cycle = metrics.avgCycleHours == null ? null : cycleDisplay(metrics.avgCycleHours);
+  const estimate = metrics.estimateErrorRate;
+  const estimatePercent = estimate == null ? 0 : Math.round(Math.abs(estimate) * 100);
+  const direction = estimate == null ? null : estimateDirection(estimate);
+  const tiles: { key: string; label: string; value: string; hint: string; icon: LucideIcon }[] = [
     {
       key: "cycle",
       label: t("metricCycle"),
-      value: metrics.avgCycleHours == null ? "—" : t("hoursValue", { value: metrics.avgCycleHours.toFixed(1) }),
+      value: cycle == null ? "—" : t(cycle.unit === "days" ? "daysValue" : "hoursValue", { value: number(cycle.value) }),
+      hint: t("metricCycleHint"),
       icon: TimerIcon,
     },
     {
       key: "onTime",
       label: t("metricOnTime"),
       value: metrics.onTimeRate == null ? "—" : `${Math.round(metrics.onTimeRate * 100)}%`,
+      hint: t("metricOnTimeHint"),
       icon: TargetIcon,
     },
     {
       key: "estimate",
       label: t("metricEstimate"),
-      value: metrics.estimateErrorRate == null ? "—" : `${Math.round(metrics.estimateErrorRate * 100)}%`,
+      value: direction == null ? "—" : direction === "match" ? "≈ 0%" : `${direction === "over" ? "+" : "−"}${estimatePercent}%`,
+      hint: direction == null ? t("metricEstimateHint") : t(`metricEstimateDir.${direction}`),
       icon: RulerIcon,
     },
-    { key: "reassign", label: t("metricReassign"), value: String(metrics.reassignCount), icon: ShuffleIcon },
+    { key: "reassign", label: t("metricReassign"), value: String(metrics.reassignCount), hint: t("metricReassignHint"), icon: ShuffleIcon },
   ];
   const data = metrics.throughput.map((week) => ({ label: formatDate(week.weekStart).slice(0, 5), completed: week.completed }));
   const config = { completed: { label: t("metricThroughput"), color: "var(--chart-1)" } } satisfies ChartConfig;
@@ -427,8 +440,8 @@ function MetricsCard({ metrics }: { metrics: Metrics }) {
       </CardHeader>
       <CardContent className="grid gap-5 md:grid-cols-2">
         <dl className="grid grid-cols-2 gap-3">
-          {tiles.map(({ key, label, value, icon }) => (
-            <div key={key} className="flex items-start gap-2.5 rounded-lg border p-3">
+          {tiles.map(({ key, label, value, hint, icon }) => (
+            <div key={key} className="flex items-start gap-2.5 rounded-lg border p-3" title={hint}>
               <IconTile icon={icon} tone="project" className="size-8" />
               <div className="min-w-0">
                 <dt className="text-xs text-muted-foreground">{label}</dt>
