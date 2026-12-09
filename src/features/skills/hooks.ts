@@ -22,6 +22,7 @@ import {
   criteriaFromStorage,
   criteriaToStorage,
   hasCriteria,
+  isSearchable,
   stateFromSearchParams,
   stateToSearchParams,
   type SkillPageState,
@@ -106,7 +107,7 @@ export function useSkillSearch(criteria: SkillSearchCriteria, params: PageParams
   return useQuery({
     queryKey: skillKeys.search(criteria, params),
     queryFn: () => searchBySkills(criteria, params),
-    enabled: criteria.requirements.length > 0,
+    enabled: isSearchable(criteria),
     placeholderData: keepPreviousData,
   });
 }

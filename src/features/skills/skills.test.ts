@@ -19,6 +19,7 @@ import {
   criteriaFromStorage,
   criteriaToStorage,
   hasCriteria,
+  isSearchable,
   mySkillView,
   filterMySkills,
   undeclaredMatches,
@@ -188,6 +189,17 @@ describe("saved search criteria", () => {
   it("knows when there is something to search for", () => {
     expect(hasCriteria({ requirements: [], confirmedOnly: false })).toBe(false);
     expect(hasCriteria({ requirements: [], confirmedOnly: false, officeId: "o1" })).toBe(true);
+    expect(hasCriteria({ requirements: [], confirmedOnly: false, keyword: "An" })).toBe(true);
+  });
+
+  it("searches by name alone once the keyword has two characters", () => {
+    expect(isSearchable({ requirements: [], confirmedOnly: false })).toBe(false);
+    expect(isSearchable({ requirements: [], confirmedOnly: false, keyword: " a " })).toBe(false);
+    expect(isSearchable({ requirements: [], confirmedOnly: false, keyword: "An" })).toBe(true);
+    expect(isSearchable({ requirements: [{ code: "JAVA", minLevel: 1 }], confirmedOnly: false })).toBe(true);
+    const state = stateFromSearchParams(new URLSearchParams("tab=search&q=%20Dung%20&require=JAVA"), ALL_TABS);
+    expect(state.criteria.keyword).toBe("Dung");
+    expect(stateToSearchParams(state).toString()).toBe("tab=search&q=Dung&require=JAVA%3A1");
   });
 });
 

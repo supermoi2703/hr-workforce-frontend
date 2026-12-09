@@ -40,7 +40,7 @@ export function availableTabs(hasPermission: (permission: string) => boolean, ca
   return hasProfile || others.length === 0 ? tabs : others;
 }
 
-// ===== Trạng thái trang trên URL: ?tab=search&require=JAVA:3&require=SPRING_BOOT&office=...&confirmed=1
+// ===== Trạng thái trang trên URL: ?tab=search&q=an&require=JAVA:3&require=SPRING_BOOT&office=...&confirmed=1
 
 export type SkillPageState = { tab: SkillTab; criteria: SkillSearchCriteria };
 
@@ -55,6 +55,7 @@ export function stateFromSearchParams(params: URLSearchParams, allowed: SkillTab
     tab,
     criteria: {
       requirements: dedupeRequirements(requirements).slice(0, MAX_REQUIREMENTS),
+      keyword: params.get("q")?.trim() || undefined,
       officeId: params.get("office") || undefined,
       departmentId: params.get("department") || undefined,
       teamId: params.get("team") || undefined,
@@ -68,6 +69,7 @@ export function stateToSearchParams(state: SkillPageState): URLSearchParams {
   if (state.tab !== "mine") params.set("tab", state.tab);
   if (state.tab === "search") {
     const { criteria } = state;
+    if (criteria.keyword) params.set("q", criteria.keyword);
     criteria.requirements.forEach((r) => params.append("require", requirementToParam(r)));
     if (criteria.officeId) params.set("office", criteria.officeId);
     if (criteria.departmentId) params.set("department", criteria.departmentId);
@@ -77,10 +79,19 @@ export function stateToSearchParams(state: SkillPageState): URLSearchParams {
   return params;
 }
 
-/** Có điều kiện nào chưa (kỹ năng hoặc bộ lọc). */
+/** Số ký tự tối thiểu của từ khóa tên / mã (backend báo lỗi nếu ngắn hơn). */
+export const MIN_KEYWORD = 2;
+
+/** Đủ điều kiện để gọi tìm: có kỹ năng, hoặc có từ khóa đủ dài. */
+export function isSearchable(criteria: SkillSearchCriteria): boolean {
+  return criteria.requirements.length > 0 || (criteria.keyword?.trim().length ?? 0) >= MIN_KEYWORD;
+}
+
+/** Có điều kiện nào chưa (kỹ năng, tên hoặc bộ lọc). */
 export function hasCriteria(criteria: SkillSearchCriteria): boolean {
   return (
-    criteria.requirements.length > 0 || !!criteria.officeId || !!criteria.departmentId || !!criteria.teamId || criteria.confirmedOnly
+    criteria.requirements.length > 0 ||
+    !!criteria.keyword || !!criteria.officeId || !!criteria.departmentId || !!criteria.teamId || criteria.confirmedOnly
   );
 }
 

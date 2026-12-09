@@ -113,6 +113,8 @@ export type SkillRequirement = { code: string; minLevel: number };
 /** Điều kiện tìm người theo kỹ năng. */
 export type SkillSearchCriteria = {
   requirements: SkillRequirement[];
+  /** Họ tên hoặc mã nhân viên (≥ 2 ký tự); có từ khóa thì tìm được khi chưa chọn kỹ năng. */
+  keyword?: string;
   officeId?: string;
   departmentId?: string;
   teamId?: string;

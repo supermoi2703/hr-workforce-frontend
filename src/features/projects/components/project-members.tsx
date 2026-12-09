@@ -24,6 +24,7 @@ import { hoursText } from "../work-rules";
 import type { Project, ProjectMember, ProjectRole } from "../types";
 import type { WorkloadZone } from "../work-types";
 import { EndAllocationDialog, ProposeAllocationDialog } from "./allocation-dialogs";
+import { MemberSkills } from "./member-skills";
 import { AddObserverDialog } from "./project-edit-dialogs";
 
 type ProjectMembersProps = {
@@ -45,6 +46,7 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
   const { hasPermission } = useCurrentUser();
   const errorMessage = useProjectErrorMessage();
   const [adding, setAdding] = useState(false);
+  const [proposing, setProposing] = useState(false);
   const [removing, setRemoving] = useState<ProjectMember | null>(null);
   const [changing, setChanging] = useState<ProjectMember | null>(null);
   const [ending, setEnding] = useState<ProjectMember | null>(null);
@@ -64,6 +66,7 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
     if (member.role !== "OBSERVER" && member.zone) zones[member.zone] += 1;
   });
   const showZones = current.some((member) => member.zone !== null);
+  const showSkills = (members ?? []).some((member) => member.skills != null);
 
   return (
     <section className="flex min-w-0 flex-col gap-3">
@@ -72,10 +75,19 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
           <h2 className="font-heading text-lg font-semibold">{t("title")}</h2>
           {project.closedOn && <p className="text-sm text-muted-foreground">{t("onClosedDate")}</p>}
         </div>
-        {canObserve && (
-          <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
-            <UserPlusIcon /> {t("addObserver")}
-          </Button>
+        {(canObserve || canStaff) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {canObserve && (
+              <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
+                <EyeIcon /> {t("addObserver")}
+              </Button>
+            )}
+            {canStaff && (
+              <Button size="sm" onClick={() => setProposing(true)}>
+                <UserPlusIcon /> {tAllocations("propose")}
+              </Button>
+            )}
+          </div>
         )}
       </div>
 
@@ -129,6 +141,7 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
                   <TableHead className="text-right" title={t("loadHint")}>
                     {t("load")}
                   </TableHead>
+                  {showSkills && <TableHead>{t("skills")}</TableHead>}
                   <TableHead>{t("period")}</TableHead>
                   {canManage && (
                     <TableHead className="w-24">
@@ -171,6 +184,15 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
                         </span>
                       )}
                     </TableCell>
+                    {showSkills && (
+                      <TableCell>
+                        {member.role === "OBSERVER" ? (
+                          <span className="text-muted-foreground">—</span>
+                        ) : (
+                          <MemberSkills name={member.employee.fullName} skills={member.skills ?? []} />
+                        )}
+                      </TableCell>
+                    )}
                     <TableCell className="whitespace-nowrap">
                       <span className="inline-flex flex-wrap items-center gap-2">
                         <span className="tabular-nums">
@@ -262,6 +284,7 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
         onOpenChange={(open) => !open && setChanging(null)}
         person={changing?.employee}
       />
+      <ProposeAllocationDialog project={project} open={proposing} onOpenChange={setProposing} />
       <EndAllocationDialog project={project} member={ending} onClose={() => setEnding(null)} />
     </section>
   );

@@ -1,18 +1,20 @@
 "use client";
 
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { ClockIcon, PlusIcon, SearchIcon, UsersRoundIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createDataTableColumns, DataTable, useDataTableState } from "@/components/shared/data-table/data-table";
 import { EmptyState } from "@/components/shared/states";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { cn } from "@/lib/utils";
 import { useOrgUnits, useSkillCatalog, useSkillSearch } from "../hooks";
-import { MAX_REQUIREMENTS } from "../rules";
+import { isSearchable, MAX_REQUIREMENTS, MIN_KEYWORD } from "../rules";
 import { SKILL_LEVELS, type EmployeeSkill, type Skill, type SkillSearchCriteria, type SkillSearchResult } from "../types";
 import { EmployeeSkillsSheet, type SheetPerson } from "./employee-skills-sheet";
 import { PersonCell, RowChevron } from "./person-cell";
@@ -49,7 +51,15 @@ export function SkillSearch({ criteria, onChange }: SkillSearchProps) {
     if (tableState.pagination.pageIndex !== 0) tableState.bind.onPaginationChange({ ...tableState.pagination, pageIndex: 0 });
   }
 
+  // Ô tên gõ tới đâu hiện tới đó; điều kiện (URL, gọi tìm) chỉ đổi khi ngừng gõ.
+  const [text, setText] = useState(criteria.keyword ?? "");
+  const keyword = useDebouncedValue(text.trim());
+  useEffect(() => {
+    if (keyword !== (criteria.keyword ?? "")) onChange({ ...criteria, keyword: keyword || undefined });
+  }, [keyword, criteria, onChange]);
+
   const query = useSkillSearch(criteria, tableState.pageParams);
+  const searchable = isSearchable(criteria);
   const skills = useMemo(() => catalog.data ?? [], [catalog.data]);
   const byCode = useMemo(() => new Map(skills.map((s) => [s.code, s])), [skills]);
   const chosen = useMemo(
@@ -171,7 +181,19 @@ export function SkillSearch({ criteria, onChange }: SkillSearchProps) {
   return (
     <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-4 rounded-xl border bg-card p-4" aria-label={t("criteria")}>
-        <div className="flex flex-col gap-2">
+        <div className="relative w-full sm:max-w-sm">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input
+            type="search"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder={t("namePlaceholder")}
+            aria-label={t("nameLabel")}
+            className="bg-background pl-8"
+          />
+        </div>
+
+        <div className="flex flex-col gap-2 border-t pt-4">
           <h3 className="text-sm font-medium">{t("requirements")}</h3>
           <p className="text-sm text-muted-foreground">{t("requirementsHint")}</p>
         </div>
@@ -222,14 +244,19 @@ export function SkillSearch({ criteria, onChange }: SkillSearchProps) {
         </div>
       </section>
 
-      {criteria.requirements.length === 0 ? (
-        <EmptyState className="border border-dashed py-16" icon={<SearchIcon />} title={t("startTitle")} description={t("start")} />
+      {!searchable ? (
+        <EmptyState
+          className="border border-dashed py-16"
+          icon={<SearchIcon />}
+          title={t("startTitle")}
+          description={text.trim() ? t("nameTooShort", { min: MIN_KEYWORD }) : t("start")}
+        />
       ) : (
         <>
           {query.data && (
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground" aria-live="polite">
               {t("resultCount", { count: query.data.totalElements })}
-              {query.data.totalElements > 0 && !criteria.confirmedOnly && (
+              {query.data.totalElements > 0 && criteria.requirements.length > 0 && !criteria.confirmedOnly && (
                 <span className="inline-flex items-center gap-1 text-xs">
                   <ClockIcon className="size-3.5 text-warning" aria-hidden /> {t("unconfirmedHint")}
                 </span>
