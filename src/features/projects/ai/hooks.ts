@@ -28,13 +28,21 @@ export const useTaskProfile = (projectId: string) =>
 
 const AI_ERRORS = { FEATURE_DISABLED: "disabled", AI_SERVICE_UNAVAILABLE: "unavailable" } as const;
 
-/** Lỗi riêng của trợ lý (tắt, không gọi được AI); còn lại như các thao tác khác của dự án (429 dùng câu chung). */
+/**
+ * Lỗi riêng của trợ lý (tắt, không gọi được AI, quá giới hạn); còn lại như các thao tác khác của dự án.
+ *
+ * 429 có hai nguồn cùng mã (5 lần / người và giới hạn chung của cả hệ thống), nên câu không nói "bạn đã hết lượt";
+ * có `Retry-After` thì nói rõ số giây, không có thì dùng câu chung.
+ */
 export function useAiErrorMessage() {
   const t = useTranslations("AllocationAi.errors");
   const fallback = useWorkErrorMessage();
   return useCallback(
     (error: unknown) => {
       if (isApiError(error) && error.code in AI_ERRORS) return t(AI_ERRORS[error.code as keyof typeof AI_ERRORS]);
+      if (isApiError(error) && error.status === 429 && error.retryAfterSeconds && error.retryAfterSeconds > 0) {
+        return t("rateLimited", { seconds: Math.ceil(error.retryAfterSeconds) });
+      }
       return fallback(error);
     },
     [t, fallback],

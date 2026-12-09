@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { formatDate } from "@/lib/format";
 import { createTask, getAssignPreview, updateTask } from "../work-api";
 import { useProjectMembers } from "../hooks";
@@ -88,6 +89,7 @@ export function TaskFormDialog({
   const skillOptions = useSkillOptions();
   const categories = useWorkCategories();
   const aiEnabled = useAssistantStatus();
+  const { user } = useCurrentUser();
   const mode = task ? "edit" : "create";
 
   const start = task ? undefined : initial;
@@ -171,7 +173,15 @@ export function TaskFormDialog({
     else onClose();
   }
 
-  const people = (members.data ?? []).filter((member) => member.role !== "OBSERVER");
+  // Người không điều phối dự án chỉ giao cho chính mình hoặc để trống (backend: TASK_ASSIGN_OTHERS_FORBIDDEN). Vẫn giữ
+  // người đang làm hiện tại trong danh sách để sửa việc PM đã giao mà không đổi người.
+  const selfOnly = !project.can.editAnyTask;
+  const currentAssignee = task?.card.assignee?.id;
+  const people = (members.data ?? []).filter(
+    (member) =>
+      member.role !== "OBSERVER" &&
+      (!selfOnly || member.employee.id === user?.employeeId || member.employee.id === currentAssignee),
+  );
   const assigneeName = people.find((member) => member.employee.id === assignee)?.employee.fullName ?? "";
   // Xem trước tải của người được chọn (workload bước 3): chỉ khi đã chọn người và form hợp lệ. Không chặn lưu.
   const previewInput: AssignPreviewInput | null =
@@ -317,6 +327,7 @@ export function TaskFormDialog({
                     onChange={setAssignee}
                     options={[{ value: NOBODY, label: t("unassigned") }, ...people.map((member) => ({ value: member.employee.id, label: member.employee.fullName }))]}
                   />
+                  {selfOnly && <FieldDescription>{t("assigneeSelfOnly")}</FieldDescription>}
                 </Field>
               )}
             </div>
