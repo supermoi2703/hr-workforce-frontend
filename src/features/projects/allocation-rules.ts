@@ -56,6 +56,19 @@ export function isRunningMember(member: ProjectMember, today: string): boolean {
   return member.role === "MEMBER" && (member.toDate === null || member.toDate >= today);
 }
 
+/**
+ * Ngày đầu của khoảng gia hạn cho một người: ngày sau ngày cuối muộn nhất trong các dòng thành viên của họ. Null khi không
+ * có gì để gia hạn: một dòng không có ngày kết thúc (đề xuất nào cũng nằm trọn trong đó, backend từ chối
+ * ALLOCATION_ALREADY_MEMBER), hoặc đã tới ngày kết thúc của dự án.
+ */
+export function extensionStart(members: ProjectMember[], employeeId: string, projectEnd: string | null): string | null {
+  const rows = members.filter((member) => member.role === "MEMBER" && member.employee.id === employeeId);
+  if (rows.length === 0 || rows.some((row) => row.toDate === null)) return null;
+  const lastDay = rows.reduce((latest, row) => (row.toDate! > latest ? row.toDate! : latest), rows[0].toDate!);
+  const start = addDays(lastDay, 1);
+  return start === null || (projectEnd !== null && start > projectEnd) ? null : start;
+}
+
 // ===== Lịch phân bổ của một người (trang /allocations)
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;

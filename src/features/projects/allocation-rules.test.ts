@@ -4,6 +4,7 @@ import {
   dayOffsetPercent,
   defaultPeriod,
   isRunningMember,
+  extensionStart,
   monthTicks,
   pendingRequests,
   periodProblem,
@@ -119,6 +120,14 @@ describe("isRunningMember", () => {
     expect(isRunningMember(member("MEMBER", TODAY), TODAY)).toBe(true);
     expect(isRunningMember(member("MEMBER", "2026-11-07"), TODAY)).toBe(false);
     expect(isRunningMember(member("PM", null), TODAY)).toBe(false);
+  });
+
+  it("gia hạn bắt đầu sau ngày cuối muộn nhất, không có khi còn dòng mở", () => {
+    const rows = [member("MEMBER", "2026-12-20"), member("MEMBER", "2026-12-31")];
+    expect(extensionStart(rows, "an", null)).toBe("2027-01-01");
+    expect(extensionStart(rows, "an", "2026-12-31")).toBeNull();
+    expect(extensionStart([...rows, member("MEMBER", null)], "an", null)).toBeNull();
+    expect(extensionStart([member("PM", "2026-12-20")], "an", null)).toBeNull();
   });
 });
 

@@ -16,7 +16,7 @@ import { UserAvatar } from "@/components/shared/user-avatar";
 import { cn } from "@/lib/utils";
 import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { formatDate, todayIsoDate } from "@/lib/format";
-import { isRunningMember } from "../allocation-rules";
+import { extensionStart, isRunningMember } from "../allocation-rules";
 import { removeProjectObserver } from "../api";
 import { useProjectErrorMessage, useProjectMutation } from "../hooks";
 import { hasHiddenLoad } from "../rules";
@@ -67,6 +67,7 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
   });
   const showZones = current.some((member) => member.zone !== null);
   const showSkills = (members ?? []).some((member) => member.skills != null);
+  const changingFrom = changing ? extensionStart(members ?? [], changing.employee.id, project.endDate) : null;
 
   return (
     <section className="flex min-w-0 flex-col gap-3">
@@ -224,15 +225,19 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
                           )}
                           {canStaff && isRunningMember(member, today) && (
                             <>
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                aria-label={tAllocations("changeOf", { name: member.employee.fullName })}
-                                title={tAllocations("change")}
-                                onClick={() => setChanging(member)}
-                              >
-                                <PencilIcon />
-                              </Button>
+                              {/* Chỉ gia hạn được khi người này có ngày kết thúc: khoảng nằm trọn trong thời gian đang tham
+                                  gia thì backend từ chối (ALLOCATION_ALREADY_MEMBER); rút ngắn dùng nút Kết thúc. */}
+                              {extensionStart(members ?? [], member.employee.id, project.endDate) !== null && (
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  aria-label={tAllocations("changeOf", { name: member.employee.fullName })}
+                                  title={tAllocations("change")}
+                                  onClick={() => setChanging(member)}
+                                >
+                                  <PencilIcon />
+                                </Button>
+                              )}
                               <Button
                                 variant="ghost"
                                 size="icon-sm"
@@ -283,6 +288,7 @@ export function ProjectMembers({ project, members, isPending, error, onRetry }: 
         open={!!changing}
         onOpenChange={(open) => !open && setChanging(null)}
         person={changing?.employee}
+        initialPeriod={changingFrom ? { from: changingFrom, to: project.endDate } : null}
       />
       <ProposeAllocationDialog project={project} open={proposing} onOpenChange={setProposing} />
       <EndAllocationDialog project={project} member={ending} onClose={() => setEnding(null)} />
