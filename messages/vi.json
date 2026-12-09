@@ -3336,6 +3336,7 @@
     "remaining": "Còn lại",
     "blocked": "Bị chặn",
     "unassigned": "Chưa giao",
+    "assigneeSelfOnly": "Bạn giao được cho chính mình hoặc để trống. Giao cho người khác cần quản lý dự án.",
     "allSprints": "Mọi sprint",
     "addTask": "Thêm việc",
     "collapseColumn": "Thu gọn cột",
@@ -3533,6 +3534,7 @@
       "TASK_INVALID_PARENT": "Việc cha không hợp lệ.",
       "TASK_INVALID_DATES": "Ngày bắt đầu phải trước hoặc trùng hạn.",
       "TASK_BASELINE_FORBIDDEN": "Chỉ quản lý dự án được đổi mốc.",
+      "TASK_ASSIGN_OTHERS_FORBIDDEN": "Bạn chỉ giao được việc cho chính mình hoặc để trống. Giao cho người khác cần quản lý dự án.",
       "TASK_BASELINE_REASON_REQUIRED": "Nhập lý do đổi mốc.",
       "WORK_CATEGORY_NOT_FOUND": "Không tìm thấy nhóm công việc.",
       "WORK_CATEGORY_INACTIVE": "Nhóm công việc này đã ngừng dùng, hãy chọn nhóm khác.",
@@ -5525,6 +5527,7 @@
     },
     "errors": {
       "disabled": "Trợ lý AI đang tắt.",
+      "rateLimited": "Trợ lý AI đang nhận quá nhiều yêu cầu. Thử lại sau {seconds} giây.",
       "unavailable": "Trợ lý AI tạm không dùng được (Gemini đang bận hoặc đã hết hạn mức). Thử lại sau ít phút."
     }
   }

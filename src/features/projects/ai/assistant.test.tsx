@@ -2,9 +2,11 @@ import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import vi from "../../../../messages/vi.json";
+import { ApiError } from "@/lib/api/errors";
 import { skillsQuery } from "../work-api";
 import type { AssigneeSuggestions, SuggestionCandidate, Task } from "../work-types";
 import { AssistantAnswerView } from "./assistant-answer";
+import { useAiErrorMessage } from "./hooks";
 import { criteriaForCreated, criteriaForTask, historyFor, needsAssignee, taskFromWork, understoodChips, visibleCandidates } from "./assistant-rules";
 import type { AssistantAnswer, AssistantEntry, Understood } from "./types";
 
@@ -199,5 +201,28 @@ describe("trợ lý phân bổ: câu trả lời", () => {
     const html = render({ kind: "UNSUPPORTED", understood: { ...base, intent: "UNSUPPORTED" }, notes: [], people: null, team: null, risks: null });
     expect(html).toContain("Trợ lý chưa hỗ trợ câu này");
     expect(html).toContain("Việc nào có nguy cơ trễ?");
+  });
+});
+
+describe("trợ lý phân bổ: câu báo lỗi", () => {
+  function message(error: unknown) {
+    function Probe() {
+      return <span>{useAiErrorMessage()(error)}</span>;
+    }
+    return renderToStaticMarkup(
+      <NextIntlClientProvider locale="vi" messages={vi} timeZone="Asia/Ho_Chi_Minh">
+        <Probe />
+      </NextIntlClientProvider>,
+    );
+  }
+
+  it("too many requests: says how many seconds to wait, without blaming the user", () => {
+    const limited = new ApiError({ status: 429, code: "TOO_MANY_REQUESTS", message: "", retryAfterSeconds: 46 });
+    expect(message(limited)).toContain("Trợ lý AI đang nhận quá nhiều yêu cầu. Thử lại sau 46 giây.");
+  });
+
+  it("too many requests without Retry-After: falls back to the general sentence", () => {
+    const limited = new ApiError({ status: 429, code: "TOO_MANY_REQUESTS", message: "" });
+    expect(message(limited)).not.toContain("giây");
   });
 });

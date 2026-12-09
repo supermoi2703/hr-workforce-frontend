@@ -3336,6 +3336,7 @@
     "remaining": "Remaining",
     "blocked": "Blocked",
     "unassigned": "Unassigned",
+    "assigneeSelfOnly": "You can assign it to yourself or leave it unassigned. Ask the project manager to assign someone else.",
     "allSprints": "All sprints",
     "addTask": "Add task",
     "collapseColumn": "Collapse column",
@@ -3533,6 +3534,7 @@
       "TASK_INVALID_PARENT": "Invalid parent task.",
       "TASK_INVALID_DATES": "The start date must be on or before the due date.",
       "TASK_BASELINE_FORBIDDEN": "Only the project manager can change the baseline.",
+      "TASK_ASSIGN_OTHERS_FORBIDDEN": "You can only assign the task to yourself or leave it unassigned. Ask the project manager to assign someone else.",
       "TASK_BASELINE_REASON_REQUIRED": "Enter a reason for changing the baseline.",
       "WORK_CATEGORY_NOT_FOUND": "Work category not found.",
       "WORK_CATEGORY_INACTIVE": "This work category is no longer in use; pick another one.",
@@ -5525,6 +5527,7 @@
     },
     "errors": {
       "disabled": "The AI assistant is turned off.",
+      "rateLimited": "The AI assistant is receiving too many requests. Try again in {seconds} seconds.",
       "unavailable": "The AI assistant is unavailable right now (Gemini is busy or out of quota). Try again in a few minutes."
     }
   }
