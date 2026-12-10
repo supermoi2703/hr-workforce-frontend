@@ -251,6 +251,11 @@ const ERROR_KEYS: readonly string[] = [
   "WORKLOG_TASK_CLOSED",
 ];
 
+/** Mã lỗi đã có câu dịch ở `ProjectWork.Errors`: dùng câu dịch thay cho câu (tiếng Anh) của server. */
+export function hasWorkErrorKey(code: string): boolean {
+  return ERROR_KEYS.includes(code);
+}
+
 export function useWorkErrorMessage() {
   const t = useTranslations("ProjectWork.Errors");
   const fallback = useProjectErrorMessage();

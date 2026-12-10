@@ -236,6 +236,8 @@ export type Worklog = {
   overCapMinutes: number;
   note: string | null;
   mine: boolean;
+  /** Người log, hoặc người quản lý việc (PM…) xoá được để chỉnh log sai. */
+  canDelete: boolean;
   createdAt: string;
 };
 export type WorklogInput = { workDate: string; minutes: number; note: string | null };

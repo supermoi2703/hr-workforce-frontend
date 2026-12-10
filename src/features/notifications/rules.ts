@@ -43,6 +43,7 @@ const PARAM_KEYS: Record<NotificationType, readonly string[]> = {
   KPI_RATING_OPENED: ["month"],
   KPI_REVIEW_READY: ["month"],
   KPI_LOCKED: ["month"],
+  WORKLOG_DELETED: ["deletedByName", "minutes", "workDate", "taskKey"],
 };
 
 /** Tham số là ngày (yyyy-MM-dd) cần định dạng theo kiểu Việt Nam trước khi ghép câu. */
@@ -53,6 +54,17 @@ const MONTH_KEYS = new Set(["period", "month"]);
 
 /** Tham số là giờ "HH:mm" (backend có thể gửi "HH:mm:ss"): bỏ phần giây. */
 const TIME_KEYS = new Set(["startTime", "endTime"]);
+
+/** Tham số là số phút: hiển thị như giờ log ở trang việc ("2h", "1h30"). */
+const MINUTE_KEYS = new Set(["minutes"]);
+
+function formatDuration(value: string): string {
+  const minutes = Number(value);
+  if (!Number.isInteger(minutes) || minutes < 0) return value;
+  const rest = minutes % 60;
+  const hours = (minutes - rest) / 60;
+  return rest === 0 ? `${hours}h` : `${hours}h${String(rest).padStart(2, "0")}`;
+}
 
 function formatMonth(value: string): string {
   const match = /^(\d{4})-(\d{2})$/.exec(value);
@@ -77,6 +89,8 @@ export function messageValues(
       values[key] = helpers.translateApprovalType(String(raw));
     } else if (MONTH_KEYS.has(key)) {
       values[key] = formatMonth(String(raw));
+    } else if (MINUTE_KEYS.has(key)) {
+      values[key] = formatDuration(String(raw));
     } else if (TIME_KEYS.has(key)) {
       values[key] = String(raw).slice(0, 5);
     } else if (DATE_KEYS.has(key)) {

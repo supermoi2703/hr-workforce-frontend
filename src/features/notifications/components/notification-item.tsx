@@ -18,6 +18,7 @@ import {
   MegaphoneIcon,
   ReceiptTextIcon,
   RepeatIcon,
+  TimerOffIcon,
   Undo2Icon,
 } from "lucide-react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
@@ -65,6 +66,8 @@ function iconOf(notification: AppNotification): ReactNode {
       return <ClipboardCheckIcon />;
     case "KPI_LOCKED":
       return <BadgeCheckIcon className="text-success" />;
+    case "WORKLOG_DELETED":
+      return <TimerOffIcon />;
     default:
       return <BellIcon />;
   }

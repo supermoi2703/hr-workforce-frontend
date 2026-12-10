@@ -20,6 +20,7 @@ export const NOTIFICATION_TYPES = [
   "KPI_RATING_OPENED",
   "KPI_REVIEW_READY",
   "KPI_LOCKED",
+  "WORKLOG_DELETED",
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

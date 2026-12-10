@@ -58,6 +58,16 @@ export function formatMinutes(minutes: number | null | undefined, fallback = "�
   return `${sign}${hours}h${String(rest).padStart(2, "0")}`;
 }
 
+/** Một lần log: bước và khoảng phút, khớp luật backend (module worklog: `WORKLOG_STEP`, @Min 15, @Max 960). */
+export const WORKLOG_STEP_MINUTES = 15;
+export const WORKLOG_MAX_MINUTES = 960;
+
+/** Lỗi của số phút định log, để báo ngay trên form thay vì chờ server: sai bước 15 phút hoặc ngoài khoảng. */
+export function worklogMinutesIssue(minutes: number): "step" | "range" | null {
+  if (minutes < WORKLOG_STEP_MINUTES || minutes > WORKLOG_MAX_MINUTES) return "range";
+  return minutes % WORKLOG_STEP_MINUTES === 0 ? null : "step";
+}
+
 /** Nhập "8", "1.5", "1,5" hoặc "1:30" → số phút; sai định dạng thì null. */
 export function parseHours(input: string): number | null {
   const text = input.trim();
