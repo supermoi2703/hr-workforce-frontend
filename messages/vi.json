@@ -5483,7 +5483,7 @@
       "created": "Đã tạo {key}. Chọn người để giao.",
       "intent": {
         "FIND_PEOPLE": "Tìm người:",
-        "TEAM_AVAILABILITY": "Ai còn trống:",
+        "TEAM_AVAILABILITY": "Tải của dự án:",
         "PROJECT_RISK": "Rủi ro:",
         "UNSUPPORTED": "Chưa hỗ trợ"
       },
@@ -5516,7 +5516,8 @@
       },
       "team": {
         "empty": "Dự án chưa có ai đang làm.",
-        "hint": "{count} người trong dự án, nặng nhất trước. Bấm một người để xem việc của họ trong dự án."
+        "hint": "{count} người trong dự án, nặng nhất trước. Bấm một người để xem việc của họ trong dự án.",
+        "overloaded": "{count, plural, =0 {Không ai quá tải trong khoảng này.} other {# người quá tải trong khoảng này.}}"
       },
       "risks": {
         "empty": "Không thấy việc nào có nguy cơ trong khoảng này.",

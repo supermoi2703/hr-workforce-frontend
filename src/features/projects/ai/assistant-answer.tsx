@@ -67,6 +67,10 @@ export function AssistantAnswerView({ answer, actions }: { answer: AssistantAnsw
           <p className="text-muted-foreground">{t("team.empty")}</p>
         ) : (
           <div className="grid gap-2">
+            {/* Câu "ai quá tải?" cũng rơi vào đây: nói thẳng có ai quá tải không, bảng chỉ để xem chi tiết */}
+            <p className={answer.team.counts.RED > 0 ? "font-medium text-destructive" : "font-medium"}>
+              {t("team.overloaded", { count: answer.team.counts.RED })}
+            </p>
             <p className="text-xs text-muted-foreground">{t("team.hint", { count: answer.team.total })}</p>
             <div className="overflow-hidden rounded-md border">
               <HeatTable
