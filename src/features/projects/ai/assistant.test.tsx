@@ -203,6 +203,25 @@ describe("trợ lý phân bổ: câu trả lời", () => {
     expect(html).toContain("Trợ lý chưa hỗ trợ câu này");
     expect(html).toContain("Việc nào có nguy cơ trễ?");
   });
+  it("team load: neutral title and whether anyone is overloaded", () => {
+    const team = (red: number) => ({
+      from: "2026-12-14",
+      to: "2026-12-20",
+      total: 0,
+      counts: { GREEN: 0, YELLOW: 0, RED: red },
+      people: [],
+    });
+    const understood = { ...base, intent: "TEAM_AVAILABILITY" as const };
+    const answer = (red: number): AssistantAnswer => ({ kind: "TEAM", understood, notes: [], people: null, team: team(red), risks: null });
+    // people rỗng → câu "chưa có ai"; dùng một hàng giả để vào nhánh bảng
+    const row = { person: { id: "p", employeeCode: "NV1", fullName: "A", avatarUrl: null }, teamId: null, teamName: null, zone: "GREEN" as const, peakWeekStart: null, weeks: [] };
+    const none = render({ ...answer(0), team: { ...team(0), total: 1, people: [row] } });
+    expect(none).toContain("Tải của dự án:");
+    expect(none).not.toContain("Ai còn trống");
+    expect(none).toContain("Không ai quá tải trong khoảng này.");
+    const two = render({ ...answer(2), team: { ...team(2), total: 3, people: [row] } });
+    expect(two).toContain("2 người quá tải trong khoảng này.");
+  });
 });
 
 describe("trợ lý phân bổ: câu báo lỗi", () => {

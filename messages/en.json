@@ -5483,7 +5483,7 @@
       "created": "Created {key}. Pick someone to assign.",
       "intent": {
         "FIND_PEOPLE": "Find people:",
-        "TEAM_AVAILABILITY": "Who is free:",
+        "TEAM_AVAILABILITY": "Project workload:",
         "PROJECT_RISK": "Risks:",
         "UNSUPPORTED": "Not supported"
       },
@@ -5516,7 +5516,8 @@
       },
       "team": {
         "empty": "Nobody is working in this project yet.",
-        "hint": "{count} people in the project, busiest first. Click a person to see their work in this project."
+        "hint": "{count} people in the project, busiest first. Click a person to see their work in this project.",
+        "overloaded": "{count, plural, =0 {No one is overloaded in this period.} one {# person is overloaded in this period.} other {# people are overloaded in this period.}}"
       },
       "risks": {
         "empty": "No task at risk in this period.",
