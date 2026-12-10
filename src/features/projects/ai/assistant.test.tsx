@@ -5,7 +5,8 @@ import vi from "../../../../messages/vi.json";
 import { ApiError } from "@/lib/api/errors";
 import { skillsQuery } from "../work-api";
 import type { AssigneeSuggestions, SuggestionCandidate, Task } from "../work-types";
-import { AssistantAnswerView } from "./assistant-answer";
+import { AssistantAnswerView, Examples } from "./assistant-answer";
+import { AssistantAvatar } from "./chat-parts";
 import { useAiErrorMessage } from "./hooks";
 import { criteriaForCreated, criteriaForTask, historyFor, needsAssignee, taskFromWork, understoodChips, visibleCandidates } from "./assistant-rules";
 import type { AssistantAnswer, AssistantEntry, Understood } from "./types";
@@ -224,5 +225,28 @@ describe("trợ lý phân bổ: câu báo lỗi", () => {
   it("too many requests without Retry-After: falls back to the general sentence", () => {
     const limited = new ApiError({ status: 429, code: "TOO_MANY_REQUESTS", message: "" });
     expect(message(limited)).not.toContain("giây");
+  });
+});
+
+describe("trợ lý phân bổ: màn hình mở đầu", () => {
+  function html(node: React.ReactNode) {
+    return renderToStaticMarkup(
+      <NextIntlClientProvider locale="vi" messages={vi} timeZone="Asia/Ho_Chi_Minh">
+        {node}
+      </NextIntlClientProvider>,
+    );
+  }
+
+  it("sample questions as cards: one button each, 'this task' first when asked from a task", () => {
+    const cards = html(<Examples onAsk={() => {}} variant="cards" />);
+    expect(cards.match(/<button/g)).toHaveLength(4);
+    expect(cards).toContain("Việc nào có nguy cơ trễ?");
+    const withTask = html(<Examples onAsk={() => {}} variant="cards" withTask />);
+    expect(withTask.match(/<button/g)).toHaveLength(5);
+    expect(withTask.indexOf("Ai làm được việc này?")).toBeLessThan(withTask.indexOf("Ai biết Java"));
+  });
+
+  it("the avatar is labelled for screen readers", () => {
+    expect(html(<AssistantAvatar size="lg" />)).toContain('role="img" aria-label="Trợ lý phân bổ"');
   });
 });
