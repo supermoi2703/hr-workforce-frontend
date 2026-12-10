@@ -1,7 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRightIcon, PlusIcon, UserRoundSearchIcon } from "lucide-react";
+import {
+  CalendarDaysIcon,
+  ChevronRightIcon,
+  ListChecksIcon,
+  PlusIcon,
+  TriangleAlertIcon,
+  UserPlusIcon,
+  UserRoundSearchIcon,
+  UsersRoundIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -209,9 +219,53 @@ function RiskResult({ risks, onOpenTask }: { risks: AssistantRisk[]; onOpenTask:
 
 export const EXAMPLE_KEYS = ["findPeople", "virtualWork", "team", "risks"] as const;
 
-export function Examples({ onAsk, disabled, withTask }: { onAsk: (question: string) => void; disabled?: boolean; withTask?: boolean }) {
+/** Biểu tượng của từng câu hỏi mẫu ở dạng thẻ: nhìn là biết trợ lý làm được loại việc nào. */
+const EXAMPLE_ICONS: Record<"thisTask" | (typeof EXAMPLE_KEYS)[number], LucideIcon> = {
+  thisTask: ListChecksIcon,
+  findPeople: UsersRoundIcon,
+  virtualWork: UserPlusIcon,
+  team: CalendarDaysIcon,
+  risks: TriangleAlertIcon,
+};
+
+/**
+ * Câu hỏi mẫu. "chips" (mặc định) nằm trong câu trả lời "chưa hỗ trợ" / "cần nói rõ"; "cards" là lưới thẻ có biểu tượng ở
+ * màn hình mở đầu.
+ */
+export function Examples({
+  onAsk,
+  disabled,
+  withTask,
+  variant = "chips",
+}: {
+  onAsk: (question: string) => void;
+  disabled?: boolean;
+  withTask?: boolean;
+  variant?: "chips" | "cards";
+}) {
   const t = useTranslations("AllocationAi.assistant");
   const keys = withTask ? (["thisTask", ...EXAMPLE_KEYS] as const) : EXAMPLE_KEYS;
+  if (variant === "cards") {
+    return (
+      <div className="grid gap-2 sm:grid-cols-2">
+        {keys.map((key) => {
+          const Icon = EXAMPLE_ICONS[key];
+          return (
+            <button
+              key={key}
+              type="button"
+              disabled={disabled}
+              onClick={() => onAsk(t(`examples.${key}`))}
+              className="flex items-start gap-2.5 rounded-xl border bg-card px-3.5 py-3 text-left text-sm transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+            >
+              <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+              <span>{t(`examples.${key}`)}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-wrap gap-1.5">
       {keys.map((key) => (

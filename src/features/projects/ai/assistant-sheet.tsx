@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { RotateCcwIcon, SendIcon, SparklesIcon } from "lucide-react";
+import { RotateCcwIcon, SendIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDateTime, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -16,6 +15,7 @@ import type { Project } from "../types";
 import type { Task } from "../work-types";
 import type { SuggestionInitialCriteria } from "../components/suggest-assignee-dialog";
 import { AssistantAnswerView, Examples } from "./assistant-answer";
+import { AssistantAvatar, AssistantTurn, QuestionBubble, TypingDots } from "./chat-parts";
 import { MAX_QUESTION_LENGTH, criteriaForCreated, criteriaForTask, needsAssignee, taskFromWork } from "./assistant-rules";
 import { useAiErrorMessage, type useAssistantConversation } from "./hooks";
 import type { Understood } from "./types";
@@ -95,55 +95,79 @@ export function AssistantSheet({
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent className="flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl">
-          <SheetHeader className="border-b pr-12">
-            <SheetTitle className="flex items-center gap-2">
-              <SparklesIcon className="size-4 text-primary" aria-hidden />
-              {t("title")}
-            </SheetTitle>
-            <SheetDescription>{task ? t("descriptionTask", { key: task.key }) : t("description")}</SheetDescription>
+          <SheetHeader className="border-b pr-20">
+            <div className="flex items-start gap-3">
+              <AssistantAvatar />
+              <div className="grid min-w-0 flex-1 gap-0.5">
+                <SheetTitle>{t("title")}</SheetTitle>
+                <SheetDescription>
+                  {task ? t("descriptionTask", { key: task.key }) : t("description", { code: project.code })}
+                </SheetDescription>
+              </div>
+            </div>
           </SheetHeader>
+          {/* Cùng hàng, cùng cỡ với nút đóng của Sheet (absolute top-3 right-3, icon-sm): đứng ngay bên trái nút X */}
+          {entries.length > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="absolute top-3 right-11"
+              disabled={pending}
+              onClick={clear}
+              aria-label={t("clear")}
+              title={t("clear")}
+            >
+              <Trash2Icon />
+            </Button>
+          )}
 
-          <section className="grid flex-1 content-start gap-4 overflow-y-auto p-4" aria-live="polite">
+          <section className="flex flex-1 flex-col gap-5 overflow-y-auto p-4" aria-live="polite">
             {entries.length === 0 ? (
-              <div className="grid gap-3">
-                <p className="text-sm text-muted-foreground">{t("intro")}</p>
-                <Examples onAsk={submit} disabled={pending} withTask={!!task} />
+              <div className="my-auto grid gap-5 py-4">
+                <div className="grid justify-items-center gap-2 text-center">
+                  <AssistantAvatar size="lg" />
+                  <p className="font-heading text-base font-medium">{t("greeting")}</p>
+                  <p className="text-sm text-muted-foreground">{t("intro")}</p>
+                </div>
+                <Examples onAsk={submit} disabled={pending} withTask={!!task} variant="cards" />
               </div>
             ) : (
               entries.map((entry) => (
                 <div key={entry.id} className="grid gap-2">
-                  <p className="ml-auto max-w-[85%] rounded-lg rounded-br-sm bg-primary/10 px-3 py-2 text-sm whitespace-pre-wrap">
-                    {entry.question}
-                  </p>
+                  <QuestionBubble>{entry.question}</QuestionBubble>
                   {entry.status === "pending" && (
-                    <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Spinner /> {t("thinking")}
-                    </p>
+                    <AssistantTurn>
+                      <p className="flex items-center gap-2 justify-self-start rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground" role="status">
+                        <TypingDots /> {t("thinking")}
+                      </p>
+                    </AssistantTurn>
                   )}
                   {entry.status === "interrupted" && (
-                    <div className="grid gap-2 rounded-lg border bg-muted/40 p-3 text-sm">
-                      <p className="text-muted-foreground">{t("interrupted")}</p>
-                      <Button size="sm" variant="outline" className="justify-self-start" disabled={pending} onClick={() => retry(entry.id)}>
-                        <RotateCcwIcon /> {t("retry")}
-                      </Button>
-                    </div>
+                    <AssistantTurn>
+                      <div className="grid gap-2 rounded-xl border bg-muted/40 p-3 text-sm">
+                        <p className="text-muted-foreground">{t("interrupted")}</p>
+                        <Button size="sm" variant="outline" className="justify-self-start" disabled={pending} onClick={() => retry(entry.id)}>
+                          <RotateCcwIcon /> {t("retry")}
+                        </Button>
+                      </div>
+                    </AssistantTurn>
                   )}
                   {entry.status === "error" && (
-                    <div role="alert" className="grid gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm">
-                      <p className="text-destructive">{errorMessage(entry.error)}</p>
-                      <p className="text-xs text-muted-foreground">{t("fallback")}</p>
-                      <Button size="sm" variant="outline" className="justify-self-start" disabled={pending} onClick={() => retry(entry.id)}>
-                        <RotateCcwIcon /> {t("retry")}
-                      </Button>
-                    </div>
+                    <AssistantTurn>
+                      <div role="alert" className="grid gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">
+                        <p className="text-destructive">{errorMessage(entry.error)}</p>
+                        <p className="text-xs text-muted-foreground">{t("fallback")}</p>
+                        <Button size="sm" variant="outline" className="justify-self-start" disabled={pending} onClick={() => retry(entry.id)}>
+                          <RotateCcwIcon /> {t("retry")}
+                        </Button>
+                      </div>
+                    </AssistantTurn>
                   )}
                   {entry.status === "done" && entry.answer && (
-                    <>
+                    <AssistantTurn footer={entry.answeredAt ? t("answeredAt", { time: answeredTime(entry.answeredAt) }) : undefined}>
                       <AssistantAnswerView answer={entry.answer} actions={actions} />
-                      {entry.answeredAt && (
-                        <p className="text-xs text-muted-foreground">{t("answeredAt", { time: answeredTime(entry.answeredAt) })}</p>
-                      )}
-                    </>
+                    </AssistantTurn>
                   )}
                 </div>
               ))
@@ -152,13 +176,13 @@ export function AssistantSheet({
           </section>
 
           <form
-            className="grid gap-2 border-t p-4"
+            className="grid gap-1.5 border-t p-4"
             onSubmit={(event) => {
               event.preventDefault();
               submit(text);
             }}
           >
-            <div className="flex items-end gap-2">
+            <div className="flex items-end gap-2 rounded-xl border bg-background p-1.5 pl-1 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/40">
               <Textarea
                 value={text}
                 onChange={(event) => setText(event.target.value)}
@@ -173,24 +197,20 @@ export function AssistantSheet({
                 aria-label={t("inputLabel")}
                 maxLength={MAX_QUESTION_LENGTH}
                 rows={2}
-                className="min-h-14 resize-none"
+                className="min-h-12 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent"
               />
-              <Button type="submit" disabled={pending || !text.trim()} aria-label={t("send")}>
+              <Button type="submit" size="icon-sm" className="rounded-full" disabled={pending || !text.trim()} aria-label={t("send")}>
                 <SendIcon />
               </Button>
             </div>
-            <p className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <p className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>{t("privacy")}</span>
-              <span className="flex items-center gap-3">
-                {entries.length > 0 && (
-                  <Button type="button" size="sm" variant="link" className="h-auto p-0 text-xs" disabled={pending} onClick={clear}>
-                    {t("clear")}
-                  </Button>
-                )}
-                <span className={cn("tabular-nums", text.length > MAX_QUESTION_LENGTH * 0.9 && "text-destructive")}>
+              {/* Bộ đếm chỉ hiện khi gần chạm giới hạn */}
+              {text.length > MAX_QUESTION_LENGTH * 0.8 && (
+                <span className={cn("shrink-0 tabular-nums", text.length > MAX_QUESTION_LENGTH * 0.9 && "text-destructive")}>
                   {text.length}/{MAX_QUESTION_LENGTH}
                 </span>
-              </span>
+              )}
             </p>
           </form>
         </SheetContent>
