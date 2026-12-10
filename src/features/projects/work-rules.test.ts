@@ -24,6 +24,7 @@ import {
   matchesCardSearch,
   minutesToHoursText,
   parseHours,
+  worklogMinutesIssue,
   percent,
   scheduleInfo,
   skillFitText,
@@ -65,6 +66,17 @@ describe("parseHours", () => {
     expect(parseHours("")).toBeNull();
     expect(parseHours("abc")).toBeNull();
     expect(parseHours("-1")).toBeNull();
+  });
+});
+
+describe("worklogMinutesIssue", () => {
+  it("bước 15 phút, từ 15 phút đến 16 giờ", () => {
+    expect(worklogMinutesIssue(60)).toBeNull();
+    expect(worklogMinutesIssue(75)).toBeNull();
+    expect(worklogMinutesIssue(960)).toBeNull();
+    expect(worklogMinutesIssue(66)).toBe("step");
+    expect(worklogMinutesIssue(0)).toBe("range");
+    expect(worklogMinutesIssue(975)).toBe("range");
   });
 });
 

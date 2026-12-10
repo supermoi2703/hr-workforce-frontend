@@ -148,6 +148,10 @@ describe("câu dịch", () => {
     const cancelled = (cause: string) =>
       t("types.OVERTIME_CANCELLED", messageValues(notification("OVERTIME_CANCELLED", { ...ot, cause }), helpers));
     expect(cancelled("LEAVE")).toContain("nghỉ cả ngày");
+    const deleted = { deletedByName: "Lan", minutes: 90, workDate: "2026-12-07", taskKey: "HRM-16" };
+    expect(t("types.WORKLOG_DELETED", messageValues(notification("WORKLOG_DELETED", deleted), helpers))).toBe(
+      "Lan đã xoá 1h30 log giờ ngày d(2026-12-07) của bạn ở HRM-16",
+    );
     expect(cancelled("PM")).toContain("PM");
   });
 });

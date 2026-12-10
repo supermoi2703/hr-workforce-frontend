@@ -3434,6 +3434,9 @@
     "hoursPlaceholder": "Giờ",
     "notePlaceholder": "Ghi chú",
     "logWork": "Log giờ",
+    "worklogHint": "Bước 15 phút, ví dụ 1.25 hoặc 1:15",
+    "worklogStepError": "Giờ log phải chia hết cho 15 phút, ví dụ 1.25 hoặc 1:15.",
+    "worklogRangeError": "Mỗi lần log từ 0:15 đến 16 giờ.",
     "commentsTitle": "Bình luận",
     "commentPlaceholder": "Viết bình luận",
     "send": "Gửi",
@@ -3595,6 +3598,8 @@
     "deleteTaskDescription": "Việc sẽ mất hẳn cùng lịch sử, không khôi phục được. Muốn giữ lại thì đổi sang Đã huỷ.",
     "deleteLogTitle": "Xoá dòng log giờ này?",
     "deleteLogDescription": "Giờ đã log của việc sẽ giảm tương ứng.",
+    "deleteOthersLogTitle": "Xoá log giờ của {name}?",
+    "deleteOthersLogDescription": "Giờ đã log của việc sẽ giảm tương ứng. {name} sẽ nhận thông báo.",
     "taskFormDescription": "Chọn nhóm công việc để điền sẵn giờ và kỹ năng; bạn vẫn sửa được mọi ô.",
     "sectionCategory": "Nhóm công việc và khối lượng",
     "sectionWork": "Khối lượng",
@@ -4235,7 +4240,8 @@
       "ANNOUNCEMENT_PUBLISHED": "Bảng tin có bài mới: “{title}”",
       "OVERTIME_ASSIGNED": "{assignerName} giao bạn làm thêm {taskKey} ngày {workDate}, {startTime}–{endTime}. Hãy đồng ý hoặc từ chối",
       "OVERTIME_RESPONDED": "{employeeName} {accepted, select, true {đã đồng ý} other {đã từ chối}} làm thêm {taskKey} ngày {workDate}",
-      "OVERTIME_CANCELLED": "Làm thêm {taskKey} ngày {workDate} đã bị hủy {cause, select, PM {do PM hủy} LEAVE {vì bạn nghỉ cả ngày} EXPIRED {vì quá giờ mà chưa xác nhận} other {}}"
+      "OVERTIME_CANCELLED": "Làm thêm {taskKey} ngày {workDate} đã bị hủy {cause, select, PM {do PM hủy} LEAVE {vì bạn nghỉ cả ngày} EXPIRED {vì quá giờ mà chưa xác nhận} other {}}",
+      "WORKLOG_DELETED": "{deletedByName} đã xoá {minutes} log giờ ngày {workDate} của bạn ở {taskKey}"
     }
   },
   "Announcements": {

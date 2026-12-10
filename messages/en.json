@@ -3434,6 +3434,9 @@
     "hoursPlaceholder": "Hours",
     "notePlaceholder": "Note",
     "logWork": "Log",
+    "worklogHint": "15-minute steps, e.g. 1.25 or 1:15",
+    "worklogStepError": "Logged time must be a multiple of 15 minutes, e.g. 1.25 or 1:15.",
+    "worklogRangeError": "Each entry must be between 0:15 and 16 hours.",
     "commentsTitle": "Comments",
     "commentPlaceholder": "Write a comment",
     "send": "Send",
@@ -3595,6 +3598,8 @@
     "deleteTaskDescription": "The task and its history will be gone for good. Cancel it instead to keep them.",
     "deleteLogTitle": "Delete this time entry?",
     "deleteLogDescription": "Logged time on the task goes down accordingly.",
+    "deleteOthersLogTitle": "Delete {name}'s time entry?",
+    "deleteOthersLogDescription": "Logged time on the task goes down accordingly. {name} will be notified.",
     "taskFormDescription": "Pick a work category to prefill hours and skills; you can still change every field.",
     "sectionCategory": "Work category and effort",
     "sectionWork": "Effort",
@@ -4235,7 +4240,8 @@
       "ANNOUNCEMENT_PUBLISHED": "New announcement: “{title}”",
       "OVERTIME_ASSIGNED": "{assignerName} asked you to work overtime on {taskKey} on {workDate}, {startTime}–{endTime}. Please accept or decline",
       "OVERTIME_RESPONDED": "{employeeName} {accepted, select, true {accepted} other {declined}} overtime on {taskKey} on {workDate}",
-      "OVERTIME_CANCELLED": "Overtime on {taskKey} on {workDate} was cancelled {cause, select, PM {by the PM} LEAVE {because of your full-day leave} EXPIRED {because nobody answered in time} other {}}"
+      "OVERTIME_CANCELLED": "Overtime on {taskKey} on {workDate} was cancelled {cause, select, PM {by the PM} LEAVE {because of your full-day leave} EXPIRED {because nobody answered in time} other {}}",
+      "WORKLOG_DELETED": "{deletedByName} deleted your {minutes} time entry on {workDate} for {taskKey}"
     }
   },
   "Announcements": {

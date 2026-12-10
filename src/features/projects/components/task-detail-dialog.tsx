@@ -20,8 +20,8 @@ import { formatDate, todayIsoDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useTaskAttachmentManager } from "../lib/use-task-attachment-manager";
 import { addLink, addWorklog, deleteTask, deleteWorklog, removeLink, transitionTask } from "../work-api";
-import { useSkillOptions, useWorkErrorMessage, useWorkMutation, useTask, useWorklogs } from "../work-hooks";
-import { formatMinutes, parseHours, percent, scheduleInfo } from "../work-rules";
+import { hasWorkErrorKey, useSkillOptions, useWorkErrorMessage, useWorkMutation, useTask, useWorklogs } from "../work-hooks";
+import { formatMinutes, parseHours, percent, scheduleInfo, worklogMinutesIssue } from "../work-rules";
 import type { Project } from "../types";
 import { BOARD_STATUSES, TASK_STATUSES, type LinkedTask, type Task, type TaskStatus, type Worklog } from "../work-types";
 import { PersonChip, TaskStatusBadge, TypeIcon } from "./badges";
@@ -402,9 +402,11 @@ function WorklogSection({ task }: { task: Task }) {
   const [hours, setHours] = useState("");
   const [note, setNote] = useState("");
   const minutes = parseHours(hours);
+  const issue = minutes === null ? null : worklogMinutesIssue(minutes);
+  const hintId = useId();
   const add = useWorkMutation(() => addWorklog(task.card.id, { workDate: day, minutes: minutes!, note: note.trim() || null }));
   const remove = useWorkMutation(deleteWorklog);
-  const [deleting, setDeleting] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<Worklog | null>(null);
 
   return (
     <section className="grid grid-cols-1 gap-2">
@@ -430,10 +432,11 @@ function WorklogSection({ task }: { task: Task }) {
           className="flex flex-wrap items-center gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            if (!minutes || add.isPending) return;
+            if (!minutes || issue || add.isPending) return;
             add.mutate(undefined, {
               onError: (error) => {
-                const message = isApiError(error) && error.status === 400 ? error.message : "";
+                // Mã đã có câu dịch thì dùng câu dịch; câu của server chỉ cho lỗi 400 chưa dịch (lỗi kiểm tra trường).
+                const message = isApiError(error) && error.status === 400 && !hasWorkErrorKey(error.code) ? error.message : "";
                 toast.error(message || errorMessage(error));
               },
               onSuccess: () => {
@@ -450,6 +453,8 @@ function WorklogSection({ task }: { task: Task }) {
             inputMode="decimal"
             aria-label={t("hoursPlaceholder")}
             placeholder={t("hoursPlaceholder")}
+            aria-invalid={issue ? true : undefined}
+            aria-describedby={hintId}
             value={hours}
             onChange={(event) => setHours(event.target.value)}
           />
@@ -460,7 +465,10 @@ function WorklogSection({ task }: { task: Task }) {
             value={note}
             onChange={(event) => setNote(event.target.value)}
           />
-          <Button type="submit" size="sm" disabled={!minutes || add.isPending}>{t("logWork")}</Button>
+          <Button type="submit" size="sm" disabled={!minutes || !!issue || add.isPending}>{t("logWork")}</Button>
+          <p id={hintId} className={cn("basis-full text-xs", issue ? "text-destructive" : "text-muted-foreground")}>
+            {issue === "step" ? t("worklogStepError") : issue === "range" ? t("worklogRangeError") : t("worklogHint")}
+          </p>
         </form>
       )}
       {worklogs.isPending ? (
@@ -480,8 +488,8 @@ function WorklogSection({ task }: { task: Task }) {
                 {log.employeeName}
                 {log.note ? ` · ${log.note}` : ""}
               </span>
-              {log.mine && (
-                <button type="button" aria-label={t("delete")} className="text-muted-foreground ml-auto" onClick={() => setDeleting(log.id)}>
+              {log.canDelete && (
+                <button type="button" aria-label={t("delete")} className="text-muted-foreground ml-auto" onClick={() => setDeleting(log)}>
                   <Trash2Icon className="size-3.5" />
                 </button>
               )}
@@ -492,12 +500,16 @@ function WorklogSection({ task }: { task: Task }) {
       <ConfirmDialog
         open={!!deleting}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title={t("deleteLogTitle")}
-        description={t("deleteLogDescription")}
+        title={deleting && !deleting.mine ? t("deleteOthersLogTitle", { name: deleting.employeeName ?? "—" }) : t("deleteLogTitle")}
+        description={
+          deleting && !deleting.mine
+            ? t("deleteOthersLogDescription", { name: deleting.employeeName ?? "—" })
+            : t("deleteLogDescription")
+        }
         confirmLabel={t("delete")}
         destructive
         onConfirm={() =>
-          remove.mutateAsync(deleting!).then(
+          remove.mutateAsync(deleting!.id).then(
             () => setDeleting(null),
             (error) => {
               toast.error(errorMessage(error));
