@@ -4,7 +4,14 @@
   "routes": [
     {
       "src": "^/(?:api|oauth2|login/oauth2)/.*$",
+      "has": [{ "type": "header", "key": "x-real-ip", "value": "(?<ip>.+)" }],
       "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": { "key": "x-client-ip" },
+          "args": "$ip"
+        },
         {
           "type": "request.headers",
           "op": "set",
