@@ -11,6 +11,7 @@ import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { todayIsoDate } from "@/lib/format";
 import { freeParts, monthRange, shiftMonth } from "../calendar";
 import { useMyExplanations, useMyLeave, useMyRemoteWork, useMyTimesheet } from "../hooks";
+import { ConfirmationCard } from "./confirmation-card";
 import { DayDetail } from "./day-detail";
 import { ExplanationDialog } from "./explanation-dialog";
 import { LeaveRequestDialog } from "./leave-request-dialog";
@@ -102,6 +103,12 @@ export function TimesheetPage() {
           </TabsList>
           {tab !== "schedule" && monthNav}
         </div>
+
+        {(tab === "calendar" || tab === "list") && month < today.slice(0, 7) && sheet.isSuccess && (
+          <div className="mt-4 empty:hidden">
+            <ConfirmationCard month={month} />
+          </div>
+        )}
 
         <TabsContent value="calendar" className="mt-4">
           {sheet.isPending ? (

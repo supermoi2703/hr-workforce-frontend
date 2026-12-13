@@ -1,4 +1,19 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["iad1"]
+  "regions": ["iad1"],
+  "routes": [
+    {
+      "src": "^/(?:api|oauth2|login/oauth2)/.*$",
+      "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": { "key": "x-client-ip-secret" },
+          "args": "$CLIENT_IP_SECRET",
+          "env": ["CLIENT_IP_SECRET"]
+        }
+      ],
+      "continue": true
+    }
+  ]
 }

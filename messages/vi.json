@@ -1140,12 +1140,15 @@
       "close": "Đóng"
     },
     "networks": {
+      "currentIp": "IP hiện tại của bạn",
+      "useCurrentIp": "Dùng IP này",
+      "currentIpHint": "Chỉ dùng khi bạn đang nối mạng của văn phòng này.",
       "cidr": "Dải IP (CIDR)",
       "note": "Ghi chú (không bắt buộc)",
       "add": "Thêm dải IP",
       "actions": "Thao tác",
       "empty": "Văn phòng này chưa có dải IP",
-      "emptyDescription": "Máy chấm công tại văn phòng này bỏ qua kiểm tra IP cho đến khi bạn thêm dải IP.",
+      "emptyDescription": "Khi hệ thống đặt chế độ chặn chấm công ngoài mạng, máy chấm công ở văn phòng chưa có dải IP cũng bị chặn. Ở chế độ chỉ ghi nhận, máy vẫn chấm bình thường.",
       "remove": "Xóa",
       "removeTitle": "Xóa {cidr}?",
       "removeDescription": "Máy chấm công sẽ kiểm tra IP theo các dải còn lại của văn phòng."
@@ -1412,6 +1415,27 @@
       "send": "Gửi đơn",
       "sent": "Đã gửi đơn đăng ký giờ làm."
     },
+    "confirmation": {
+      "title": "Bảng công tháng này có đúng không? Tổng: {units} công",
+      "hint": "Trả lời trước khi HR chốt kỳ công. Bạn đổi câu trả lời được cho tới lúc đó.",
+      "note": "Ghi chú",
+      "noteHint": "Không bắt buộc khi xác nhận. Khi thắc mắc, ghi rõ ngày nào sai và sai thế nào.",
+      "noteRequired": "Ghi rõ ngày nào sai và sai thế nào.",
+      "confirmButton": "Xác nhận",
+      "disputeButton": "Thắc mắc",
+      "change": "Đổi câu trả lời",
+      "cancel": "Hủy",
+      "sentConfirm": "Đã xác nhận bảng công.",
+      "sentDispute": "Đã gửi thắc mắc cho HR.",
+      "yourNote": "Ghi chú của bạn",
+      "hrReply": "HR trả lời",
+      "changed": "Bảng công đã đổi sau khi bạn trả lời, tổng hiện tại là {units} công.",
+      "state": {
+        "confirmed": "Bạn đã xác nhận {units} công lúc {date}.",
+        "waiting": "Bạn đã gửi thắc mắc lúc {date}, đang chờ HR xử lý.",
+        "handled": "HR đã xử lý thắc mắc bạn gửi lúc {date}."
+      }
+    },
     "errors": {
       "shiftStartOutOfRange": "Giờ bắt đầu không nằm trong các giờ được chọn.",
       "shiftUnchanged": "Đây đã là giờ làm của bạn.",
@@ -1454,6 +1478,7 @@
       "incidentAlreadyCancelled": "Sự cố này đã được hủy.",
       "periodNotLocked": "Kỳ công chưa chốt nên chưa ghi thay đổi muộn được.",
       "periodNotEnded": "Tháng này chưa kết thúc, chưa chốt kỳ được.",
+      "disputeHandled": "Thắc mắc này đã được xử lý hoặc nhân viên đã rút lại.",
       "periodLockScope": "Chỉ HR toàn công ty mới chốt được kỳ công.",
       "periodLockInProgress": "Kỳ công đang được chốt bởi một lần khác, vui lòng thử lại sau.",
       "lockBlockedMissingOut": "Còn ngày thiếu check-out chưa quyết, hãy xử lý hết rồi chốt lại.",
@@ -5333,6 +5358,23 @@
       "pendingLeaveRequests": "Đơn nghỉ đang chờ",
       "absentUnexplained": "Ngày vắng chưa giải trình",
       "employeesWithoutRows": "Nhân viên chưa có dòng công"
+    },
+    "confirmations": {
+      "title": "Nhân viên xác nhận bảng công",
+      "counts": "{confirmed} đã xác nhận, {disputed} thắc mắc, trên tổng số {employees} nhân viên.",
+      "changed": "{count} người có tổng công thay đổi sau khi xác nhận.",
+      "open": "Còn {count} thắc mắc chưa xử lý. Thắc mắc không chặn chốt kỳ.",
+      "waiting": "Chờ xử lý",
+      "handled": "Đã xử lý",
+      "units": "lúc gửi {then} công, hiện tại {now} công",
+      "reply": "{name} trả lời",
+      "handle": "Xử lý",
+      "handleTitle": "Xử lý thắc mắc của {name}",
+      "handleDescription": "Nếu công sai, sửa ở Lịch đội trước rồi trả lời tại đây. Thao tác này không đổi bảng công.",
+      "replyLabel": "Trả lời cho nhân viên",
+      "submit": "Gửi trả lời",
+      "cancel": "Hủy",
+      "sent": "Đã trả lời thắc mắc."
     },
     "lock": "Chốt kỳ",
     "lockCompanyOnly": "Chỉ HR toàn công ty chốt được kỳ.",

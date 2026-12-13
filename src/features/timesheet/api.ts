@@ -5,6 +5,7 @@ import type {
   AdjustmentResult,
   AttendanceIncident,
   BatchItemResult,
+  ConfirmationKind,
   DecisionBody,
   DecisionResult,
   Explanation,
@@ -15,7 +16,9 @@ import type {
   LateChange,
   LockCheck,
   LockResult,
+  MyConfirmation,
   PendingDecisionDay,
+  PeriodConfirmationSummary,
   PeriodRow,
   EmployeeTimesheet,
   LeaveBalance,
@@ -157,5 +160,17 @@ export const listTimesheetPeriods = (year: number) => http.get<PeriodRow[]>("/ap
 export const getLockCheck = (month: string) => http.get<LockCheck>(`/api/timesheet-days/periods/${month}/lock-check`);
 
 export const lockTimesheetPeriod = (month: string) => http.post<LockResult>(`/api/timesheet-days/periods/${month}/lock`);
+
+export const getMyConfirmation = (month: string) =>
+  http.get<MyConfirmation>(`/api/timesheet-days/periods/${month}/my-confirmation`);
+
+export const respondTimesheet = (month: string, kind: ConfirmationKind, note?: string) =>
+  http.post<MyConfirmation>(`/api/timesheet-days/periods/${month}/my-confirmation`, { kind, note });
+
+export const getPeriodConfirmations = (month: string) =>
+  http.get<PeriodConfirmationSummary>(`/api/timesheet-days/periods/${month}/confirmations`);
+
+export const handleDispute = (id: string, note: string) =>
+  http.post<void>(`/api/timesheet-days/confirmations/${id}/handle`, { note });
 
 export const listLateChanges = (month: string) => http.get<LateChange[]>("/api/timesheet-days/late-changes", { query: { month } });

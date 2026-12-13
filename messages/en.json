@@ -1140,12 +1140,15 @@
       "close": "Close"
     },
     "networks": {
+      "currentIp": "Your current IP",
+      "useCurrentIp": "Use this IP",
+      "currentIpHint": "Only use it while connected to this office's network.",
       "cidr": "IP range (CIDR)",
       "note": "Note (optional)",
       "add": "Add range",
       "actions": "Actions",
       "empty": "No IP ranges for this office",
-      "emptyDescription": "Kiosks in this office skip IP checks until you add a range.",
+      "emptyDescription": "When the system blocks punches from outside the network, kiosks at an office without an IP range are blocked too. In record-only mode they keep working.",
       "remove": "Remove",
       "removeTitle": "Remove {cidr}?",
       "removeDescription": "The kiosk will use the remaining office ranges for IP checks."
@@ -1412,6 +1415,27 @@
       "send": "Send",
       "sent": "Request sent."
     },
+    "confirmation": {
+      "title": "Is this month's timesheet correct? Total: {units} days",
+      "hint": "Answer before HR locks the period. You can change your answer until then.",
+      "note": "Note",
+      "noteHint": "Optional when confirming. For a dispute, say which day is wrong and how.",
+      "noteRequired": "Say which day is wrong and how.",
+      "confirmButton": "Confirm",
+      "disputeButton": "Dispute",
+      "change": "Change answer",
+      "cancel": "Cancel",
+      "sentConfirm": "Timesheet confirmed.",
+      "sentDispute": "Dispute sent to HR.",
+      "yourNote": "Your note",
+      "hrReply": "HR reply",
+      "changed": "The timesheet changed after you answered. The total is now {units} days.",
+      "state": {
+        "confirmed": "You confirmed {units} days at {date}.",
+        "waiting": "You sent a dispute at {date}. HR has not handled it yet.",
+        "handled": "HR has handled the dispute you sent at {date}."
+      }
+    },
     "errors": {
       "shiftStartOutOfRange": "This start time is not one of the allowed times.",
       "shiftUnchanged": "These are already your working hours.",
@@ -1454,6 +1478,7 @@
       "incidentAlreadyCancelled": "This incident has already been cancelled.",
       "periodNotLocked": "The period is not locked yet, so a late change cannot be recorded.",
       "periodNotEnded": "This month has not ended yet, so it cannot be locked.",
+      "disputeHandled": "This dispute has already been handled or withdrawn by the employee.",
       "periodLockScope": "Only company-wide HR can lock a period.",
       "periodLockInProgress": "Another lock of this period is in progress, try again later.",
       "lockBlockedMissingOut": "Some missing check-out days are still undecided. Decide them all, then lock again.",
@@ -5333,6 +5358,23 @@
       "pendingLeaveRequests": "Pending leave requests",
       "absentUnexplained": "Absent days without explanation",
       "employeesWithoutRows": "Employees without timesheet rows"
+    },
+    "confirmations": {
+      "title": "Timesheet confirmations",
+      "counts": "{confirmed} confirmed, {disputed} disputed, out of {employees} employees.",
+      "changed": "{count} people had their total changed after confirming.",
+      "open": "{count} disputes are not handled yet. Disputes do not block locking.",
+      "waiting": "Waiting",
+      "handled": "Handled",
+      "units": "{then} days when sent, {now} days now",
+      "reply": "Reply from {name}",
+      "handle": "Handle",
+      "handleTitle": "Handle the dispute from {name}",
+      "handleDescription": "If the timesheet is wrong, fix it in the team calendar first, then reply here. This does not change the timesheet.",
+      "replyLabel": "Reply to the employee",
+      "submit": "Send reply",
+      "cancel": "Cancel",
+      "sent": "Reply sent."
     },
     "lock": "Lock period",
     "lockCompanyOnly": "Only company-wide HR can lock a period.",
