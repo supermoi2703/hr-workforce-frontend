@@ -18,6 +18,7 @@ import { formatDate, formatDateTime, formatNumber, todayIsoDate } from "@/lib/fo
 import { canLockPeriod, periodTone } from "../explanation";
 import { useLateChanges, useLockCheck, useLockPeriod, useTimesheetErrorMessage, useTimesheetPeriods } from "../hooks";
 import type { LockResult, PeriodRow } from "../types";
+import { PeriodConfirmations } from "./period-confirmations";
 
 /**
  * Kỳ công theo năm: 12 tháng với trạng thái và số ngày còn chặn. Chọn một kỳ để xem kiểm tra trước khi chốt (ngày
@@ -229,6 +230,8 @@ function PeriodPanel({ row }: { row: PeriodRow }) {
           )}
         </div>
       )}
+
+      {row.endDate < todayIsoDate() && <PeriodConfirmations month={row.month} />}
 
       {confirming && (
         <Dialog open onOpenChange={(next) => !next && !lock.isPending && setConfirming(false)}>

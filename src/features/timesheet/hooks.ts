@@ -19,6 +19,8 @@ import {
   getAttendanceOffices,
   getOwnAttendanceOffice,
   getLockCheck,
+  getMyConfirmation,
+  getPeriodConfirmations,
   getMyBalance,
   getMyRemoteUsage,
   getMySchedule,
@@ -31,8 +33,10 @@ import {
   listLateChanges,
   listMyExplanations,
   listPendingDecisions,
+  handleDispute,
   listTimesheetPeriods,
   lockTimesheetPeriod,
+  respondTimesheet,
   submitExplanation,
   listLeaveTypes,
   listMyLeave,
@@ -48,7 +52,7 @@ import {
   withdrawRemoteWork,
   withdrawShiftChange,
 } from "./api";
-import type { ApprovalSummary, DecisionBody, ExplanationBody, LeaveDraft, RemoteWorkDraft, TimeApprovalType } from "./types";
+import type { ApprovalSummary, ConfirmationKind, DecisionBody, ExplanationBody, LeaveDraft, RemoteWorkDraft, TimeApprovalType } from "./types";
 
 /** Loại yêu cầu duyệt của cụm công & phép, hiện ở tab "Cần tôi duyệt". */
 export const TIME_APPROVAL_TYPES: TimeApprovalType[] = ["LEAVE", "LEAVE_CANCEL", "WFH", "WFH_CANCEL", "SHIFT_CHANGE", "OVERTIME"];
@@ -79,6 +83,8 @@ export const timesheetKeys = {
   periods: (year: number) => ["timesheet", "periods", year] as const,
   lockCheck: (month: string) => ["timesheet", "lock-check", month] as const,
   lateChanges: (month: string) => ["timesheet", "late-changes", month] as const,
+  myConfirmation: (month: string) => ["timesheet", "my-confirmation", month] as const,
+  periodConfirmations: (month: string) => ["timesheet", "period-confirmations", month] as const,
 };
 
 export function useMyTimesheet(from: string, to: string) {
@@ -228,6 +234,14 @@ export function useTimesheetPeriods(year: number, enabled = true) {
   return useQuery({ queryKey: timesheetKeys.periods(year), queryFn: () => listTimesheetPeriods(year), enabled });
 }
 
+export function useMyConfirmation(month: string) {
+  return useQuery({ queryKey: timesheetKeys.myConfirmation(month), queryFn: () => getMyConfirmation(month) });
+}
+
+export function usePeriodConfirmations(month: string) {
+  return useQuery({ queryKey: timesheetKeys.periodConfirmations(month), queryFn: () => getPeriodConfirmations(month) });
+}
+
 export function useLockCheck(month: string | null) {
   return useQuery({
     queryKey: timesheetKeys.lockCheck(month ?? ""),
@@ -335,6 +349,20 @@ export function useDecideMissingOutBatch() {
   return useMutation({ mutationFn: (items: DecisionBody[]) => decideMissingOutBatch(items), onSuccess: invalidate });
 }
 
+// Lỗi cũng tải lại: kỳ có thể vừa bị chốt, hoặc người khác vừa xử lý thắc mắc.
+export function useRespondTimesheet(month: string) {
+  const invalidate = useInvalidateAll();
+  return useMutation({
+    mutationFn: ({ kind, note }: { kind: ConfirmationKind; note?: string }) => respondTimesheet(month, kind, note),
+    onSettled: invalidate,
+  });
+}
+
+export function useHandleDispute() {
+  const invalidate = useInvalidateAll();
+  return useMutation({ mutationFn: ({ id, note }: { id: string; note: string }) => handleDispute(id, note), onSettled: invalidate });
+}
+
 export function useLockPeriod() {
   const invalidate = useInvalidateAll();
   return useMutation({ mutationFn: lockTimesheetPeriod, onSuccess: invalidate });
@@ -384,6 +412,7 @@ const ERROR_KEYS: Record<string, TimesheetErrorKey> = {
   PERIOD_NOT_LOCKED: "periodNotLocked",
   PERIOD_NOT_ENDED: "periodNotEnded",
   PERIOD_LOCK_SCOPE: "periodLockScope",
+  TIMESHEET_DISPUTE_HANDLED: "disputeHandled",
   PERIOD_LOCK_IN_PROGRESS: "periodLockInProgress",
   LOCK_BLOCKED_MISSING_OUT: "lockBlockedMissingOut",
   LOCK_BLOCKED_PENDING_OVERTIME: "lockBlockedPendingOvertime",

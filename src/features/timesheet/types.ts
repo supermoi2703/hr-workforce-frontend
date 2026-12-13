@@ -389,6 +389,51 @@ export type LockResult = {
   alreadyLocked: boolean;
 };
 
+/** CONFIRM: "Xác nhận", DISPUTE: "Thắc mắc". */
+export type ConfirmationKind = "CONFIRM" | "DISPUTE";
+
+/** Trả lời của tôi về bảng công tháng. changed: tổng công đã đổi so với lúc trả lời. */
+export type MyConfirmation = {
+  month: string;
+  status: PeriodStatus;
+  canRespond: boolean;
+  paidUnits: number;
+  changed: boolean;
+  confirmation: {
+    kind: ConfirmationKind;
+    note: string | null;
+    respondedPaidUnits: number;
+    respondedAt: string;
+    handledNote: string | null;
+    handledAt: string | null;
+  } | null;
+};
+
+export type TimesheetDispute = {
+  id: string;
+  employeeId: string;
+  employeeCode: string;
+  name: string;
+  note: string;
+  respondedPaidUnits: number;
+  paidUnits: number;
+  respondedAt: string;
+  handledNote: string | null;
+  handledByName: string | null;
+  handledAt: string | null;
+};
+
+/** Số đếm trong phạm vi dữ liệu của HR; disputes tối đa 200 dòng, chưa xử lý trước. */
+export type PeriodConfirmationSummary = {
+  month: string;
+  employees: number;
+  confirmed: number;
+  changed: number;
+  disputed: number;
+  openDisputes: number;
+  disputes: TimesheetDispute[];
+};
+
 export type LateChange = {
   id: string;
   employeeId: string;
