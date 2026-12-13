@@ -1140,12 +1140,15 @@
       "close": "Đóng"
     },
     "networks": {
+      "currentIp": "IP hiện tại của bạn",
+      "useCurrentIp": "Dùng IP này",
+      "currentIpHint": "Chỉ dùng khi bạn đang nối mạng của văn phòng này.",
       "cidr": "Dải IP (CIDR)",
       "note": "Ghi chú (không bắt buộc)",
       "add": "Thêm dải IP",
       "actions": "Thao tác",
       "empty": "Văn phòng này chưa có dải IP",
-      "emptyDescription": "Máy chấm công tại văn phòng này bỏ qua kiểm tra IP cho đến khi bạn thêm dải IP.",
+      "emptyDescription": "Khi hệ thống đặt chế độ chặn chấm công ngoài mạng, máy chấm công ở văn phòng chưa có dải IP cũng bị chặn. Ở chế độ chỉ ghi nhận, máy vẫn chấm bình thường.",
       "remove": "Xóa",
       "removeTitle": "Xóa {cidr}?",
       "removeDescription": "Máy chấm công sẽ kiểm tra IP theo các dải còn lại của văn phòng."

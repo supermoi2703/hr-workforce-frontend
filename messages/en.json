@@ -1140,12 +1140,15 @@
       "close": "Close"
     },
     "networks": {
+      "currentIp": "Your current IP",
+      "useCurrentIp": "Use this IP",
+      "currentIpHint": "Only use it while connected to this office's network.",
       "cidr": "IP range (CIDR)",
       "note": "Note (optional)",
       "add": "Add range",
       "actions": "Actions",
       "empty": "No IP ranges for this office",
-      "emptyDescription": "Kiosks in this office skip IP checks until you add a range.",
+      "emptyDescription": "When the system blocks punches from outside the network, kiosks at an office without an IP range are blocked too. In record-only mode they keep working.",
       "remove": "Remove",
       "removeTitle": "Remove {cidr}?",
       "removeDescription": "The kiosk will use the remaining office ranges for IP checks."

@@ -30,6 +30,9 @@ export const issueKioskPairingCode = (deviceId: string) =>
 export const revokeKioskDevice = (deviceId: string) =>
   http.post<void>(`/api/kiosk/devices/${enc(deviceId)}/revoke`);
 
+/** IP máy chủ thấy ở người đang gọi; cidr null khi không đọc được địa chỉ. */
+export const getCurrentNetwork = () => http.get<{ ip: string; cidr: string | null }>("/api/kiosk/current-network");
+
 const ipRangesUrl = (officeId: string) => `/api/kiosk/offices/${enc(officeId)}/ip-ranges`;
 export const listOfficeIpRanges = (officeId: string) => http.get<OfficeIpRange[]>(ipRangesUrl(officeId));
 export const createOfficeIpRange = (officeId: string, cidr: string, note: string | null) =>

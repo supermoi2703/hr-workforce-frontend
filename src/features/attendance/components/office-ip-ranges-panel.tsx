@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAttendanceErrorMessage } from "../hooks";
-import { createOfficeIpRange, deleteOfficeIpRange, listOfficeIpRanges } from "../kiosk-api";
+import { createOfficeIpRange, deleteOfficeIpRange, getCurrentNetwork, listOfficeIpRanges } from "../kiosk-api";
 
 export function OfficeIpRangesPanel({ officeId }: { officeId: string }) {
   const t = useTranslations("KioskManagement.networks");
@@ -21,6 +21,7 @@ export function OfficeIpRangesPanel({ officeId }: { officeId: string }) {
   const queryClient = useQueryClient();
   const queryKey = ["attendance", "office-ip-ranges", officeId];
   const networks = useQuery({ queryKey, queryFn: () => listOfficeIpRanges(officeId) });
+  const { data: current } = useQuery({ queryKey: ["attendance", "current-network"], queryFn: getCurrentNetwork });
   const [cidr, setCidr] = useState("");
   const [note, setNote] = useState("");
   const [adding, setAdding] = useState(false);
@@ -55,6 +56,15 @@ export function OfficeIpRangesPanel({ officeId }: { officeId: string }) {
 
   return (
     <div className="space-y-4">
+      {current && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span>{t("currentIp")}: <span className="font-mono">{current.ip}</span></span>
+          {current.cidr && (
+            <Button type="button" variant="outline" size="sm" disabled={adding} onClick={() => setCidr(current.cidr!)}>{t("useCurrentIp")}</Button>
+          )}
+          <span className="text-muted-foreground">{t("currentIpHint")}</span>
+        </div>
+      )}
       <form className="flex flex-wrap items-end gap-3" onSubmit={addNetwork}>
         <div className="space-y-2">
           <Label htmlFor="office-cidr">{t("cidr")}</Label>
