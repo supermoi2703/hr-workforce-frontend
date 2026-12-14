@@ -96,14 +96,14 @@ function PeriodActions({ month, period, canManage }: { month: string; period?: P
             <Badge variant={period.timesheetLocked ? "success" : "warning"}>{t(period.timesheetLocked ? "timesheetLocked" : "timesheetOpen")}</Badge>
             {period.payrollSubmitted && <Badge variant="secondary">{t("payrollSubmitted")}</Badge>}
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <dl className="grid grid-cols-4 gap-x-3 gap-y-1">
             {(["total", "locked", "adjusted", "pmNotRated"] as const).map((key) => (
-              <dl key={key} className="rounded-lg border p-3">
-                <dt className="text-sm text-muted-foreground">{t(`progress.${key}`)}</dt>
-                <dd className="text-xl font-semibold tabular-nums">{period.progress[key]}</dd>
-              </dl>
+              <div key={key} className="row-span-2 grid grid-rows-subgrid">
+                <dt className="text-xs text-muted-foreground sm:text-sm">{t(`progress.${key}`)}</dt>
+                <dd className="text-lg font-semibold tabular-nums">{period.progress[key]}</dd>
+              </div>
             ))}
-          </div>
+          </dl>
           {period.computedAt && <p className="text-xs text-muted-foreground">{t("computedAt", { date: formatDateTime(period.computedAt) })}</p>}
           {canManage && next === "LOCKED" && !period.timesheetLocked && <p className="text-sm">{t("errors.timesheetNotLocked")}</p>}
         </>
@@ -131,19 +131,19 @@ function DepartmentProgress({ detail }: { detail: PeriodDetail }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>{t("department")}</TableHead>
+              <TableHead className="pl-4">{t("department")}</TableHead>
               <TableHead>{t("progress.total")}</TableHead>
               <TableHead>{t("progress.locked")}</TableHead>
-              <TableHead>{t("progress.pmNotRated")}</TableHead>
+              <TableHead className="pr-4">{t("progress.pmNotRated")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {detail.departments.map((department) => (
               <TableRow key={department.departmentId ?? "none"}>
-                <TableCell className="whitespace-normal">{department.departmentName ?? department.departmentCode ?? t("noDepartment")}</TableCell>
+                <TableCell className="pl-4 whitespace-normal">{department.departmentName ?? department.departmentCode ?? t("noDepartment")}</TableCell>
                 <TableCell className="tabular-nums">{department.total}</TableCell>
                 <TableCell className="tabular-nums">{department.locked}</TableCell>
-                <TableCell className="tabular-nums">{department.pmNotRated}</TableCell>
+                <TableCell className="pr-4 tabular-nums">{department.pmNotRated}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -167,18 +167,18 @@ function HrReviewList({ month, departments }: { month: string; departments: Peri
   }
 
   return (
-    <section className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="@container space-y-3">
+      <div className="flex flex-col gap-3 @3xl:flex-row @3xl:items-center @3xl:justify-between">
         <h2 className="font-semibold">{t("employeeReviews")}</h2>
-        <div className="flex flex-wrap gap-2">
-          <ChoiceSelect className="min-w-36" ariaLabel={t("office")} noneLabel={t("allOffices")} disabled={offices.isPending || offices.isError}
+        <div className="flex flex-col gap-2 @xl:flex-row">
+          <ChoiceSelect className="@xl:w-44" ariaLabel={t("office")} noneLabel={t("allOffices")} disabled={offices.isPending || offices.isError}
             choices={(offices.data ?? []).map((office) => ({ value: office.id, label: office.name }))}
             value={filters.officeId ?? ""} onChange={(value) => changeFilter("officeId", value || undefined)} />
-          <ChoiceSelect className="min-w-36" ariaLabel={t("department")} noneLabel={t("allDepartments")}
+          <ChoiceSelect className="@xl:w-44" ariaLabel={t("department")} noneLabel={t("allDepartments")}
             choices={departments.flatMap(({ departmentName, departmentId }) => departmentId && departmentName
               ? [{ value: departmentId, label: departmentName }] : [])}
             value={filters.departmentId ?? ""} onChange={(value) => changeFilter("departmentId", value || undefined)} />
-          <ChoiceSelect className="min-w-36" ariaLabel={t("reviewStatus")} noneLabel={t("allStatuses")}
+          <ChoiceSelect className="@xl:w-44" ariaLabel={t("reviewStatus")} noneLabel={t("allStatuses")}
             choices={["IN_REVIEW", "LOCKED"].map((value) => ({ value, label: t(value === "LOCKED" ? "status.LOCKED" : "status.IN_REVIEW") }))}
             value={filters.status ?? ""} onChange={(value) => changeFilter("status", (value || undefined) as ReviewStatus | undefined)} />
         </div>

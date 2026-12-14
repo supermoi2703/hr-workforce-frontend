@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { LockKeyholeIcon, PencilIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { ChoiceSelect } from "@/components/shared/choice-select";
 import { EmptyState, LoadingState } from "@/components/shared/states";
 import { Badge } from "@/components/ui/badge";
@@ -10,12 +10,14 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { formatKpiHours } from "../format";
 import { useKpiMutation, useKpiRatings } from "../hooks";
 import type { RatingProject, RatingTarget } from "../types";
 import { KpiErrorState, KpiHeader, KpiPeriodLine, useKpiMonth, type KpiPageProps } from "./common";
 
 export function RatingsPage({ initialMonth }: KpiPageProps) {
   const t = useTranslations("Kpi");
+  const format = useFormatter();
   const { month, valid, changeMonth } = useKpiMonth(initialMonth);
   const query = useKpiRatings(month);
   const [selected, select] = useState<{ projectId: string; employeeId: string } | null>(null);
@@ -44,7 +46,10 @@ export function RatingsPage({ initialMonth }: KpiPageProps) {
                     <li key={person.employeeId} className="flex flex-wrap items-center justify-between gap-3 p-4">
                       <div className="min-w-0">
                         <p className="font-medium">{person.employeeName ?? person.employeeCode ?? "—"}</p>
-                        <p className="text-sm text-muted-foreground">{t("ratingWork", { count: person.taskCount, minutes: person.doneMinutes })}</p>
+                        <p className="text-sm text-muted-foreground">{t("ratingWork", {
+                          count: person.taskCount,
+                          hours: formatKpiHours(person.doneMinutes, format),
+                        })}</p>
                         {person.note && <p className="mt-1 text-sm break-words whitespace-pre-wrap">{person.note}</p>}
                       </div>
                       <div className="flex flex-wrap items-center gap-2">

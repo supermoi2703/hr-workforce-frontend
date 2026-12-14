@@ -242,7 +242,7 @@ describe("chốt công hai cấp", () => {
     expect(html).not.toMatch(lockButton);
   });
 
-  it("P4-2 bảng hiện ba trạng thái, việc còn lại và lịch sử chốt hoặc trả lại", () => {
+  it("P4-2 bảng hiện ba trạng thái, việc còn lại và lịch sử chốt hoặc mở lại", () => {
     mocks.periodOffices.mockReturnValue({ data: [
       office({ missingOut: 18, openDisputes: 2, canClose: false, reopenReason: "Bổ sung giấy nghỉ",
         reopenedAt: closedAt, reopenedByName: "Lê Chi" }),
@@ -258,7 +258,7 @@ describe("chốt công hai cấp", () => {
     expect(html).toMatch(/data-variant="warning"[^>]*>Đang xử lý</);
     expect(html).toMatch(/data-variant="warning"[^>]*>Cần chốt bổ sung</);
     expect(html).toMatch(/data-variant="success"[^>]*>Đã chốt</);
-    expect(html).toContain("Trả lại: Bổ sung giấy nghỉ");
+    expect(html).toContain("Mở lại: Bổ sung giấy nghỉ");
     expect(html).toContain("Lê Chi · ");
     expect(html).toContain(" · Trần Chi");
     const closeButtons = [...html.matchAll(/<button\b([^>]*)>Chốt công<\/button>/g)];
@@ -294,10 +294,10 @@ describe("chốt công hai cấp", () => {
     expect(mocks.pending).not.toHaveBeenCalled();
   });
 
-  it("P4-3d văn phòng được trả lại hiện lý do và có thể chốt lại khi đã hết việc", () => {
+  it("P4-3d văn phòng được mở lại hiện lý do và có thể chốt lại khi đã hết việc", () => {
     mocks.periodOffices.mockReturnValue({ data: [office({ reopenReason: "Sửa công ngày 12" })] });
     const html = page("2026-11", "OPEN", officeCheck);
-    expect(footer(html)).toContain("Được trả lại: Sửa công ngày 12");
+    expect(footer(html)).toContain("Được mở lại: Sửa công ngày 12");
     expect(footer(html)).toMatch(officeCloseButton);
     expect(footer(html)?.match(officeCloseButton)?.[1]).not.toContain('disabled=""');
     expect(html).not.toMatch(lockButton);
@@ -311,15 +311,15 @@ describe("chốt công hai cấp", () => {
     expect(footer(html)?.match(lockButton)?.[1]).toContain('disabled=""');
   });
 
-  it("P4-5 chỉ văn phòng có canReopen mới hiện nút Trả lại", () => {
+  it("P4-5 chỉ văn phòng có canReopen mới hiện nút Mở lại", () => {
     mocks.periodOffices.mockReturnValue({ data: [
       closedOffice,
       { ...closedOffice, officeId: "office-2", officeName: "Đà Nẵng", canReopen: true },
     ] });
     const html = page("2026-11", "OPEN");
     const rows = [...html.matchAll(/<tr\b[^>]*>(.*?)<\/tr>/g)];
-    expect(rows.find((row) => row[1].includes("Hà Nội"))?.[1]).not.toMatch(/>Trả lại<\/button>/);
-    expect(rows.find((row) => row[1].includes("Đà Nẵng"))?.[1]).toMatch(/>Trả lại<\/button>/);
+    expect(rows.find((row) => row[1].includes("Hà Nội"))?.[1]).not.toMatch(/>Mở lại<\/button>/);
+    expect(rows.find((row) => row[1].includes("Đà Nẵng"))?.[1]).toMatch(/>Mở lại<\/button>/);
     expect(html).not.toMatch(/>Chốt công<\/button>/);
   });
 
@@ -332,14 +332,14 @@ describe("chốt công hai cấp", () => {
     expect(dialog(0)).not.toContain("chưa xác nhận");
   });
 
-  it("P4-7 lý do trả lại bắt buộc và giới hạn 1000 ký tự", () => {
+  it("P4-7 lý do mở lại bắt buộc và giới hạn 1000 ký tự", () => {
     const html = render(<PeriodOfficeActionDialog month="2026-11" office={{ ...closedOffice, canReopen: true }}
       kind="reopen" onClose={vi.fn()} />);
-    expect(html).toContain("Trả lại bảng công tháng 11/2026 của văn phòng Hà Nội?");
+    expect(html).toContain("Mở lại bảng công tháng 11/2026 của văn phòng Hà Nội?");
     const textarea = html.match(/<textarea\b[^>]*>/)?.[0];
     expect(textarea).toContain('required=""');
     expect(textarea).toContain('maxLength="1000"');
-    expect(html.match(/<button\b([^>]*)>Trả lại<\/button>/)?.[1]).toContain('disabled=""');
+    expect(html.match(/<button\b([^>]*)>Mở lại<\/button>/)?.[1]).toContain('disabled=""');
   });
 });
 
