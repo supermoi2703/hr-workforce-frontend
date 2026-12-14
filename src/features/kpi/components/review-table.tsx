@@ -15,20 +15,20 @@ export function ReviewTable({ reviews, onSelect }: { reviews: ReviewRow[]; onSel
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>{t("employee")}</TableHead>
+            <TableHead className="pl-4">{t("employee")}</TableHead>
             <TableHead className="hidden lg:table-cell">{t("onTime")}</TableHead>
             <TableHead className="hidden lg:table-cell">{t("attendance")}</TableHead>
             <TableHead className="hidden lg:table-cell">{t("pmScore")}</TableHead>
             <TableHead className="hidden sm:table-cell">{t("machine")}</TableHead>
             <TableHead className="hidden sm:table-cell">{t("adjusted")}</TableHead>
             <TableHead>{t("final")}</TableHead>
-            <TableHead>{t("reviewStatus")}</TableHead>
+            <TableHead className="pr-4">{t("reviewStatus")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {reviews.map((review) => (
             <TableRow key={review.id}>
-              <TableCell>
+              <TableCell className="pl-4">
                 <Button variant="link" className="h-auto max-w-full p-0 text-left whitespace-normal" onClick={() => onSelect(review.id)}>
                   {review.employeeName ?? review.employeeCode ?? "—"}
                 </Button>
@@ -43,7 +43,7 @@ export function ReviewTable({ reviews, onSelect }: { reviews: ReviewRow[]; onSel
               <TableCell className="hidden tabular-nums sm:table-cell">{formatNumber(review.machineCoefficient)}</TableCell>
               <TableCell className="hidden tabular-nums sm:table-cell">{formatNumber(review.adjustedCoefficient)}</TableCell>
               <TableCell className="font-medium tabular-nums">{formatNumber(review.finalCoefficient)}</TableCell>
-              <TableCell><KpiStatus status={review.status} /></TableCell>
+              <TableCell className="pr-4"><KpiStatus status={review.status} /></TableCell>
             </TableRow>
           ))}
         </TableBody>
