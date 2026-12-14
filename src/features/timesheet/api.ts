@@ -7,7 +7,6 @@ import type {
   BatchItemResult,
   ConfirmationKind,
   DecisionBody,
-  DecisionResult,
   Explanation,
   ExplanationBody,
   IncidentCancellation,
@@ -19,6 +18,7 @@ import type {
   MyConfirmation,
   PendingDecisionDay,
   PeriodConfirmationSummary,
+  PeriodOffice,
   PeriodRow,
   EmployeeTimesheet,
   LeaveBalance,
@@ -147,9 +147,6 @@ export const hrDecideExplanation = (id: string, approved: boolean, reason: strin
 export const listPendingDecisions = (from?: string, to?: string) =>
   http.get<PendingDecisionDay[]>("/api/timesheet-days/pending-decisions", { query: { from, to } });
 
-export const decideMissingOut = (body: DecisionBody) =>
-  http.post<DecisionResult>("/api/timesheet-days/decisions", body);
-
 export const decideMissingOutBatch = (items: DecisionBody[]) =>
   http.post<BatchItemResult[]>("/api/timesheet-days/decisions/batch", { items });
 
@@ -161,14 +158,23 @@ export const getLockCheck = (month: string) => http.get<LockCheck>(`/api/timeshe
 
 export const lockTimesheetPeriod = (month: string) => http.post<LockResult>(`/api/timesheet-days/periods/${month}/lock`);
 
+export const listPeriodOffices = (month: string) =>
+  http.get<PeriodOffice[]>(`/api/timesheet-days/periods/${month}/offices`);
+
+export const closePeriodOffice = ({ month, officeId }: { month: string; officeId: string }) =>
+  http.post<PeriodOffice>(`/api/timesheet-days/periods/${month}/offices/${officeId}/close`);
+
+export const reopenPeriodOffice = ({ month, officeId, reason }: { month: string; officeId: string; reason: string }) =>
+  http.post<PeriodOffice>(`/api/timesheet-days/periods/${month}/offices/${officeId}/reopen`, { reason });
+
 export const getMyConfirmation = (month: string) =>
   http.get<MyConfirmation>(`/api/timesheet-days/periods/${month}/my-confirmation`);
 
 export const respondTimesheet = (month: string, kind: ConfirmationKind, note?: string) =>
   http.post<MyConfirmation>(`/api/timesheet-days/periods/${month}/my-confirmation`, { kind, note });
 
-export const getPeriodConfirmations = (month: string) =>
-  http.get<PeriodConfirmationSummary>(`/api/timesheet-days/periods/${month}/confirmations`);
+export const getPeriodConfirmations = (month: string, officeId?: string) =>
+  http.get<PeriodConfirmationSummary>(`/api/timesheet-days/periods/${month}/confirmations`, { query: { officeId } });
 
 export const handleDispute = (id: string, note: string) =>
   http.post<void>(`/api/timesheet-days/confirmations/${id}/handle`, { note });

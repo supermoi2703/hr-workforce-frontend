@@ -17,10 +17,10 @@ import { useWindowLabel } from "./overtime-list";
 import { MonthPicker } from "@/components/shared/month-picker";
 
 /** Báo cáo làm thêm giờ cho HR (overtime:read): lọc theo tháng, văn phòng, trạng thái; phân trang phía server. */
-export function OvertimeManagePage() {
+export function OvertimeManagePage({ initialMonth }: { initialMonth?: string }) {
   const t = useTranslations("Overtime.manage");
   const tStatus = useTranslations("Overtime.statuses");
-  const [monthInput, setMonthInput] = useState(todayIsoDate().slice(0, 7));
+  const [monthInput, setMonthInput] = useState(initialMonth ?? todayIsoDate().slice(0, 7));
   const [officeId, setOfficeId] = useState("");
   const [status, setStatus] = useState("");
   const tableState = useDataTableState();

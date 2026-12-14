@@ -12,7 +12,7 @@ import {
   cancelExplanation,
   cancelLeave,
   cancelRemoteWork,
-  decideMissingOut,
+  closePeriodOffice,
   decideMissingOutBatch,
   createAttendanceIncident,
   getAttendanceIncidents,
@@ -34,6 +34,7 @@ import {
   listMyExplanations,
   listPendingDecisions,
   handleDispute,
+  listPeriodOffices,
   listTimesheetPeriods,
   lockTimesheetPeriod,
   respondTimesheet,
@@ -45,6 +46,7 @@ import {
   previewLeave,
   previewRemoteWork,
   reject,
+  reopenPeriodOffice,
   submitLeave,
   submitRemoteWork,
   submitShiftChange,
@@ -52,7 +54,7 @@ import {
   withdrawRemoteWork,
   withdrawShiftChange,
 } from "./api";
-import type { ApprovalSummary, ConfirmationKind, DecisionBody, ExplanationBody, LeaveDraft, RemoteWorkDraft, TimeApprovalType } from "./types";
+import type { ApprovalSummary, BatchItemResult, ConfirmationKind, DecisionBody, ExplanationBody, LeaveDraft, RemoteWorkDraft, TimeApprovalType } from "./types";
 
 /** Loại yêu cầu duyệt của cụm công & phép, hiện ở tab "Cần tôi duyệt". */
 export const TIME_APPROVAL_TYPES: TimeApprovalType[] = ["LEAVE", "LEAVE_CANCEL", "WFH", "WFH_CANCEL", "SHIFT_CHANGE", "OVERTIME"];
@@ -62,6 +64,7 @@ export type TimeApproval = ApprovalSummary & { type: TimeApprovalType };
 export const timesheetKeys = {
   all: ["timesheet"] as const,
   days: (from: string, to: string) => ["timesheet", "days", from, to] as const,
+  employeeDays: (employeeId: string, from: string, to: string) => ["timesheet", "employee-days", employeeId, from, to] as const,
   team: (from: string, to: string, officeId?: string) => ["timesheet", "team", from, to, officeId] as const,
   offices: ["timesheet", "offices"] as const,
   ownOffice: (employeeId?: string | null) => ["timesheet", "own-office", employeeId] as const,
@@ -81,10 +84,11 @@ export const timesheetKeys = {
   hrExplanations: ["timesheet", "hr-explanations"] as const,
   pending: (from: string, to: string) => ["timesheet", "pending-decisions", from, to] as const,
   periods: (year: number) => ["timesheet", "periods", year] as const,
+  periodOffices: (month: string) => ["timesheet", "period-offices", month] as const,
   lockCheck: (month: string) => ["timesheet", "lock-check", month] as const,
   lateChanges: (month: string) => ["timesheet", "late-changes", month] as const,
   myConfirmation: (month: string) => ["timesheet", "my-confirmation", month] as const,
-  periodConfirmations: (month: string) => ["timesheet", "period-confirmations", month] as const,
+  periodConfirmations: (month: string, officeId?: string) => ["timesheet", "period-confirmations", month, officeId] as const,
 };
 
 export function useMyTimesheet(from: string, to: string) {
@@ -92,6 +96,14 @@ export function useMyTimesheet(from: string, to: string) {
     queryKey: timesheetKeys.days(from, to),
     queryFn: () => getTimesheet(from, to),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Bảng công của một nhân viên trong phạm vi của HR. */
+export function useEmployeeTimesheet(employeeId: string, from: string, to: string) {
+  return useQuery({
+    queryKey: timesheetKeys.employeeDays(employeeId, from, to),
+    queryFn: () => getTimesheet(from, to, employeeId),
   });
 }
 
@@ -238,8 +250,12 @@ export function useMyConfirmation(month: string) {
   return useQuery({ queryKey: timesheetKeys.myConfirmation(month), queryFn: () => getMyConfirmation(month) });
 }
 
-export function usePeriodConfirmations(month: string) {
-  return useQuery({ queryKey: timesheetKeys.periodConfirmations(month), queryFn: () => getPeriodConfirmations(month) });
+export function usePeriodConfirmations(month: string, officeId?: string) {
+  return useQuery({
+    queryKey: timesheetKeys.periodConfirmations(month, officeId),
+    queryFn: () => getPeriodConfirmations(month, officeId),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useLockCheck(month: string | null) {
@@ -247,6 +263,15 @@ export function useLockCheck(month: string | null) {
     queryKey: timesheetKeys.lockCheck(month ?? ""),
     queryFn: () => getLockCheck(month!),
     enabled: !!month,
+    staleTime: 0,
+  });
+}
+
+export function usePeriodOffices(month: string, enabled: boolean) {
+  return useQuery({
+    queryKey: timesheetKeys.periodOffices(month),
+    queryFn: () => listPeriodOffices(month),
+    enabled,
     staleTime: 0,
   });
 }
@@ -339,14 +364,19 @@ export function useHrDecideExplanation() {
   });
 }
 
-export function useDecideMissingOut() {
-  const invalidate = useInvalidateAll();
-  return useMutation({ mutationFn: (body: DecisionBody) => decideMissingOut(body), onSuccess: invalidate });
-}
-
+// Server nhận tối đa 100 ngày một lần, nhiều hơn thì gửi lần lượt. Lỗi cũng tải lại vì các lần trước đã lưu.
 export function useDecideMissingOutBatch() {
   const invalidate = useInvalidateAll();
-  return useMutation({ mutationFn: (items: DecisionBody[]) => decideMissingOutBatch(items), onSuccess: invalidate });
+  return useMutation({
+    mutationFn: async (items: DecisionBody[]) => {
+      const results: BatchItemResult[] = [];
+      for (let start = 0; start < items.length; start += 100) {
+        results.push(...await decideMissingOutBatch(items.slice(start, start + 100)));
+      }
+      return results;
+    },
+    onSettled: invalidate,
+  });
 }
 
 // Lỗi cũng tải lại: kỳ có thể vừa bị chốt, hoặc người khác vừa xử lý thắc mắc.
@@ -365,7 +395,17 @@ export function useHandleDispute() {
 
 export function useLockPeriod() {
   const invalidate = useInvalidateAll();
-  return useMutation({ mutationFn: lockTimesheetPeriod, onSuccess: invalidate });
+  return useMutation({ mutationFn: lockTimesheetPeriod, onSettled: invalidate });
+}
+
+export function useClosePeriodOffice() {
+  const invalidate = useInvalidateAll();
+  return useMutation({ mutationFn: closePeriodOffice, onSettled: invalidate });
+}
+
+export function useReopenPeriodOffice() {
+  const invalidate = useInvalidateAll();
+  return useMutation({ mutationFn: reopenPeriodOffice, onSettled: invalidate });
 }
 
 export function useDecide() {
@@ -414,6 +454,11 @@ const ERROR_KEYS: Record<string, TimesheetErrorKey> = {
   PERIOD_LOCK_SCOPE: "periodLockScope",
   TIMESHEET_DISPUTE_HANDLED: "disputeHandled",
   PERIOD_LOCK_IN_PROGRESS: "periodLockInProgress",
+  OFFICE_TIMESHEET_CLOSED: "officeTimesheetClosed",
+  OFFICE_CLOSE_BLOCKED: "officeCloseBlocked",
+  OFFICE_ALREADY_CLOSED: "officeAlreadyClosed",
+  OFFICE_NOT_CLOSED: "officeNotClosed",
+  OFFICES_NOT_CLOSED: "officesNotClosed",
   LOCK_BLOCKED_MISSING_OUT: "lockBlockedMissingOut",
   LOCK_BLOCKED_PENDING_OVERTIME: "lockBlockedPendingOvertime",
   LOCK_RECOMPUTE_FAILED: "lockRecomputeFailed",

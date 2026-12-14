@@ -28,12 +28,12 @@ type Tab = "calendar" | "list" | "team" | "schedule";
  * Bảng công của tôi: lịch tháng (bấm ngày để xem chi tiết và xin nghỉ), bảng công dạng danh sách có tổng cuối bảng,
  * giờ làm của tôi (đăng ký giờ riêng). Quản lý và HR văn phòng có thêm lịch đội, gồm cờ chấm ngoài văn phòng.
  */
-export function TimesheetPage() {
+export function TimesheetPage({ initialMonth }: { initialMonth?: string }) {
   const t = useTranslations("Timesheet");
   const { hasRole, hasPermission } = useCurrentUser();
   const today = todayIsoDate();
   const [tab, setTab] = useState<Tab>("calendar");
-  const [month, setMonth] = useState(today.slice(0, 7));
+  const [month, setMonth] = useState(initialMonth ?? today.slice(0, 7));
   const [selected, setSelected] = useState<string>(today);
   const [requesting, setRequesting] = useState<string | null>(null);
   const [requestingRemote, setRequestingRemote] = useState<string | null>(null);

@@ -16,18 +16,24 @@ const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
  * Bảng công dạng danh sách để đối chiếu từng ngày: mỗi dòng một ngày đã tới, tổng cuối bảng (công, lần muộn / sớm,
  * ngày nghỉ có đơn, vắng, thiếu giờ ra). Ngày tương lai không hiện.
  */
-export function TimesheetTable({ sheet, today, onSelect }: { sheet: EmployeeTimesheet; today: string; onSelect: (day: string) => void }) {
+export function TimesheetTable({ sheet, today, compact, onSelect }: {
+  sheet: EmployeeTimesheet;
+  today: string;
+  /** Khung hẹp, chỉ xem một tháng: bỏ cột giờ phải có mặt và năm, để cột trạng thái và số công không bị khuất. */
+  compact?: boolean;
+  onSelect: (day: string) => void;
+}) {
   const t = useTranslations("Timesheet");
   const days = sheet.days.filter((day) => day.workDate <= today);
   const s = sheet.summary;
 
   return (
-    <div className="rounded-xl border">
+    <div className="rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead>{t("table.date")}</TableHead>
-            <TableHead>{t("table.hours")}</TableHead>
+            {!compact && <TableHead>{t("table.hours")}</TableHead>}
             <TableHead>{t("table.in")}</TableHead>
             <TableHead>{t("table.out")}</TableHead>
             <TableHead className="text-right">{t("table.late")}</TableHead>
@@ -42,10 +48,10 @@ export function TimesheetTable({ sheet, today, onSelect }: { sheet: EmployeeTime
             return (
               <TableRow key={day.workDate} className={cn("cursor-pointer", !working && "text-muted-foreground")} onClick={() => onSelect(day.workDate)}>
                 <TableCell className="tabular-nums">
-                  {formatDate(day.workDate)}
+                  {compact ? formatDate(day.workDate).slice(0, 5) : formatDate(day.workDate)}
                   <span className="ml-2 text-xs text-muted-foreground">{t(`weekdays.${WEEKDAYS[weekdayIndex(day.workDate)]}`)}</span>
                 </TableCell>
-                <TableCell className="tabular-nums">{working ? `${hhmm(day.scheduledStart)} – ${hhmm(day.scheduledEnd)}` : "—"}</TableCell>
+                {!compact && <TableCell className="tabular-nums">{working ? `${hhmm(day.scheduledStart)} – ${hhmm(day.scheduledEnd)}` : "—"}</TableCell>}
                 <TableCell className="tabular-nums">{formatTime(day.firstIn)}</TableCell>
                 <TableCell className="tabular-nums">{formatTime(day.lastOut)}</TableCell>
                 <TableCell className={cn("text-right tabular-nums", day.lateMinutes > 0 && "text-warning")}>{day.lateMinutes || "—"}</TableCell>
@@ -74,7 +80,7 @@ export function TimesheetTable({ sheet, today, onSelect }: { sheet: EmployeeTime
         </TableBody>
         <TableFooter>
           <TableRow>
-            <TableCell colSpan={8}>
+            <TableCell colSpan={compact ? 7 : 8}>
               <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
                 <span>{t("summary.paidUnits", { value: formatNumber(s.paidUnits) })}</span>
                 <span>{t("summary.late", { count: s.lateCount, minutes: s.lateMinutes })}</span>

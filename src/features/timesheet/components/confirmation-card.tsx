@@ -13,7 +13,7 @@ import { formatDateTime, formatNumber } from "@/lib/format";
 import { useMyConfirmation, useRespondTimesheet, useTimesheetErrorMessage } from "../hooks";
 import type { ConfirmationKind, MyConfirmation } from "../types";
 
-/** Tháng đã kết thúc: nhân viên xác nhận hoặc thắc mắc bảng công trước khi HR chốt kỳ, và xem HR trả lời. */
+/** Tháng đã kết thúc: nhân viên xác nhận hoặc thắc mắc bảng công trước khi văn phòng chốt công, và xem HR trả lời. */
 export function ConfirmationCard({ month }: { month: string }) {
   const { data } = useMyConfirmation(month);
   // Phần phụ của trang: đang tải, lỗi hoặc không có gì để trả lời thì không chiếm chỗ.

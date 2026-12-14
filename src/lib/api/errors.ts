@@ -53,6 +53,7 @@ const ERROR_MESSAGE_KEYS: Record<string, ErrorMessageKey> = {
   INTERNAL_ERROR: "internal",
   // Tài khoản chưa gắn hồ sơ nhân viên gọi API nghiệp vụ (chấm công, đơn từ...): gặp ở nhiều module.
   EMPLOYEE_PROFILE_REQUIRED: "employeeProfileRequired",
+  OFFICE_TIMESHEET_CLOSED: "officeTimesheetClosed",
 };
 
 /**

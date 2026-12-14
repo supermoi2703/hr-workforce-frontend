@@ -34,3 +34,8 @@ export function monthGrid(month: string): (string | null)[][] {
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
   return weeks;
 }
+
+/** Tháng YYYY-MM lấy từ ?month= trên URL; sai định dạng thì bỏ qua. */
+export function monthParam(value: string | string[] | undefined): string | undefined {
+  return typeof value === "string" && /^\d{4}-(?:0[1-9]|1[0-2])$/.test(value) ? value : undefined;
+}

@@ -1,20 +1,18 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import messages from "../../../messages/vi.json";
 import { ConfirmationCard } from "./components/confirmation-card";
 import { PeriodConfirmations } from "./components/period-confirmations";
 import type { MyConfirmation, PeriodConfirmationSummary, TimesheetDispute } from "./types";
 
-const mocks = vi.hoisted(() => ({ mine: vi.fn(), period: vi.fn() }));
+const mocks = vi.hoisted(() => ({ mine: vi.fn() }));
 
 vi.mock("@/lib/auth/auth-provider", () => ({ useCurrentUser: () => ({ user: { employeeId: "hr-1" } }) }));
 vi.mock("./hooks", () => ({
   useMyConfirmation: mocks.mine,
-  usePeriodConfirmations: mocks.period,
   useRespondTimesheet: () => ({ isPending: false }),
-  useHandleDispute: () => ({ isPending: false }),
   useTimesheetErrorMessage: () => String,
 }));
 
@@ -69,31 +67,52 @@ describe("nhân viên trả lời bảng công tháng", () => {
 
 describe("HR xem thắc mắc của kỳ", () => {
   const dispute: TimesheetDispute = {
-    id: "d1", employeeId: "e1", employeeCode: "NV001", name: "Nguyễn Văn An", note: "Thiếu công ngày 10", respondedPaidUnits: 20,
+    id: "d1", employeeId: "e1", employeeCode: "NV001", name: "Nguyễn Văn An", officeId: "office-1", officeName: "Hà Nội", note: "Thiếu công ngày 10", respondedPaidUnits: 20,
     paidUnits: 21, respondedAt: "2026-12-02T02:00:00Z", handledNote: null, handledByName: null, handledAt: null,
   };
   const summary: PeriodConfirmationSummary = {
-    month: "2026-11", employees: 30, confirmed: 12, changed: 0, disputed: 1, openDisputes: 1, disputes: [dispute],
+    month: "2026-11", employees: 30, confirmed: 12, changed: 0, disputed: 1, openDisputes: 1, offices: [], disputes: [dispute],
   };
-  const panel = (data: PeriodConfirmationSummary) => {
-    mocks.period.mockReturnValue({ isPending: false, isError: false, data });
-    return render(<PeriodConfirmations month="2026-11" />);
-  };
-
-  beforeEach(() => mocks.period.mockReset());
+  const panel = (data: PeriodConfirmationSummary) => render(
+    <PeriodConfirmations endDate="2026-11-30" query={{ data, isError: false, error: null, refetch: vi.fn() }}
+      officeId="" onOfficeChange={vi.fn()} onReview={vi.fn()} />,
+  );
 
   it("hiện số người đã trả lời và nút xử lý thắc mắc còn chờ", () => {
     const html = panel(summary);
     expect(html).toContain("12 đã xác nhận, 1 thắc mắc, trên tổng số 30 nhân viên");
-    expect(html).toContain("không chặn chốt kỳ");
+    expect(html).toContain("Chờ xử lý");
+    expect(html).toContain("20 → 21");
     expect(html).toContain("Xử lý</button>");
+    expect(html).toContain("<table");
   });
 
   it("không cho tự xử lý thắc mắc của mình, và ẩn nút khi đã xử lý", () => {
     expect(panel({ ...summary, disputes: [{ ...dispute, employeeId: "hr-1" }] })).not.toContain("<button");
-    const handled = { ...dispute, handledNote: "Đã bù công", handledByName: "Trần Chi", handledAt: "2026-12-03T02:00:00Z" };
-    const html = panel({ ...summary, openDisputes: 0, disputes: [handled] });
+    const handled = {
+      ...dispute, paidUnits: 20, handledNote: "Đã bù công", handledByName: "Trần Chi", handledAt: "2026-12-03T02:00:00Z",
+    };
+    const html = panel({ ...summary, openDisputes: 0, offices: [], disputes: [handled] });
     expect(html).toContain("Trần Chi trả lời: Đã bù công");
+    expect(html).toMatch(/>20<\/td>/);
+    expect(html).not.toContain("20 → 20");
     expect(html).not.toContain("<button");
+  });
+
+  it("hiện cảnh báo đổi công và câu báo khi không có thắc mắc", () => {
+    const html = panel({ ...summary, changed: 1, disputed: 0, openDisputes: 0, offices: [], disputes: [] });
+    expect(html).toContain("1 người có tổng công thay đổi sau khi xác nhận.");
+    expect(html).toContain("Chưa có thắc mắc.");
+    expect(html).not.toContain("<table");
+  });
+
+  it("HR nhiều văn phòng: có bộ lọc và cột văn phòng; HR một văn phòng thì không", () => {
+    const hanoi = { officeId: "office-1", officeName: "Hà Nội", disputed: 1, openDisputes: 1 };
+    const company = panel({ ...summary, offices: [hanoi, { officeId: "office-2", officeName: "Đà Nẵng", disputed: 2, openDisputes: 2 }] });
+    expect(company).toContain('aria-label="Văn phòng"');
+    expect(company).toMatch(/<td\b[^>]*>Hà Nội<\/td>/);
+    const single = panel({ ...summary, offices: [hanoi] });
+    expect(single).not.toContain('aria-label="Văn phòng"');
+    expect(single).not.toContain("Hà Nội");
   });
 });
