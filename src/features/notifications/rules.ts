@@ -44,6 +44,10 @@ const PARAM_KEYS: Record<NotificationType, readonly string[]> = {
   KPI_REVIEW_READY: ["month"],
   KPI_LOCKED: ["month"],
   WORKLOG_DELETED: ["deletedByName", "minutes", "workDate", "taskKey"],
+  TIMESHEET_DISPUTE_SENT: ["employeeName", "month"],
+  TIMESHEET_DISPUTE_HANDLED: ["month"],
+  TIMESHEET_OFFICE_REOPENED: ["officeName", "month", "reason"],
+  TIMESHEET_OFFICES_CLOSED: ["month"],
 };
 
 /** Tham số là ngày (yyyy-MM-dd) cần định dạng theo kiểu Việt Nam trước khi ghép câu. */

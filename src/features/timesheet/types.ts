@@ -369,6 +369,28 @@ export type LockWarnings = {
   employeesWithoutRows: number;
 };
 
+type PeriodOfficeRef = {
+  officeId: string;
+  officeName: string;
+};
+
+export type PeriodOffice = PeriodOfficeRef & {
+  status: "OPEN" | "PARTIAL" | "CLOSED";
+  employees: number;
+  closedEmployees: number;
+  missingOut: number;
+  pendingOvertime: number;
+  openDisputes: number;
+  notResponded: number;
+  closedAt: string | null;
+  closedByName: string | null;
+  reopenedAt: string | null;
+  reopenedByName: string | null;
+  reopenReason: string | null;
+  canClose: boolean;
+  canReopen: boolean;
+};
+
 export type LockCheck = {
   month: string;
   status: PeriodStatus;
@@ -377,6 +399,7 @@ export type LockCheck = {
   blockers: LockBlocker[];
   blockerTotal: number;
   warnings: LockWarnings;
+  unclosedOffices: PeriodOfficeRef[];
 };
 
 export type LockResult = {
@@ -414,6 +437,8 @@ export type TimesheetDispute = {
   employeeId: string;
   employeeCode: string;
   name: string;
+  officeId: string | null;
+  officeName: string | null;
   note: string;
   respondedPaidUnits: number;
   paidUnits: number;
@@ -423,7 +448,7 @@ export type TimesheetDispute = {
   handledAt: string | null;
 };
 
-/** Số đếm trong phạm vi dữ liệu của HR; disputes tối đa 200 dòng, chưa xử lý trước. */
+/** Số đếm và offices trong phạm vi dữ liệu của HR, không đổi theo bộ lọc; disputes tối đa 200 dòng, chưa xử lý trước. */
 export type PeriodConfirmationSummary = {
   month: string;
   employees: number;
@@ -431,12 +456,16 @@ export type PeriodConfirmationSummary = {
   changed: number;
   disputed: number;
   openDisputes: number;
+  offices: { officeId: string; officeName: string; disputed: number; openDisputes: number }[];
   disputes: TimesheetDispute[];
 };
 
 export type LateChange = {
   id: string;
   employeeId: string;
+  employeeCode: string | null;
+  employeeName: string | null;
+  officeName: string | null;
   workDate: string;
   month: string;
   source: "EXPLANATION_APPROVED" | "LEAVE_APPROVED" | "WFH_APPROVED" | "OVERTIME_APPROVED" | "INCIDENT" | "HR_REQUEST";

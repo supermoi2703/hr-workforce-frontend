@@ -9,14 +9,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Ẩn trên giao diện thôi: backend vẫn tự kiểm tra quyền (chốt kỳ cần phạm vi toàn công ty).
-export default async function Page({ searchParams }: {
-  searchParams: Promise<{ month?: string | string[] }>;
-}) {
-  const { month } = await searchParams;
-  const initialMonth = typeof month === "string" && /^\d{4}-(?:0[1-9]|1[0-2])$/.test(month) ? month : undefined;
+export default function Page() {
   return (
     <RequireAccess access={{ permissions: ["attendance:manage"] }}>
-      <PeriodsPage key={initialMonth} initialMonth={initialMonth} />
+      <PeriodsPage />
     </RequireAccess>
   );
 }

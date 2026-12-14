@@ -16,20 +16,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate, formatDateTime, formatTime, todayIsoDate } from "@/lib/format";
 import { monthRange, shiftMonth } from "../calendar";
-import { useDecideMissingOut, useHrDecideExplanation, useHrExplanations, usePendingDecisions, useTimesheetErrorMessage } from "../hooks";
-import type { DecisionChoice, Explanation, PendingDecisionDay } from "../types";
-
-const CHOICES: DecisionChoice[] = ["FULL", "HALF", "ZERO"];
+import { useHrDecideExplanation, useHrExplanations, usePendingDecisions, useTimesheetErrorMessage } from "../hooks";
+import type { Explanation, PendingDecisionDay } from "../types";
+import { DecideMissingOutDialog } from "./decide-missing-out-dialog";
 
 /**
  * HR xử lý ngày thiếu check-out: tab "Chờ quyết" (chọn tính đủ công / nửa công / không tính kèm lý do) và tab
  * "Giải trình chờ HR" (duyệt / từ chối giải trình của ngày thiếu check-out). Backend chặn quyết công của chính mình
  * (403) và ngày đã được người khác quyết (409); lỗi hiện qua thông báo.
  */
-export function MissingOutPage() {
+export function MissingOutPage({ initialMonth }: { initialMonth?: string }) {
   const t = useTranslations("MissingOut");
   const [tab, setTab] = useState("pending");
-  const [month, setMonth] = useState(todayIsoDate().slice(0, 7));
+  const [month, setMonth] = useState(initialMonth ?? todayIsoDate().slice(0, 7));
   const { from, to } = monthRange(month);
   const pending = usePendingDecisions(from, to);
   const queue = useHrExplanations();
@@ -156,64 +155,9 @@ export function MissingOutPage() {
         </TabsContent>
       </Tabs>
 
-      {deciding && <DecideDialog row={deciding} onClose={() => setDeciding(null)} />}
+      {deciding && <DecideMissingOutDialog rows={[deciding]} onClose={() => setDeciding(null)} />}
       {handling && <ExplanationDecisionDialog item={handling.item} approved={handling.approved} onClose={() => setHandling(null)} />}
     </div>
-  );
-}
-
-function DecideDialog({ row, onClose }: { row: PendingDecisionDay; onClose: () => void }) {
-  const t = useTranslations("MissingOut.decideDialog");
-  const errorMessage = useTimesheetErrorMessage();
-  const decide = useDecideMissingOut();
-  const [choice, setChoice] = useState<DecisionChoice>("FULL");
-  const [reason, setReason] = useState("");
-
-  async function send() {
-    try {
-      await decide.mutateAsync({ employeeId: row.employeeId, workDate: row.workDate, choice, reason: reason.trim() });
-      toast.success(t("done"));
-      onClose();
-    } catch (error) {
-      toast.error(errorMessage(error));
-    }
-  }
-
-  return (
-    <Dialog open onOpenChange={(next) => !next && !decide.isPending && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t("title")}</DialogTitle>
-          <DialogDescription>
-            {row.fullName ?? "—"} · {formatDate(row.workDate)} · {t("checkedIn", { time: formatTime(row.firstIn) })}
-          </DialogDescription>
-        </DialogHeader>
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">{t("choice")}</legend>
-          {CHOICES.map((value) => (
-            <label key={value} className="flex cursor-pointer items-start gap-2 rounded-lg border p-2 text-sm has-[:checked]:border-primary">
-              <input type="radio" name="missing-out-choice" className="mt-1" checked={choice === value} onChange={() => setChoice(value)} />
-              <span>
-                <span className="font-medium">{t(`choices.${value}`)}</span>
-                <span className="block text-xs text-muted-foreground">{t(`choiceHints.${value}`)}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        <div className="space-y-1">
-          <Label htmlFor="decide-reason">{t("reason")}</Label>
-          <Textarea id="decide-reason" rows={3} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} />
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={decide.isPending}>
-            {t("cancel")}
-          </Button>
-          <Button onClick={send} disabled={decide.isPending || reason.trim().length === 0}>
-            {decide.isPending && <Spinner />} {t("confirm")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }
 
