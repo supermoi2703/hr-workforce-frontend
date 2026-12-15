@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PlusIcon } from "lucide-react";
+import { Clock3Icon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -92,18 +92,19 @@ function PerformanceRatesContent() {
                   <TableRow key={rate.id}>
                     <TableCell className="font-medium">{levelLabel(rate.level)}</TableCell>
                     <TableCell>{position}</TableCell>
-                    <TableCell className="text-right">{formatCurrency(rate.amount)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatCurrency(rate.amount)}</TableCell>
                     <TableCell>{formatDate(rate.effectiveFrom)}</TableCell>
                     <TableCell>
-                      <Badge variant={rate.active ? "success" : scheduled ? "info" : "secondary"}>
+                      <Badge variant={rate.active ? "success" : scheduled ? "warning" : "secondary"}>
+                        {scheduled && <Clock3Icon aria-hidden />}
                         {t(rate.active ? "active" : scheduled ? "scheduled" : "historical")}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
                       {scheduled && (
                         <ConfirmDialog
-                          trigger={<Button variant="outline" size="sm" />}
-                          triggerLabel={t("delete")}
+                          trigger={<Button variant="destructive" size="sm" />}
+                          triggerLabel={<><Trash2Icon aria-hidden /> {t("delete")}</>}
                           title={t("deleteTitle")}
                           description={t("deleteDescription", {
                             level: levelLabel(rate.level),

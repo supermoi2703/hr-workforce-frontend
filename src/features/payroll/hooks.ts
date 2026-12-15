@@ -24,6 +24,7 @@ import {
   getPayslip,
   listComplaints,
   listMyPeriods,
+  listPayrollOffices,
   listPerformanceRates,
   listPerformanceRatePositions,
   removePerformanceRate,
@@ -50,6 +51,7 @@ export const payrollKeys = {
   all: ["payroll"] as const,
   performanceRates: ["payroll", "performance-rates"] as const,
   performanceRatePositions: ["payroll", "performance-rate-positions"] as const,
+  offices: ["payroll", "offices"] as const,
   periods: (year: number) => ["payroll", "periods", year] as const,
   period: (month: string) => ["payroll", "period", month] as const,
   sheet: (month: string, query: SheetQuery) => ["payroll", "sheet", month, query] as const,
@@ -70,6 +72,9 @@ export const usePerformanceRates = () =>
 
 export const usePerformanceRatePositions = () =>
   useQuery({ queryKey: payrollKeys.performanceRatePositions, queryFn: listPerformanceRatePositions });
+
+export const usePayrollOffices = (enabled: boolean) =>
+  useQuery({ queryKey: payrollKeys.offices, queryFn: listPayrollOffices, enabled, staleTime: 5 * 60_000 });
 
 export function useCreatePerformanceRate() {
   const client = useQueryClient();
@@ -97,7 +102,8 @@ export const useSheet = (month: string, query: SheetQuery, enabled = true) =>
   useQuery({
     queryKey: payrollKeys.sheet(month, query),
     queryFn: () => getSheet(month, query),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[3].officeId === query.officeId ? previousData : undefined,
     enabled,
   });
 

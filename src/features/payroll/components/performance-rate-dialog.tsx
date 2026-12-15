@@ -8,7 +8,7 @@ import type { z } from "zod";
 import { ChoiceSelect } from "@/components/shared/choice-select";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { applyServerFieldErrors } from "@/lib/forms";
@@ -48,7 +48,7 @@ export function PerformanceRateDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && !isSubmitting && onClose()}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("add")}</DialogTitle>
           <DialogDescription>{t("addDescription")}</DialogDescription>
@@ -101,10 +101,12 @@ export function PerformanceRateDialog({
               <Input
                 id="performance-rate-amount"
                 inputMode="numeric"
+                aria-describedby="performance-rate-amount-hint"
                 aria-invalid={!!errors.amount}
                 disabled={isSubmitting}
                 {...form.register("amount")}
               />
+              <FieldDescription id="performance-rate-amount-hint">{t("amountHint")}</FieldDescription>
               <FieldError errors={[errors.amount]} />
             </Field>
             <Field data-invalid={!!errors.effectiveFrom}>
@@ -112,10 +114,12 @@ export function PerformanceRateDialog({
               <Input
                 id="performance-rate-date"
                 type="date"
+                aria-describedby="performance-rate-date-hint"
                 aria-invalid={!!errors.effectiveFrom}
                 disabled={isSubmitting}
                 {...form.register("effectiveFrom")}
               />
+              <FieldDescription id="performance-rate-date-hint">{t("dateHint")}</FieldDescription>
               <FieldError errors={[errors.effectiveFrom]} />
             </Field>
           </FieldGroup>
