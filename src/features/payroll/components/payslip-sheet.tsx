@@ -14,23 +14,29 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useCurrentUser } from "@/lib/auth/auth-provider";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import { saveFile } from "@/lib/download";
-import { useExportSheet, usePayrollErrorMessage, useSheet } from "../hooks";
+import { useExportSheet, usePayrollErrorMessage, usePayrollOffices, useSheet } from "../hooks";
 import { useWarningLabel } from "../use-warning-label";
 import { canExportSheet, normalizeWarnings, WARNING_CODES } from "../warnings";
 import { displayName } from "../names";
 import type { PayrollPeriodStatus, PayslipRow } from "../types";
-import { PayslipDrawer } from "./payslip-drawer";
+import { PayslipDetailDialog } from "./payslip-detail-dialog";
 
 type PayslipSheetProps = { month: string; status: PayrollPeriodStatus; employees: number; initialWarningType?: string };
 
-/** Bảng lương của kỳ: phân trang phía server, lọc cảnh báo và tìm theo mã/tên; bấm "Xem" mở chi tiết phiếu. */
+/** Bảng lương của kỳ có phân trang, bộ lọc cảnh báo và chi tiết phiếu mở từ tên nhân viên. */
 export function PayslipSheet({ month, status, employees, initialWarningType }: PayslipSheetProps) {
   const t = useTranslations("Payroll.sheet");
   const warningLabel = useWarningLabel();
   const errorMessage = usePayrollErrorMessage();
   const exporter = useExportSheet(month);
+  const { hasPermission, hasRole } = useCurrentUser();
+  const canFilterOffices = hasPermission("payroll:read") && (hasRole("HR_COMPANY") || hasRole("ADMIN"));
+  const offices = usePayrollOffices(canFilterOffices);
+  const [officeChoice, setOfficeChoice] = useState("");
+  const officeId = canFilterOffices ? officeChoice : "";
   const [warningType, setWarningType] = useState(initialWarningType ?? "");
   const [hasWarning, setHasWarning] = useState(false);
   const [keyword, setKeyword] = useState("");
@@ -39,7 +45,7 @@ export function PayslipSheet({ month, status, employees, initialWarningType }: P
   const tableState = useDataTableState();
 
   // Đổi bộ lọc thì về trang đầu.
-  const filterKey = `${hasWarning}|${q}|${warningType}`;
+  const filterKey = `${officeId}|${hasWarning}|${q}|${warningType}`;
   const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
   if (prevFilterKey !== filterKey) {
     setPrevFilterKey(filterKey);
@@ -48,13 +54,13 @@ export function PayslipSheet({ month, status, employees, initialWarningType }: P
     }
   }
 
-  const sheet = useSheet(month, {
-    page: tableState.pageParams.page,
-    size: tableState.pageParams.size,
+  const filters = {
+    officeId: officeId || undefined,
     hasWarning: hasWarning || undefined,
     q: q || undefined,
     warningType: warningType || undefined,
-  });
+  };
+  const sheet = useSheet(month, { ...tableState.pageParams, ...filters });
   const tableQuery = {
     data: sheet.data?.payslips,
     error: sheet.error,
@@ -63,12 +69,12 @@ export function PayslipSheet({ month, status, employees, initialWarningType }: P
     refetch: sheet.refetch,
   };
   const totals = sheet.data?.totals;
-  const filtered = hasWarning || q !== "" || warningType !== "";
+  const filtered = Object.values(filters).some((value) => value !== undefined);
   const exportable = canExportSheet(status, employees);
 
   async function doExport() {
     try {
-      const file = await exporter.mutateAsync({ hasWarning: hasWarning || undefined, q: q || undefined, warningType: warningType || undefined });
+      const file = await exporter.mutateAsync(filters);
       saveFile(file.blob, file.filename ?? `payroll-${month}.xlsx`);
     } catch (error) {
       toast.error(errorMessage(error));
@@ -87,7 +93,15 @@ export function PayslipSheet({ month, status, employees, initialWarningType }: P
         header: t("name"),
         cell: (c) => (
           <span className="flex items-center gap-2">
-            <span className="truncate font-medium">{c.getValue()}</span>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={`${t("view")}: ${c.getValue()}`}
+              className="min-w-0 cursor-pointer truncate rounded-sm text-left font-medium text-primary underline decoration-primary/35 underline-offset-3 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              onClick={() => setSelected(c.row.original.employeeId)}
+            >
+              {c.getValue()}
+            </button>
             {c.row.original.nonDeductible && <Badge variant="info">{t("nonDeductible")}</Badge>}
           </span>
         ),
@@ -134,48 +148,58 @@ export function PayslipSheet({ month, status, employees, initialWarningType }: P
           );
         },
       }),
-      col.display({
-        id: "view",
-        header: () => <span className="sr-only">{t("view")}</span>,
-        cell: (c) => (
-          <Button variant="ghost" size="sm" onClick={() => setSelected(c.row.original.employeeId)}>
-            {t("view")}
-          </Button>
-        ),
-      }),
     ]);
   }, [t, warningLabel]);
 
   return (
     <section className="space-y-3">
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 className="font-heading text-lg font-semibold">{t("title")}</h2>
+        <div className="flex flex-col items-end gap-1">
+          <Button variant="outline" onClick={doExport} disabled={!exportable || exporter.isPending}>
+            <DownloadIcon /> {t("export")}
+          </Button>
+          <p className="text-xs text-muted-foreground">{exportable ? t("exportNotice") : t("exportLocked")}</p>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
         <Input
-          className="w-64"
+          className="w-full sm:w-64"
           type="search"
           value={keyword}
           placeholder={t("search")}
           aria-label={t("search")}
           onChange={(e) => setKeyword(e.target.value)}
         />
+        {canFilterOffices && (
+          offices.isError && !offices.data ? (
+            <Button variant="outline" size="sm" disabled={offices.isFetching} onClick={() => offices.refetch()}>
+              {t("retryOffices")}
+            </Button>
+          ) : (
+            <ChoiceSelect
+              className="w-full sm:w-48"
+              value={officeId}
+              onChange={setOfficeChoice}
+              noneLabel={t("allOffices")}
+              ariaLabel={t("office")}
+              disabled={!offices.data?.length}
+              choices={(offices.data ?? []).map(({ id, name }) => ({ value: id, label: name }))}
+            />
+          )
+        )}
         <Label className="gap-2 font-normal">
           <Checkbox checked={hasWarning} onCheckedChange={(checked) => setHasWarning(checked === true)} />
           {t("onlyWarnings")}
         </Label>
         <ChoiceSelect
-          className="w-56"
+          className="w-full sm:w-56"
           value={warningType}
           onChange={setWarningType}
           noneLabel={t("allWarningTypes")}
           ariaLabel={t("warningType")}
           choices={WARNING_CODES.map((code) => ({ value: code, label: warningLabel({ code }) }))}
         />
-        <div className="ml-auto flex flex-col items-end gap-1">
-          <Button variant="outline" onClick={doExport} disabled={!exportable || exporter.isPending}>
-            <DownloadIcon /> {t("export")}
-          </Button>
-          <p className="text-xs text-muted-foreground">{exportable ? t("exportNotice") : t("exportLocked")}</p>
-        </div>
       </div>
 
       <DataTable
@@ -202,7 +226,7 @@ export function PayslipSheet({ month, status, employees, initialWarningType }: P
         </dl>
       )}
 
-      <PayslipDrawer month={month} employeeId={selected} onClose={() => setSelected(null)} />
+      <PayslipDetailDialog month={month} employeeId={selected} onClose={() => setSelected(null)} />
     </section>
   );
 }

@@ -4874,6 +4874,8 @@
       "title": "Bảng lương",
       "search": "Tìm theo mã hoặc tên",
       "onlyWarnings": "Chỉ phiếu có cảnh báo",
+      "allOffices": "Tất cả văn phòng",
+      "retryOffices": "Tải lại danh sách văn phòng",
       "empty": "Không có phiếu lương.",
       "emptyFiltered": "Không có phiếu nào khớp bộ lọc.",
       "emptyNotCalculated": "Chưa có bảng lương. Bấm Tính lương.",
@@ -4905,8 +4907,9 @@
     "drawer": {
       "office": "Văn phòng",
       "title": "Phiếu lương",
+      "close": "Đóng phiếu lương",
       "snapshot": "Dữ liệu đã dùng để tính",
-      "lines": "Các dòng phiếu",
+      "lines": "Chi tiết các khoản",
       "noLines": "Chưa có dòng nào.",
       "totals": "Tổng hợp",
       "nonDeductible": "Không khấu trừ",
@@ -4930,7 +4933,7 @@
       "taxable": "Thu nhập tính thuế",
       "assessable": "Thu nhập chịu thuế",
       "pit": "Thuế TNCN",
-      "net": "Net",
+      "net": "Thực nhận",
       "base": "cơ sở",
       "rate": "tỷ lệ",
       "groups": {
@@ -5213,8 +5216,10 @@
       "level": "Bậc",
       "position": "Chức danh",
       "allPositions": "Mọi chức danh",
-      "amount": "Số tiền (VND)",
+      "amount": "Mức lương (VND/tháng)",
+      "amountHint": "Nhập mức trước khi nhân hệ số KPI. Ví dụ mức 2.000.000 đ với hệ số 0,9 cho ra 1.800.000 đ trong kỳ thông thường.",
       "effectiveFrom": "Hiệu lực từ",
+      "dateHint": "Khi tính lương, hệ thống chọn mức mới nhất theo bậc và chức danh, xét đến ngày cuối tháng.",
       "status": "Trạng thái",
       "actions": "Thao tác",
       "active": "Đang hiệu lực",
@@ -5274,7 +5279,7 @@
       "submitted": "Gửi bởi {name} lúc {at}",
       "note": "Ghi chú của người gửi",
       "approve": "Duyệt",
-      "reject": "Trả lại",
+      "reject": "Từ chối",
       "cancel": "Hủy",
       "blocked": {
         "submitter": "Bạn là người gửi, không tự duyệt được.",
@@ -5292,14 +5297,14 @@
       "inputLine": "{code}: {lines} dòng, {amount}",
       "approveTitle": "Duyệt bảng lương {month}?",
       "approveDescription": "Sau khi duyệt, bảng lương có thể phát hành.",
-      "rejectTitle": "Trả lại bảng lương {month}?",
+      "rejectTitle": "Từ chối bảng lương {month}?",
       "rejectDescription": "Bảng lương quay về để chỉnh sửa và tính lại.",
       "comment": "Ghi chú (không bắt buộc)",
       "reason": "Lý do",
       "reasonHint": "Tối thiểu {min} ký tự.",
       "done": {
         "approved": "Đã duyệt bảng lương",
-        "rejected": "Đã trả lại bảng lương"
+        "rejected": "Đã từ chối bảng lương"
       },
       "conflict": "Bảng đã được người khác xử lý"
     }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeftIcon, HourglassIcon } from "lucide-react";
+import { ArrowLeftIcon, ClipboardListIcon, HourglassIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { RequireAccess } from "@/components/shared/require-access";
 import { PageHeader } from "@/components/shared/page-header";
@@ -29,8 +29,8 @@ export function PeriodDetailPage({ month }: { month: string }) {
   const warningType = useSearchParams().get("warningType") ?? undefined;
 
   const back = (
-    <Link href="/payroll" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-      <ArrowLeftIcon /> {t("detail.back")}
+    <Link href="/payroll" className={buttonVariants({ variant: "outline" })}>
+      <ArrowLeftIcon aria-hidden /> {t("detail.back")}
     </Link>
   );
 
@@ -70,8 +70,14 @@ export function PeriodDetailPage({ month }: { month: string }) {
         }
         actions={
           <>
-            <Link href={`/payroll/${p.month}/inputs`} className={buttonVariants({ variant: "outline" })}>
-              {t("detail.inputs")}
+            <Link
+              href={`/payroll/${p.month}/inputs`}
+              className={buttonVariants({
+                variant: "outline",
+                className: "border-primary/25 bg-primary/10 text-primary hover:bg-primary/15 dark:border-primary/35 dark:bg-primary/15",
+              })}
+            >
+              <ClipboardListIcon aria-hidden /> {t("detail.inputs")}
             </Link>
             {(p.status === "PUBLISHED" || p.status === "CLOSED") && (
               <RequireAccess access={{ permissions: ["payroll:manage"] }} fallback={null}>

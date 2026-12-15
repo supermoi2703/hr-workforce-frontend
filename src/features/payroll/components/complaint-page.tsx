@@ -22,7 +22,7 @@ import { buildResolveBody, nextMonth, validateResolve, type ResolveValues } from
 import { useComplaints, usePayrollErrorMessage, usePeriods, useResolveComplaint } from "../hooks";
 import { isValidMonth, latestPublished } from "../status";
 import type { ComplaintView, FeedbackStatus } from "../types";
-import { PayslipDrawer } from "./payslip-drawer";
+import { PayslipDetailDialog } from "./payslip-detail-dialog";
 import { MonthPicker } from "@/components/shared/month-picker";
 
 const ALL = "ALL";
@@ -166,42 +166,44 @@ function ComplaintSheet({ complaint, onClose }: { complaint: ComplaintView | nul
   const t = useTranslations("Payroll.complaints");
   const [viewing, setViewing] = useState(false);
   return (
-    <>
-      <Sheet open={complaint !== null} onOpenChange={(open) => !open && onClose()}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
-          {complaint && (
-            <>
-              <SheetHeader>
-                <SheetTitle>{complaint.fullName ?? t("title")}</SheetTitle>
-                <SheetDescription>
-                  {complaint.employeeCode ?? complaint.employeeId.slice(0, 8)} · {complaint.month} · {formatDateTime(complaint.createdAt)}
-                </SheetDescription>
-              </SheetHeader>
-              <div className="space-y-5 px-4 pb-6">
-                <section className="space-y-1">
-                  <h3 className="text-sm font-semibold">{t("note")}</h3>
-                  <p className="whitespace-pre-wrap text-sm">{complaint.note ?? "—"}</p>
-                  <Button variant="outline" size="sm" onClick={() => setViewing(true)}>
-                    {t("viewPayslip")}
-                  </Button>
+    <Sheet open={complaint !== null} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+        {complaint && (
+          <>
+            <SheetHeader>
+              <SheetTitle>{complaint.fullName ?? t("title")}</SheetTitle>
+              <SheetDescription>
+                {complaint.employeeCode ?? complaint.employeeId.slice(0, 8)} · {complaint.month} · {formatDateTime(complaint.createdAt)}
+              </SheetDescription>
+            </SheetHeader>
+            <div className="space-y-5 px-4 pb-6">
+              <section className="space-y-1">
+                <h3 className="text-sm font-semibold">{t("note")}</h3>
+                <p className="whitespace-pre-wrap text-sm">{complaint.note ?? "—"}</p>
+                <Button variant="outline" size="sm" aria-haspopup="dialog" onClick={() => setViewing(true)}>
+                  {t("viewPayslip")}
+                </Button>
+              </section>
+              {complaint.status === "OPEN" ? (
+                // key: mỗi thắc mắc một form riêng, không giữ chữ đang gõ của thắc mắc trước.
+                <ResolveForm key={complaint.id} complaint={complaint} onDone={onClose} />
+              ) : (
+                <section className="space-y-1 text-sm">
+                  <StatusBadge complaint={complaint} />
+                  {complaint.decisionReason && <p>{complaint.decisionReason}</p>}
+                  {complaint.handledAt && <p className="text-xs text-muted-foreground">{formatDateTime(complaint.handledAt)}</p>}
                 </section>
-                {complaint.status === "OPEN" ? (
-                  // key: mỗi thắc mắc một form riêng, không giữ chữ đang gõ của thắc mắc trước.
-                  <ResolveForm key={complaint.id} complaint={complaint} onDone={onClose} />
-                ) : (
-                  <section className="space-y-1 text-sm">
-                    <StatusBadge complaint={complaint} />
-                    {complaint.decisionReason && <p>{complaint.decisionReason}</p>}
-                    {complaint.handledAt && <p className="text-xs text-muted-foreground">{formatDateTime(complaint.handledAt)}</p>}
-                  </section>
-                )}
-              </div>
-            </>
-          )}
-        </SheetContent>
-      </Sheet>
-      {complaint && <PayslipDrawer month={complaint.month} employeeId={viewing ? complaint.employeeId : null} onClose={() => setViewing(false)} />}
-    </>
+              )}
+            </div>
+            <PayslipDetailDialog
+              month={complaint.month}
+              employeeId={viewing ? complaint.employeeId : null}
+              onClose={() => setViewing(false)}
+            />
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
   );
 }
 

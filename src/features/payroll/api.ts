@@ -42,6 +42,9 @@ export const removePerformanceRate = (id: string) =>
 export const listPerformanceRatePositions = () =>
   http.get<PerformanceRatePosition[]>("/api/positions", { query: { includeInactive: true } });
 
+export const listPayrollOffices = () =>
+  http.get<{ id: string; name: string }[]>("/api/offices", { query: { includeInactive: true } });
+
 export const listPeriods = (year: number) => http.get<PeriodRow[]>("/api/payroll/periods", { query: { year } });
 
 export const getPeriod = (month: string) => http.get<PeriodDetail>(base(month));
