@@ -3,6 +3,9 @@
 Frontend của Hệ thống quản lý và điều phối nhân lực (HRM & Workforce): Next.js (App Router), TypeScript,
 Tailwind CSS, shadcn/ui. Backend: repo `hr-workforce-backend`.
 
+> **Giới thiệu đề tài, tính năng, kiến trúc, cách chạy cả hệ thống và nhóm thực hiện:** xem
+> [README tổng ở repo backend](https://github.com/supermoi2703/hr-workforce-backend#readme).
+
 ## Chạy dự án
 
 ```bash
