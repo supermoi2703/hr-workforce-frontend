@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRightIcon, UsersRoundIcon } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { BrandMark } from "@/components/shared/brand-mark";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   Sidebar,
@@ -167,9 +168,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link href="/" />} tooltip="HRM Workforce">
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <UsersRoundIcon className="size-4" />
-              </div>
+              <BrandMark className="size-8! shrink-0" />
               <div className="grid flex-1 text-left leading-tight">
                 <span className="truncate font-semibold">HRM Workforce</span>
                 <span className="truncate text-xs text-muted-foreground">{t("tagline")}</span>
