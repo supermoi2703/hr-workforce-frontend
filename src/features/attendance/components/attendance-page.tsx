@@ -77,11 +77,11 @@ export function AttendancePage() {
             <TableHeader>
               <TableRow>
                 <TableHead className="w-8" />
-                <TableHead>{t("columns.date")}</TableHead>
+                <TableHead className="max-sm:hidden">{t("columns.date")}</TableHead>
                 <TableHead>{t("columns.employee")}</TableHead>
                 <TableHead>{t("columns.checkIn")}</TableHead>
                 <TableHead>{t("columns.checkOut")}</TableHead>
-                <TableHead className="text-right">{t("columns.scans")}</TableHead>
+                <TableHead className="text-right max-sm:hidden">{t("columns.scans")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -91,16 +91,18 @@ export function AttendancePage() {
                   <Fragment key={day.key}>
                     <TableRow className="cursor-pointer" onClick={() => setExpanded(open ? null : day.key)}>
                       <TableCell>{open ? <ChevronDownIcon className="size-4" /> : <ChevronRightIcon className="size-4" />}</TableCell>
-                      <TableCell className="tabular-nums">{formatDate(day.workDate)}</TableCell>
-                      <TableCell>
+                      <TableCell className="tabular-nums max-sm:hidden">{formatDate(day.workDate)}</TableCell>
+                      <TableCell className="max-sm:whitespace-normal">
                         <div className="font-medium">{day.employee.fullName}</div>
                         <div className="text-xs text-muted-foreground">{day.employee.employeeCode}</div>
+                        {/* Màn hẹp ẩn cột ngày nên ngày nằm ở đây. */}
+                        <div className="text-xs tabular-nums sm:hidden">{formatDate(day.workDate)}</div>
                       </TableCell>
                       <TableCell>
                         <PunchCell punch={day.first} />
                       </TableCell>
                       <TableCell>{day.last ? <PunchCell punch={day.last} /> : <span className="text-muted-foreground">{t("noCheckOut")}</span>}</TableCell>
-                      <TableCell className="text-right tabular-nums">{day.punches.length}</TableCell>
+                      <TableCell className="text-right tabular-nums max-sm:hidden">{day.punches.length}</TableCell>
                     </TableRow>
                     {open && (
                       <TableRow className="bg-muted/40 hover:bg-muted/40">
@@ -140,10 +142,11 @@ function PunchCell({ punch }: { punch: Punch }) {
   const t = useTranslations("Attendance");
   return (
     <div className="flex items-center gap-2">
-      <PunchPhoto fileId={punch.photoFileId} alt={t("photoAlt", { time: formatTime(punch.punchedAt) })} className="size-10" />
+      {/* Màn hẹp chỉ giữ giờ để vừa bề ngang; ảnh và nguồn chấm vẫn xem được khi mở dòng. */}
+      <PunchPhoto fileId={punch.photoFileId} alt={t("photoAlt", { time: formatTime(punch.punchedAt) })} className="size-10 max-sm:hidden" />
       <div>
         <div className="font-medium tabular-nums">{formatTime(punch.punchedAt)}</div>
-        <div className="text-xs text-muted-foreground">{t(`source.${punch.source}`)}</div>
+        <div className="text-xs text-muted-foreground max-sm:hidden">{t(`source.${punch.source}`)}</div>
         {punch.outsideNetwork && <Badge variant="warning">{t("outsideNetwork")}</Badge>}
       </div>
     </div>
