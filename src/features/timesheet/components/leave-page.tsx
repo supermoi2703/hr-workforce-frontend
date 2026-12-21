@@ -135,9 +135,9 @@ function MyRequests() {
         <TableHeader>
           <TableRow>
             <TableHead>{t("mine.columns.type")}</TableHead>
-            <TableHead>{t("mine.columns.when")}</TableHead>
-            <TableHead className="text-right">{t("mine.columns.days")}</TableHead>
-            <TableHead>{t("mine.columns.reason")}</TableHead>
+            <TableHead className="max-sm:hidden">{t("mine.columns.when")}</TableHead>
+            <TableHead className="text-right max-sm:hidden">{t("mine.columns.days")}</TableHead>
+            <TableHead className="max-sm:hidden">{t("mine.columns.reason")}</TableHead>
             <TableHead>{t("mine.columns.status")}</TableHead>
             <TableHead className="text-right">{t("mine.columns.actions")}</TableHead>
           </TableRow>
@@ -147,10 +147,19 @@ function MyRequests() {
             const waiting = r.status === "PENDING" || r.cancelStatus === "PENDING";
             return (
               <TableRow key={r.id}>
-                <TableCell className="font-medium">{t(`types.${r.leaveType}`)}</TableCell>
-                <TableCell className="tabular-nums">{whenOf(r, t(`parts.${r.part}`))}</TableCell>
-                <TableCell className="text-right tabular-nums">{formatNumber(r.days)}</TableCell>
-                <TableCell className="max-w-64 truncate" title={r.reason}>{r.reason}</TableCell>
+                <TableCell className="font-medium max-sm:whitespace-normal">
+                  {t(`types.${r.leaveType}`)}
+                  {/* Màn hẹp ẩn cột thời gian và số ngày nên gộp xuống dưới loại nghỉ. */}
+                  <div className="text-xs font-normal tabular-nums text-muted-foreground sm:hidden">
+                    <div>{whenOf(r, t(`parts.${r.part}`))}</div>
+                    <div>
+                      {t("mine.columns.days")}: {formatNumber(r.days)}
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell className="tabular-nums max-sm:hidden">{whenOf(r, t(`parts.${r.part}`))}</TableCell>
+                <TableCell className="text-right tabular-nums max-sm:hidden">{formatNumber(r.days)}</TableCell>
+                <TableCell className="max-w-64 truncate max-sm:hidden" title={r.reason}>{r.reason}</TableCell>
                 <TableCell>
                   <LeaveStatusBadge request={r} />
                 </TableCell>
