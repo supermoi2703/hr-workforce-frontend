@@ -2454,6 +2454,254 @@
       "contract_expiry_warning_days": {
         "name": "Contract expiry warning",
         "description": "Show contracts ending within this many days."
+      },
+      "attendance_ip_check_mode": {
+        "name": "Kiosk office IP check",
+        "description": "Whether the kiosk must be on the office network: OFF (no check), AUDIT (allow but flag), ENFORCE (block)."
+      },
+      "attendance_min_span_percent": {
+        "name": "Gap between the two punches at the office (%)",
+        "description": "On an office day, in and out must be at least this percent of the required hours apart, otherwise the day is missing the out punch."
+      },
+      "attendance_paid_units_rounding_mode": {
+        "name": "Paid-day rounding mode",
+        "description": "How the worked-hours ratio is rounded to paid units: HALF_UP, DOWN or UP."
+      },
+      "attendance_paid_units_rounding_step": {
+        "name": "Paid-day rounding step",
+        "description": "Paid units are rounded to a multiple of this step (0.1 = a tenth of a day)."
+      },
+      "attendance_period_lock_batch_size": {
+        "name": "Employees per batch when closing a period",
+        "description": "Employees recomputed per transaction while closing a timesheet period."
+      },
+      "attendance_period_lock_claim_timeout_minutes": {
+        "name": "Closing claim timeout (minutes)",
+        "description": "A closing claim older than this many minutes is treated as dead and can be taken over."
+      },
+      "attendance_photo_retention_days": {
+        "name": "Attendance photo retention (days)",
+        "description": "Days to keep first and last attendance photos."
+      },
+      "kpi_criterion_cap": {
+        "name": "Highest score of one KPI criterion",
+        "description": "Highest score of one criterion (on time, attendance) after the target."
+      },
+      "kpi_lock_day_of_next_month": {
+        "name": "KPI lock day of the next month",
+        "description": "Day of the next month by which the direct manager locks the KPI; after it payroll uses the machine value."
+      },
+      "kpi_rating_factor_1": {
+        "name": "KPI factor for rating 1",
+        "description": "KPI factor of a project manager rating of 1."
+      },
+      "kpi_rating_factor_2": {
+        "name": "KPI factor for rating 2",
+        "description": "KPI factor of a project manager rating of 2."
+      },
+      "kpi_rating_factor_3": {
+        "name": "KPI factor for rating 3",
+        "description": "KPI factor of a project manager rating of 3."
+      },
+      "kpi_rating_factor_4": {
+        "name": "KPI factor for rating 4",
+        "description": "KPI factor of a project manager rating of 4."
+      },
+      "kpi_rating_factor_5": {
+        "name": "KPI factor for rating 5",
+        "description": "KPI factor of a project manager rating of 5."
+      },
+      "kpi_target_attendance": {
+        "name": "Attendance target",
+        "description": "Attendance ratio that scores exactly 1.0; below it the score drops in proportion, above it rises."
+      },
+      "kpi_target_on_time": {
+        "name": "On-time target",
+        "description": "On-time ratio that scores exactly 1.0; below it the score drops in proportion, above it rises."
+      },
+      "kpi_weight_attendance": {
+        "name": "KPI weight: attendance",
+        "description": "KPI weight of the attendance criterion (paid days / standard days)."
+      },
+      "kpi_weight_on_time": {
+        "name": "KPI weight: on time",
+        "description": "KPI weight of the on-time criterion (share of baseline hours done on time)."
+      },
+      "kpi_weight_rating": {
+        "name": "KPI weight: project manager rating",
+        "description": "KPI weight of the project manager rating (1-5)."
+      },
+      "overtime_claim_hint_enabled": {
+        "name": "Overtime claim reminder",
+        "description": "Remind employees the next morning about time stayed without overtime (reminder not built yet)."
+      },
+      "overtime_claim_window_working_days": {
+        "name": "Overtime claim window (working days)",
+        "description": "Working days after the overtime day during which the employee can still declare it."
+      },
+      "overtime_enforce_caps": {
+        "name": "Block overtime over the cap",
+        "description": "On: block overtime that goes over the monthly or yearly cap. Off: only warn."
+      },
+      "overtime_latest_end_next_day": {
+        "name": "Latest overtime end (next day)",
+        "description": "Overtime that runs past midnight ends at the latest at this time of the next day."
+      },
+      "overtime_max_daily_ratio_working_day": {
+        "name": "Daily overtime cap on a working day (ratio)",
+        "description": "Overtime on a working day at most this share of the standard hours per day (0.5 = 4 of 8 hours)."
+      },
+      "overtime_max_daily_total_hours": {
+        "name": "Daily overtime cap on a day off or holiday (hours)",
+        "description": "Overtime hours allowed on a weekly day off or a holiday."
+      },
+      "overtime_night_end": {
+        "name": "Night overtime end",
+        "description": "Night overtime ends at this time of the next morning."
+      },
+      "overtime_night_start": {
+        "name": "Night overtime start",
+        "description": "Night overtime starts at this time."
+      },
+      "overtime_punch_grace_minutes": {
+        "name": "Punch grace after overtime (minutes)",
+        "description": "A punch up to this many minutes after an overtime end still belongs to the overtime day."
+      },
+      "overtime_rounding_minutes": {
+        "name": "Overtime rounding step (minutes)",
+        "description": "Paid overtime is rounded down to this step in minutes (1 = no rounding)."
+      },
+      "payroll_base_salary": {
+        "name": "Statutory base salary",
+        "description": "Statutory base salary (VND/month), used for the insurance cap."
+      },
+      "payroll_complaint_days": {
+        "name": "Payslip complaint window (days)",
+        "description": "Working days an employee has to raise a payslip complaint after publishing."
+      },
+      "payroll_dependent_deduction": {
+        "name": "Deduction per dependent",
+        "description": "Personal income tax deduction per dependent (VND/month)."
+      },
+      "payroll_employer_insurance_rate": {
+        "name": "Employer insurance rate",
+        "description": "Employer insurance rate (social + health + unemployment, 21.5%), cost reporting only."
+      },
+      "payroll_hours_per_day": {
+        "name": "Standard hours per day",
+        "description": "Standard working hours per day (hourly rate = base salary / (standard days x this))."
+      },
+      "payroll_insurance_cap_multiple": {
+        "name": "Insurable salary cap multiple",
+        "description": "Insurable salary cap as a multiple: social/health x base salary, unemployment x regional minimum wage."
+      },
+      "payroll_kpi_cap": {
+        "name": "Maximum KPI coefficient",
+        "description": "Maximum KPI performance coefficient (1.5 = 150%)."
+      },
+      "payroll_kpi_min_threshold": {
+        "name": "Minimum KPI threshold",
+        "description": "KPI coefficient below this threshold counts as 0 (0.5 = 50%)."
+      },
+      "payroll_lunch_exempt_cap": {
+        "name": "Tax-exempt lunch allowance",
+        "description": "Monthly lunch allowance exempt from personal income tax (VND)."
+      },
+      "payroll_ot_monthly_hour_cap": {
+        "name": "Monthly overtime hour cap",
+        "description": "Overtime hours per month above which payroll only warns."
+      },
+      "payroll_ot_night_rate_holiday": {
+        "name": "Night overtime rate on a holiday",
+        "description": "Night overtime multiplier on a public holiday."
+      },
+      "payroll_ot_night_rate_normal": {
+        "name": "Night overtime rate on a working day",
+        "description": "Night overtime multiplier on a normal working day."
+      },
+      "payroll_ot_night_rate_weekly_off": {
+        "name": "Night overtime rate on a day off",
+        "description": "Night overtime multiplier on a weekly day off."
+      },
+      "payroll_ot_rate_holiday": {
+        "name": "Overtime rate on a holiday",
+        "description": "Overtime multiplier on a public holiday."
+      },
+      "payroll_ot_rate_normal": {
+        "name": "Overtime rate on a working day",
+        "description": "Overtime multiplier on a normal working day."
+      },
+      "payroll_ot_rate_weekly_off": {
+        "name": "Overtime rate on a day off",
+        "description": "Overtime multiplier on a weekly day off."
+      },
+      "payroll_ot_yearly_hour_cap": {
+        "name": "Yearly overtime hour cap",
+        "description": "Overtime hours per year above which payroll only warns."
+      },
+      "payroll_personal_deduction": {
+        "name": "Personal deduction",
+        "description": "Personal income tax deduction for the taxpayer (VND/month)."
+      },
+      "payroll_rate_health": {
+        "name": "Employee health insurance rate",
+        "description": "Employee health insurance (BHYT) rate."
+      },
+      "payroll_rate_social": {
+        "name": "Employee social insurance rate",
+        "description": "Employee social insurance (BHXH) rate."
+      },
+      "payroll_rate_unemployment": {
+        "name": "Employee unemployment insurance rate",
+        "description": "Employee unemployment insurance (BHTN) rate."
+      },
+      "payroll_region_min_wage": {
+        "name": "Regional minimum wage",
+        "description": "Regional minimum wage, region I (VND/month): floor of insurable salary."
+      },
+      "payroll_round_unit": {
+        "name": "Payslip rounding unit",
+        "description": "Rounding unit of each payslip line, half up (1 = whole dong)."
+      },
+      "payroll_tax_bracket_1_rate": {
+        "name": "Tax rate of bracket 1",
+        "description": "Tax rate of bracket 1."
+      },
+      "payroll_tax_bracket_1_upto": {
+        "name": "Upper bound of tax bracket 1",
+        "description": "Tax bracket 1 upper bound of taxable income (VND/month)."
+      },
+      "payroll_tax_bracket_2_rate": {
+        "name": "Tax rate of bracket 2",
+        "description": "Tax rate of bracket 2."
+      },
+      "payroll_tax_bracket_2_upto": {
+        "name": "Upper bound of tax bracket 2",
+        "description": "Tax bracket 2 upper bound of taxable income (VND/month)."
+      },
+      "payroll_tax_bracket_3_rate": {
+        "name": "Tax rate of bracket 3",
+        "description": "Tax rate of bracket 3."
+      },
+      "payroll_tax_bracket_3_upto": {
+        "name": "Upper bound of tax bracket 3",
+        "description": "Tax bracket 3 upper bound of taxable income (VND/month)."
+      },
+      "payroll_tax_bracket_4_rate": {
+        "name": "Tax rate of bracket 4",
+        "description": "Tax rate of bracket 4."
+      },
+      "payroll_tax_bracket_4_upto": {
+        "name": "Upper bound of tax bracket 4",
+        "description": "Tax bracket 4 upper bound of taxable income (VND/month); bracket 5 has no upper bound."
+      },
+      "payroll_tax_bracket_5_rate": {
+        "name": "Tax rate of bracket 5",
+        "description": "Tax rate of bracket 5."
+      },
+      "payroll_union_fee_rate": {
+        "name": "Trade union fee rate",
+        "description": "Employer trade union fee rate (2%), cost reporting only."
       }
     }
   },
