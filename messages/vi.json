@@ -1112,7 +1112,8 @@
       "kioskOutsideOfficeNetwork": "Máy chấm công đang ở ngoài mạng văn phòng. Hãy kết nối với mạng văn phòng rồi thử lại.",
       "kioskOfficeNetworkNotConfigured": "Văn phòng chưa cấu hình mạng (dải IP). Nhờ HR khai dải IP văn phòng rồi thử lại.",
       "kioskCidrInvalid": "Nhập dải IPv4 hoặc IPv6 hợp lệ theo định dạng CIDR.",
-      "kioskCidrDuplicate": "Dải IP này đã có trong danh sách của văn phòng."
+      "kioskCidrDuplicate": "Dải IP này đã có trong danh sách của văn phòng.",
+      "kioskDeviceNotRevoked": "Chỉ xóa được thiết bị đã thu hồi. Hãy thu hồi thiết bị trước."
     }
   },
   "KioskManagement": {
@@ -1140,11 +1141,21 @@
       "revoke": "Thu hồi thiết bị",
       "revokeTitle": "Thu hồi {name}?",
       "revokeDescription": "Thiết bị sẽ không ghi được lần chấm công cho đến khi được cấp mã mới và ghép lại.",
+      "delete": "Xóa",
+      "deleteTitle": "Xóa {name}?",
+      "deleteDescription": "Thiết bị sẽ bị xóa khỏi danh sách và không thể ghép lại. Các lần chấm công đã ghi bởi máy này vẫn được giữ.",
+      "rename": "Đổi tên",
+      "renameTitle": "Đổi tên thiết bị",
+      "renameDescription": "Chỉ đổi tên hiển thị, thiết bị đang ghép vẫn hoạt động bình thường.",
+      "save": "Lưu",
+      "cancel": "Hủy",
       "codeTitle": "Mã ghép cho {name}",
       "codeDescription": "Nhập mã dùng một lần này trên thiết bị trước {expiry}. Mã chỉ hiện ở đây.",
       "close": "Đóng"
     },
     "networks": {
+      "officeAddress": "Địa chỉ văn phòng",
+      "noAddress": "Chưa có địa chỉ",
       "currentIp": "IP hiện tại của bạn",
       "useCurrentIp": "Dùng IP này",
       "currentIpHint": "Chỉ dùng khi bạn đang nối mạng của văn phòng này.",

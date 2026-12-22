@@ -1112,7 +1112,8 @@
       "kioskOutsideOfficeNetwork": "This kiosk is outside the office network. Connect to the office network and try again.",
       "kioskOfficeNetworkNotConfigured": "The office network (IP range) is not set up yet. Ask HR to add the office IP range, then try again.",
       "kioskCidrInvalid": "Enter a valid IPv4 or IPv6 range in CIDR notation.",
-      "kioskCidrDuplicate": "This IP range already exists for the office."
+      "kioskCidrDuplicate": "This IP range already exists for the office.",
+      "kioskDeviceNotRevoked": "Only a revoked device can be deleted. Revoke the device first."
     }
   },
   "KioskManagement": {
@@ -1140,11 +1141,21 @@
       "revoke": "Revoke device",
       "revokeTitle": "Revoke {name}?",
       "revokeDescription": "This device will be unable to record punches until you issue a new code and pair it again.",
+      "delete": "Delete",
+      "deleteTitle": "Delete {name}?",
+      "deleteDescription": "The device is removed from the list and cannot be paired again. Punches already recorded by this device are kept.",
+      "rename": "Rename",
+      "renameTitle": "Rename device",
+      "renameDescription": "Only the display name changes; a paired device keeps working.",
+      "save": "Save",
+      "cancel": "Cancel",
       "codeTitle": "Pairing code for {name}",
       "codeDescription": "Enter this one-time code on the device before {expiry}. The code is only shown here.",
       "close": "Close"
     },
     "networks": {
+      "officeAddress": "Office address",
+      "noAddress": "No address yet",
       "currentIp": "Your current IP",
       "useCurrentIp": "Use this IP",
       "currentIpHint": "Only use it while connected to this office's network.",

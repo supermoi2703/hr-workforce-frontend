@@ -11,7 +11,8 @@ import viMessages from "../../../messages/vi.json";
 import { kioskConfirm, kioskScan, listPunches, punchWithMyFace } from "./api";
 import { AttendancePage } from "./components/attendance-page";
 import { usePunches } from "./hooks";
-import { createKioskDevice, createOfficeIpRange, deleteOfficeIpRange, issueKioskPairingCode, listKioskDevices, listKioskOffices, listOfficeIpRanges, revokeKioskDevice } from "./kiosk-api";
+import { createKioskDevice, createOfficeIpRange, deleteKioskDevice, deleteOfficeIpRange, issueKioskPairingCode, listKioskDevices, listKioskOffices, listOfficeIpRanges, renameKioskDevice, revokeKioskDevice } from "./kiosk-api";
+import { readKioskOfficeChoice, writeKioskOfficeChoice } from "./kiosk-office-choice";
 import { clearKioskToken, getKioskToken, isKioskTokenRejected, pairKioskBrowser } from "./kiosk-session";
 import type { Punch } from "./types";
 
@@ -165,6 +166,28 @@ it("KD-9 mã ghép chỉ đến từ tạo thiết bị và cấp lại mã qua 
   expect(requestAt(1).options?.body).toBe(JSON.stringify({ name: "Lobby", officeId: "hn" }));
   expect(requestAt(2).path).toBe("/api/kiosk/devices/kiosk-hn/pairing-code");
   for (const index of [0, 1, 2]) expect(requestAt(index).headers.get("Authorization")).toBe(`Bearer ${HR_TOKEN}`);
+});
+
+it("KD-11 đổi tên và xóa thiết bị đã thu hồi qua đúng đường dẫn, có câu báo khi chưa thu hồi", async () => {
+  const device = { id: "kiosk-hn", name: "Quầy lễ tân", officeId: "hn", status: "REVOKED" };
+  fetchMock.mockResolvedValueOnce(response(device));
+  fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+  await expect(renameKioskDevice(device.id, device.name)).resolves.toEqual(device);
+  await deleteKioskDevice(device.id);
+  expect(requestAt(0)).toMatchObject({ path: "/api/kiosk/devices/kiosk-hn", options: { method: "PATCH", body: JSON.stringify({ name: device.name }) } });
+  expect(requestAt(1)).toMatchObject({ path: "/api/kiosk/devices/kiosk-hn", options: { method: "DELETE" } });
+  for (const index of [0, 1]) expect(requestAt(index).headers.get("Authorization")).toBe(`Bearer ${HR_TOKEN}`);
+  expect(viMessages.Attendance.errors.kioskDeviceNotRevoked).toContain("thu hồi");
+  expect(en.Attendance.errors.kioskDeviceNotRevoked).toContain("revoked");
+});
+
+it("KD-12 nhớ văn phòng đã chọn và địa chỉ văn phòng đi kèm danh sách", async () => {
+  expect(readKioskOfficeChoice()).toBeNull();
+  writeKioskOfficeChoice("hn");
+  expect(readKioskOfficeChoice()).toBe("hn");
+  const office = { id: "hn", name: "Hà Nội", code: "HN", address: "1 Tràng Tiền" };
+  fetchMock.mockResolvedValueOnce(response([office]));
+  await expect(listKioskOffices()).resolves.toEqual([office]);
 });
 
 it("KD-10 giới hạn menu bằng kiosk:manage và chuyển tiếp từ chối thu hồi khác văn phòng", async () => {
