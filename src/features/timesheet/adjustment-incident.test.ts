@@ -10,7 +10,7 @@ import viMessages from "../../../messages/vi.json";
 import { buildAdjustment, parsePaidUnits, type AdjustmentKind } from "./adjustment";
 import { adjustTimesheetDay, cancelAttendanceIncident, createAttendanceIncident, getAttendanceIncidents, getTimesheetHistory } from "./api";
 import { useAdjustTimesheetDay } from "./hooks";
-import { buildIncident, buildIncidentCancellation } from "./incident";
+import { buildIncident, buildIncidentCancellation, isInvalidIncidentRange } from "./incident";
 
 vi.mock("@/lib/api/http-client", () => ({
   http: { get: vi.fn(), post: vi.fn() },
@@ -104,6 +104,16 @@ describe("timesheet adjustments and attendance incidents", () => {
     if (!request) throw new Error("Invalid test incident");
     await expect(createAttendanceIncident(request)).rejects.toBe(overlap);
     expect(t("errors.incidentOverlap")).toContain("trùng khoảng thời gian");
+  });
+
+  it("rejects an incident that ends after now or does not end after it starts", () => {
+    const now = Date.parse("2026-12-22T15:19:00+07:00");
+    expect(isInvalidIncidentRange("2026-12-22T14:03", "2026-12-22T15:50", now)).toBe(true);
+    expect(isInvalidIncidentRange("2026-12-22T14:47", "2026-12-22T14:48", now)).toBe(false);
+    expect(isInvalidIncidentRange("2026-12-22T14:48", "2026-12-22T14:47", now)).toBe(true);
+    expect(isInvalidIncidentRange("2026-12-22T14:47", "", now)).toBe(false);
+    expect(buildIncident({ ...incident, startAt: "2026-12-22T14:03", endAt: "2026-12-22T15:50" }, now)).toBeNull();
+    expect(buildIncident({ ...incident, startAt: "2026-12-22T14:47", endAt: "2026-12-22T14:48" }, now)).not.toBeNull();
   });
 
   it("UF-9 requires a nonblank cancellation reason and submits the trimmed value", async () => {

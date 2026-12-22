@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { buildIncident, buildIncidentCancellation } from "../incident";
+import { buildIncident, buildIncidentCancellation, isInvalidIncidentRange } from "../incident";
 import { useCancelAttendanceIncident, useCreateAttendanceIncident, useTimesheetErrorMessage } from "../hooks";
 import type { AttendanceIncident } from "../types";
 
@@ -33,7 +33,7 @@ export function IncidentDialog({ incident, offices, initialOffice, onDone, onClo
   const busy = create.isPending || cancel.isPending;
   const draft = incident ? null : buildIncident({ officeId, startAt, endAt, reason });
   const cancellation = incident ? buildIncidentCancellation(incident.id, reason) : null;
-  const invalidRange = !!startAt && !!endAt && startAt >= endAt;
+  const invalidRange = isInvalidIncidentRange(startAt, endAt);
   const valid = !!(draft || cancellation);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
