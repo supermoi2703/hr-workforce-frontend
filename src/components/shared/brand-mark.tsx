@@ -14,8 +14,8 @@ export function BrandMark({ className }: { className?: string }) {
           <stop offset="1" stopColor="#1D4ED8" />
         </linearGradient>
         <linearGradient id={`${id}-amber`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FBBF24" />
-          <stop offset="1" stopColor="#F59E0B" />
+          <stop offset="0" stopColor="#FDE68A" />
+          <stop offset="1" stopColor="#FCD34D" />
         </linearGradient>
       </defs>
       <g fill="#93C5FD">
