@@ -11,14 +11,22 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { listKioskOffices } from "../kiosk-api";
+import { readKioskOfficeChoice, writeKioskOfficeChoice } from "../kiosk-office-choice";
 import { KioskDevicesPanel } from "./kiosk-devices-panel";
 import { OfficeIpRangesPanel } from "./office-ip-ranges-panel";
 
 export function KioskManagementPage() {
   const t = useTranslations("KioskManagement");
   const offices = useQuery({ queryKey: ["attendance", "kiosk-offices"], queryFn: listKioskOffices });
-  const [officeId, setOfficeId] = useState<string | null>(null);
+  // Nhớ văn phòng đã chọn lần trước; không còn trong phạm vi quản lý thì quay về văn phòng đầu tiên.
+  const [officeId, setOfficeId] = useState<string | null>(readKioskOfficeChoice);
   const selectedOffice = offices.data?.find((office) => office.id === officeId) ?? offices.data?.[0];
+
+  function chooseOffice(id: string | null) {
+    if (!id) return;
+    setOfficeId(id);
+    writeKioskOfficeChoice(id);
+  }
 
   return (
     <>
@@ -33,7 +41,7 @@ export function KioskManagementPage() {
         <>
           <div className="space-y-2">
             <Label id="kiosk-office-label" htmlFor="kiosk-office">{t("office")}</Label>
-            <Select value={selectedOffice.id} onValueChange={setOfficeId}>
+            <Select value={selectedOffice.id} onValueChange={chooseOffice}>
               <SelectTrigger id="kiosk-office" aria-labelledby="kiosk-office-label" className="min-w-48">
                 <SelectValue>{selectedOffice.name}</SelectValue>
               </SelectTrigger>
@@ -51,7 +59,7 @@ export function KioskManagementPage() {
               <KioskDevicesPanel key={selectedOffice.id} officeId={selectedOffice.id} />
             </TabsContent>
             <TabsContent value="ipRanges" className="pt-3">
-              <OfficeIpRangesPanel key={selectedOffice.id} officeId={selectedOffice.id} />
+              <OfficeIpRangesPanel key={selectedOffice.id} officeId={selectedOffice.id} officeAddress={selectedOffice.address} />
             </TabsContent>
           </Tabs>
         </>

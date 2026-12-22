@@ -15,7 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useAttendanceErrorMessage } from "../hooks";
 import { createOfficeIpRange, deleteOfficeIpRange, getCurrentNetwork, listOfficeIpRanges } from "../kiosk-api";
 
-export function OfficeIpRangesPanel({ officeId }: { officeId: string }) {
+export function OfficeIpRangesPanel({ officeId, officeAddress }: { officeId: string; officeAddress: string | null }) {
   const t = useTranslations("KioskManagement.networks");
   const errorMessage = useAttendanceErrorMessage();
   const queryClient = useQueryClient();
@@ -56,6 +56,10 @@ export function OfficeIpRangesPanel({ officeId }: { officeId: string }) {
 
   return (
     <div className="space-y-4">
+      <p className="text-sm">
+        <span className="text-muted-foreground">{t("officeAddress")}: </span>
+        {officeAddress || t("noAddress")}
+      </p>
       {current && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span>{t("currentIp")}: <span className="font-mono">{current.ip}</span></span>

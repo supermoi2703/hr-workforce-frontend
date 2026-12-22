@@ -1112,7 +1112,8 @@
       "kioskOutsideOfficeNetwork": "Máy chấm công đang ở ngoài mạng văn phòng. Hãy kết nối với mạng văn phòng rồi thử lại.",
       "kioskOfficeNetworkNotConfigured": "Văn phòng chưa cấu hình mạng (dải IP). Nhờ HR khai dải IP văn phòng rồi thử lại.",
       "kioskCidrInvalid": "Nhập dải IPv4 hoặc IPv6 hợp lệ theo định dạng CIDR.",
-      "kioskCidrDuplicate": "Dải IP này đã có trong danh sách của văn phòng."
+      "kioskCidrDuplicate": "Dải IP này đã có trong danh sách của văn phòng.",
+      "kioskDeviceNotRevoked": "Chỉ xóa được thiết bị đã thu hồi. Hãy thu hồi thiết bị trước."
     }
   },
   "KioskManagement": {
@@ -1140,11 +1141,21 @@
       "revoke": "Thu hồi thiết bị",
       "revokeTitle": "Thu hồi {name}?",
       "revokeDescription": "Thiết bị sẽ không ghi được lần chấm công cho đến khi được cấp mã mới và ghép lại.",
+      "delete": "Xóa",
+      "deleteTitle": "Xóa {name}?",
+      "deleteDescription": "Thiết bị sẽ bị xóa khỏi danh sách và không thể ghép lại. Các lần chấm công đã ghi bởi máy này vẫn được giữ.",
+      "rename": "Đổi tên",
+      "renameTitle": "Đổi tên thiết bị",
+      "renameDescription": "Chỉ đổi tên hiển thị, thiết bị đang ghép vẫn hoạt động bình thường.",
+      "save": "Lưu",
+      "cancel": "Hủy",
       "codeTitle": "Mã ghép cho {name}",
       "codeDescription": "Nhập mã dùng một lần này trên thiết bị trước {expiry}. Mã chỉ hiện ở đây.",
       "close": "Đóng"
     },
     "networks": {
+      "officeAddress": "Địa chỉ văn phòng",
+      "noAddress": "Chưa có địa chỉ",
       "currentIp": "IP hiện tại của bạn",
       "useCurrentIp": "Dùng IP này",
       "currentIpHint": "Chỉ dùng khi bạn đang nối mạng của văn phòng này.",
@@ -2443,6 +2454,254 @@
       "contract_expiry_warning_days": {
         "name": "Cảnh báo hợp đồng sắp hết hạn",
         "description": "Hiện các hợp đồng kết thúc trong số ngày này."
+      },
+      "attendance_ip_check_mode": {
+        "name": "Kiểm tra IP máy chấm công",
+        "description": "Máy chấm công có phải ở mạng văn phòng không: OFF (không kiểm tra), AUDIT (cho chấm nhưng đánh dấu ngoài mạng), ENFORCE (chặn)."
+      },
+      "attendance_min_span_percent": {
+        "name": "Khoảng cách hai lần chấm tại văn phòng (%)",
+        "description": "Ngày làm tại văn phòng, lần vào và lần ra phải cách nhau ít nhất chừng này phần trăm số giờ phải làm, nếu không ngày đó bị thiếu lần ra."
+      },
+      "attendance_paid_units_rounding_mode": {
+        "name": "Cách làm tròn công",
+        "description": "Tỷ lệ giờ đã làm được làm tròn thành công theo cách nào: HALF_UP (làm tròn thường), DOWN (xuống), UP (lên)."
+      },
+      "attendance_paid_units_rounding_step": {
+        "name": "Bước làm tròn công",
+        "description": "Công được làm tròn về bội số của bước này (0,1 = một phần mười ngày)."
+      },
+      "attendance_period_lock_batch_size": {
+        "name": "Số nhân viên mỗi lượt khi chốt công",
+        "description": "Số nhân viên được tính lại trong một lượt xử lý khi chốt kỳ công."
+      },
+      "attendance_period_lock_claim_timeout_minutes": {
+        "name": "Thời gian chờ lượt chốt công (phút)",
+        "description": "Lượt chốt công cũ hơn số phút này coi như đã treo và có thể được nhận lại."
+      },
+      "attendance_photo_retention_days": {
+        "name": "Số ngày giữ ảnh chấm công",
+        "description": "Số ngày giữ ảnh của lần chấm vào đầu tiên và lần ra cuối cùng."
+      },
+      "kpi_criterion_cap": {
+        "name": "Điểm tối đa của một tiêu chí KPI",
+        "description": "Điểm cao nhất của một tiêu chí (đúng hạn, chuyên cần) sau khi so với mục tiêu."
+      },
+      "kpi_lock_day_of_next_month": {
+        "name": "Ngày khóa KPI của tháng sau",
+        "description": "Ngày trong tháng kế tiếp mà quản lý trực tiếp phải khóa KPI; quá ngày này lương dùng điểm máy tính."
+      },
+      "kpi_rating_factor_1": {
+        "name": "Hệ số KPI khi quản lý dự án chấm 1",
+        "description": "Hệ số KPI ứng với mức chấm 1 của quản lý dự án."
+      },
+      "kpi_rating_factor_2": {
+        "name": "Hệ số KPI khi quản lý dự án chấm 2",
+        "description": "Hệ số KPI ứng với mức chấm 2 của quản lý dự án."
+      },
+      "kpi_rating_factor_3": {
+        "name": "Hệ số KPI khi quản lý dự án chấm 3",
+        "description": "Hệ số KPI ứng với mức chấm 3 của quản lý dự án."
+      },
+      "kpi_rating_factor_4": {
+        "name": "Hệ số KPI khi quản lý dự án chấm 4",
+        "description": "Hệ số KPI ứng với mức chấm 4 của quản lý dự án."
+      },
+      "kpi_rating_factor_5": {
+        "name": "Hệ số KPI khi quản lý dự án chấm 5",
+        "description": "Hệ số KPI ứng với mức chấm 5 của quản lý dự án."
+      },
+      "kpi_target_attendance": {
+        "name": "Mục tiêu chuyên cần",
+        "description": "Tỷ lệ chuyên cần được đúng 1,0 điểm; thấp hơn thì điểm giảm theo tỷ lệ, cao hơn thì tăng."
+      },
+      "kpi_target_on_time": {
+        "name": "Mục tiêu đúng hạn",
+        "description": "Tỷ lệ đúng hạn được đúng 1,0 điểm; thấp hơn thì điểm giảm theo tỷ lệ, cao hơn thì tăng."
+      },
+      "kpi_weight_attendance": {
+        "name": "Trọng số KPI: chuyên cần",
+        "description": "Trọng số của tiêu chí chuyên cần trong KPI (công được tính / công chuẩn)."
+      },
+      "kpi_weight_on_time": {
+        "name": "Trọng số KPI: đúng hạn",
+        "description": "Trọng số của tiêu chí đúng hạn trong KPI (tỷ lệ giờ kế hoạch hoàn thành đúng hạn)."
+      },
+      "kpi_weight_rating": {
+        "name": "Trọng số KPI: quản lý dự án chấm",
+        "description": "Trọng số của điểm quản lý dự án chấm (1–5) trong KPI."
+      },
+      "overtime_claim_hint_enabled": {
+        "name": "Nhắc khai báo làm thêm",
+        "description": "Sáng hôm sau nhắc nhân viên về thời gian ở lại mà chưa khai báo làm thêm (tính năng nhắc chưa làm)."
+      },
+      "overtime_claim_window_working_days": {
+        "name": "Hạn khai báo làm thêm (ngày làm việc)",
+        "description": "Số ngày làm việc sau ngày làm thêm mà nhân viên vẫn còn được khai báo."
+      },
+      "overtime_enforce_caps": {
+        "name": "Chặn khi vượt trần làm thêm",
+        "description": "Bật: chặn làm thêm vượt trần tháng hoặc năm. Tắt: chỉ cảnh báo."
+      },
+      "overtime_latest_end_next_day": {
+        "name": "Giờ kết thúc làm thêm muộn nhất (hôm sau)",
+        "description": "Làm thêm qua nửa đêm thì kết thúc muộn nhất vào giờ này của ngày hôm sau."
+      },
+      "overtime_max_daily_ratio_working_day": {
+        "name": "Trần làm thêm ngày thường (tỷ lệ)",
+        "description": "Làm thêm ngày thường tối đa bằng tỷ lệ này của số giờ chuẩn một ngày (0,5 = 4 trên 8 giờ)."
+      },
+      "overtime_max_daily_total_hours": {
+        "name": "Trần giờ làm thêm ngày nghỉ, ngày lễ",
+        "description": "Số giờ làm thêm tối đa trong ngày nghỉ hằng tuần hoặc ngày lễ."
+      },
+      "overtime_night_end": {
+        "name": "Giờ kết thúc ca đêm",
+        "description": "Làm thêm ban đêm kết thúc vào giờ này của sáng hôm sau."
+      },
+      "overtime_night_start": {
+        "name": "Giờ bắt đầu ca đêm",
+        "description": "Làm thêm ban đêm bắt đầu từ giờ này."
+      },
+      "overtime_punch_grace_minutes": {
+        "name": "Dung sai chấm công sau giờ làm thêm (phút)",
+        "description": "Lần chấm công muộn hơn giờ kết thúc làm thêm tối đa số phút này vẫn tính vào ngày làm thêm."
+      },
+      "overtime_rounding_minutes": {
+        "name": "Bước làm tròn giờ làm thêm (phút)",
+        "description": "Giờ làm thêm được trả lương làm tròn xuống theo bước này (1 = không làm tròn)."
+      },
+      "payroll_base_salary": {
+        "name": "Lương cơ sở",
+        "description": "Lương cơ sở theo quy định (đồng/tháng), dùng để tính trần đóng bảo hiểm."
+      },
+      "payroll_complaint_days": {
+        "name": "Hạn khiếu nại phiếu lương (ngày)",
+        "description": "Số ngày làm việc nhân viên được khiếu nại phiếu lương sau khi phiếu được công bố."
+      },
+      "payroll_dependent_deduction": {
+        "name": "Giảm trừ người phụ thuộc",
+        "description": "Số tiền giảm trừ thuế thu nhập cá nhân cho mỗi người phụ thuộc (đồng/tháng)."
+      },
+      "payroll_employer_insurance_rate": {
+        "name": "Tỷ lệ bảo hiểm công ty đóng",
+        "description": "Tỷ lệ công ty đóng (BHXH + BHYT + BHTN, 21,5%), chỉ dùng để báo cáo chi phí."
+      },
+      "payroll_hours_per_day": {
+        "name": "Số giờ chuẩn mỗi ngày",
+        "description": "Số giờ làm việc chuẩn một ngày (lương giờ = lương cơ bản / (ngày công chuẩn × số này))."
+      },
+      "payroll_insurance_cap_multiple": {
+        "name": "Bội số trần đóng bảo hiểm",
+        "description": "Trần lương đóng bảo hiểm tính theo bội số: BHXH/BHYT × lương cơ sở, BHTN × lương tối thiểu vùng."
+      },
+      "payroll_kpi_cap": {
+        "name": "Hệ số KPI tối đa",
+        "description": "Hệ số hiệu suất KPI cao nhất (1,5 = 150%)."
+      },
+      "payroll_kpi_min_threshold": {
+        "name": "Ngưỡng KPI tối thiểu",
+        "description": "Hệ số KPI thấp hơn ngưỡng này thì tính là 0 (0,5 = 50%)."
+      },
+      "payroll_lunch_exempt_cap": {
+        "name": "Phụ cấp ăn trưa miễn thuế",
+        "description": "Mức phụ cấp ăn trưa mỗi tháng được miễn thuế thu nhập cá nhân (đồng)."
+      },
+      "payroll_ot_monthly_hour_cap": {
+        "name": "Trần giờ làm thêm mỗi tháng",
+        "description": "Số giờ làm thêm một tháng vượt mức này thì bảng lương chỉ cảnh báo."
+      },
+      "payroll_ot_night_rate_holiday": {
+        "name": "Hệ số làm thêm đêm ngày lễ",
+        "description": "Hệ số lương làm thêm ban đêm vào ngày lễ."
+      },
+      "payroll_ot_night_rate_normal": {
+        "name": "Hệ số làm thêm đêm ngày thường",
+        "description": "Hệ số lương làm thêm ban đêm vào ngày làm việc bình thường."
+      },
+      "payroll_ot_night_rate_weekly_off": {
+        "name": "Hệ số làm thêm đêm ngày nghỉ tuần",
+        "description": "Hệ số lương làm thêm ban đêm vào ngày nghỉ hằng tuần."
+      },
+      "payroll_ot_rate_holiday": {
+        "name": "Hệ số làm thêm ngày lễ",
+        "description": "Hệ số lương làm thêm vào ngày lễ."
+      },
+      "payroll_ot_rate_normal": {
+        "name": "Hệ số làm thêm ngày thường",
+        "description": "Hệ số lương làm thêm vào ngày làm việc bình thường."
+      },
+      "payroll_ot_rate_weekly_off": {
+        "name": "Hệ số làm thêm ngày nghỉ tuần",
+        "description": "Hệ số lương làm thêm vào ngày nghỉ hằng tuần."
+      },
+      "payroll_ot_yearly_hour_cap": {
+        "name": "Trần giờ làm thêm mỗi năm",
+        "description": "Số giờ làm thêm một năm vượt mức này thì bảng lương chỉ cảnh báo."
+      },
+      "payroll_personal_deduction": {
+        "name": "Giảm trừ bản thân",
+        "description": "Số tiền giảm trừ thuế thu nhập cá nhân cho người nộp thuế (đồng/tháng)."
+      },
+      "payroll_rate_health": {
+        "name": "Tỷ lệ BHYT người lao động đóng",
+        "description": "Tỷ lệ bảo hiểm y tế (BHYT) người lao động đóng."
+      },
+      "payroll_rate_social": {
+        "name": "Tỷ lệ BHXH người lao động đóng",
+        "description": "Tỷ lệ bảo hiểm xã hội (BHXH) người lao động đóng."
+      },
+      "payroll_rate_unemployment": {
+        "name": "Tỷ lệ BHTN người lao động đóng",
+        "description": "Tỷ lệ bảo hiểm thất nghiệp (BHTN) người lao động đóng."
+      },
+      "payroll_region_min_wage": {
+        "name": "Lương tối thiểu vùng",
+        "description": "Lương tối thiểu vùng I (đồng/tháng): mức sàn của lương đóng bảo hiểm."
+      },
+      "payroll_round_unit": {
+        "name": "Đơn vị làm tròn phiếu lương",
+        "description": "Đơn vị làm tròn từng dòng trên phiếu lương, làm tròn thường (1 = tròn đến đồng)."
+      },
+      "payroll_tax_bracket_1_rate": {
+        "name": "Thuế suất bậc 1",
+        "description": "Thuế suất của bậc thuế 1."
+      },
+      "payroll_tax_bracket_1_upto": {
+        "name": "Mức thu nhập tối đa của bậc thuế 1",
+        "description": "Giới hạn trên của thu nhập tính thuế ở bậc 1 (đồng/tháng)."
+      },
+      "payroll_tax_bracket_2_rate": {
+        "name": "Thuế suất bậc 2",
+        "description": "Thuế suất của bậc thuế 2."
+      },
+      "payroll_tax_bracket_2_upto": {
+        "name": "Mức thu nhập tối đa của bậc thuế 2",
+        "description": "Giới hạn trên của thu nhập tính thuế ở bậc 2 (đồng/tháng)."
+      },
+      "payroll_tax_bracket_3_rate": {
+        "name": "Thuế suất bậc 3",
+        "description": "Thuế suất của bậc thuế 3."
+      },
+      "payroll_tax_bracket_3_upto": {
+        "name": "Mức thu nhập tối đa của bậc thuế 3",
+        "description": "Giới hạn trên của thu nhập tính thuế ở bậc 3 (đồng/tháng)."
+      },
+      "payroll_tax_bracket_4_rate": {
+        "name": "Thuế suất bậc 4",
+        "description": "Thuế suất của bậc thuế 4."
+      },
+      "payroll_tax_bracket_4_upto": {
+        "name": "Mức thu nhập tối đa của bậc thuế 4",
+        "description": "Giới hạn trên của thu nhập tính thuế ở bậc 4 (đồng/tháng); bậc 5 không giới hạn trên."
+      },
+      "payroll_tax_bracket_5_rate": {
+        "name": "Thuế suất bậc 5",
+        "description": "Thuế suất của bậc thuế 5."
+      },
+      "payroll_union_fee_rate": {
+        "name": "Tỷ lệ kinh phí công đoàn",
+        "description": "Tỷ lệ kinh phí công đoàn công ty đóng (2%), chỉ dùng để báo cáo chi phí."
       }
     }
   },

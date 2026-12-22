@@ -185,6 +185,7 @@ const ERROR_KEYS: Record<string, AttendanceErrorKey> = {
   KIOSK_OFFICE_NETWORK_NOT_CONFIGURED: "kioskOfficeNetworkNotConfigured",
   KIOSK_CIDR_INVALID: "kioskCidrInvalid",
   KIOSK_CIDR_DUPLICATE: "kioskCidrDuplicate",
+  KIOSK_DEVICE_NOT_REVOKED: "kioskDeviceNotRevoked",
 };
 
 /** Câu thông báo lỗi chấm công theo ngôn ngữ đang chọn; mã chung (mất mạng...) dùng thông báo chung. */

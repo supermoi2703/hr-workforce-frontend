@@ -162,7 +162,7 @@ describe("groupByModule / policyMessageKey", () => {
     const keys = Object.keys(en.Policies.keys);
     expect(keys).toContain(policyMessageKey("attendance.duplicate_punch_window"));
     expect(keys).toContain(policyMessageKey("project.workload_yellow_max_percent"));
-    expect(keys).toHaveLength(28);
+    expect(keys).toHaveLength(90);
   });
 });
 
