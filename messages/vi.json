@@ -1477,7 +1477,7 @@
       "selfAdjustForbidden": "Bạn không thể sửa công của chính mình.",
       "adjustmentConflict": "Ngày này vừa được người khác sửa, tải lại.",
       "dayNotAdjustable": "Ngày công này không thể điều chỉnh.",
-      "invalidIncidentRange": "Thời gian bắt đầu phải trước thời gian kết thúc.",
+      "invalidIncidentRange": "Giờ kết thúc phải sau giờ bắt đầu và không được ở tương lai.",
       "incidentTooLong": "Sự cố vượt quá thời lượng tối đa.",
       "incidentOverlap": "Văn phòng đã có sự cố trùng khoảng thời gian này.",
       "incidentAlreadyCancelled": "Sự cố này đã được hủy.",

@@ -1477,7 +1477,7 @@
       "selfAdjustForbidden": "You cannot adjust your own timesheet.",
       "adjustmentConflict": "Someone else just edited this day. Reload the day.",
       "dayNotAdjustable": "This day cannot be adjusted.",
-      "invalidIncidentRange": "Enter a start time before the end time.",
+      "invalidIncidentRange": "The end time must be after the start time and cannot be in the future.",
       "incidentTooLong": "The incident exceeds the maximum duration.",
       "incidentOverlap": "An incident for this office overlaps the selected time.",
       "incidentAlreadyCancelled": "This incident has already been cancelled.",
