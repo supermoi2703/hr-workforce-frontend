@@ -180,6 +180,11 @@ describe("humanizeExcerpt", () => {
     expect(humanizeExcerpt("  - dòng thụt lề", t)).toBe("  - dòng thụt lề");
   });
 
+  it("liên kết neo trong tài liệu chỉ giữ chữ, liên kết ngoài giữ nguyên", () => {
+    expect(humanizeExcerpt("| **Phép năm** | Xem [mục 2](#2-quỹ-phép-năm) |", t)).toBe("| **Phép năm** | Xem mục 2 |");
+    expect(humanizeExcerpt("[Điều 95](https://example.com/dieu-95)", t)).toBe("[Điều 95](https://example.com/dieu-95)");
+  });
+
   it("không còn tên khóa kỹ thuật nào sau khi xử lý", () => {
     const text = PARAMETER_KEYS.map((key) => `Giá trị \`${key}\` ở đây.`).join("\n");
 

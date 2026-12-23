@@ -120,13 +120,17 @@ export function formatParameterValue(key: string, raw: string, t: ParameterTrans
 // "Tham số `a.b`, `c.d` (mặc định 50)." đứng đầu câu: bỏ cả cụm, vì người dùng không cần tên khóa
 const PARAMETER_SENTENCE = /(^|[.!?]\s+|\n\s*)tham số\s+(?:`[^`]+`(?:,\s*)?)+(?:\s*\([^)]*\))?\.?/gi;
 const BACKTICKED = /`([^`\s]+)`/g;
+// "[mục 2](#2-quỹ-phép-năm)": neo trỏ tới tiêu đề trong tài liệu gốc, không có trong ô căn cứ nên bấm không đi đâu
+const ANCHOR_LINK = /\[([^\]]+)\]\(#[^)]*\)/g;
 
 /**
  * Đoạn trích hiển thị cho người dùng: bỏ câu "Tham số `...`" và thay tên khóa còn lại bằng nhãn (khóa không có nhãn thì
- * bỏ). Tên file như `leave.md` giữ nguyên. Chỉ đổi cách hiển thị, nội dung gốc không đổi.
+ * bỏ). Tên file như `leave.md` giữ nguyên. Liên kết neo trong tài liệu chỉ giữ chữ. Chỉ đổi cách hiển thị, nội dung gốc
+ * không đổi.
  */
 export function humanizeExcerpt(text: string, t: ParameterTranslate): string {
   return text
+    .replace(ANCHOR_LINK, "$1")
     .replace(PARAMETER_SENTENCE, "$1")
     .replace(BACKTICKED, (match, code: string) => {
       if (code.endsWith(".md") || !code.includes(".")) return match;
